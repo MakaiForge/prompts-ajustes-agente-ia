@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-24",
+  "servers": {
+    "fork-tools": {
+      "description": "Ferramentas internas do fork MakaiCode",
+      "tags": [
+        "fork",
+        "makai",
+        "internal"
+      ],
+      "always_on": false
+    },
+    "makaicode-tools": {
+      "description": "Tools gerais do MakaiCode (agent, sessions)",
+      "tags": [
+        "makai",
+        "agent",
+        "session"
+      ],
+      "always_on": false
+    },
+    "electron-tools": {
+      "description": "Controle de UI/processos Electron do fork",
+      "tags": [
+        "electron",
+        "ui",
+        "build"
+      ],
+      "always_on": false
+    },
+    "ghidra": {
+      "description": "Análise binária / reverse engineering",
+      "tags": [
+        "reverse",
+        "binary",
+        "security"
+      ],
+      "always_on": false
+    },
+    "system-tools": {
+      "description": "Monitoramento e diagnóstico do sistema",
+      "tags": [
+        "system",
+        "monitor",
+        "debug"
+      ],
+      "always_on": false
+    },
+    "traducao": {
+      "description": "Tradução multi-idioma",
+      "tags": [
+        "translation",
+        "i18n",
+        "language"
+      ],
+      "always_on": false
+    },
+    "web-tools": {
+      "description": "Fetch/scrape/render de páginas web",
+      "tags": [
+        "web",
+        "http",
+        "scrape",
+        "browser"
+      ],
+      "always_on": false
+    },
+    "rea": {
+      "description": "Reverse engineering: Ghidra, decompile, ELF/PE/APK, firmware, strings, patch.",
+      "tags": [
+        "reverse",
+        "binary",
+        "security"
+      ],
+      "always_on": false
+    },
+    "aleph": {
+      "description": "Large projects: recursive context, search, code and actions.",
+      "tags": [
+        "agent",
+        "session",
+        "makai"
+      ],
+      "always_on": false
+    },
+    "gsd": {
+      "description": "GSD: commands, phases and project state.",
+      "tags": [
+        "agent",
+        "build",
+        "makai"
+      ],
+      "always_on": false
+    },
+    "computer": {
+      "description": "Desktop and browser: mouse, keyboard, screenshot, windows.",
+      "tags": [
+        "ui",
+        "system",
+        "browser"
+      ],
+      "always_on": false
+    },
+    "gdb": {
+      "description": "GDB debugger sessions, breakpoints, memory and threads.",
+      "tags": [
+        "debug",
+        "binary",
+        "reverse"
+      ],
+      "always_on": false
+    },
+    "linux": {
+      "description": "Linux processes, services, network, disk and logs.",
+      "tags": [
+        "system",
+        "monitor",
+        "debug"
+      ],
+      "always_on": false
+    },
+    "gf-tools": {
+      "description": "GrandFantasia: stores, NPCs, items, maps and alchemy.",
+      "tags": [
+        "game",
+        "makai",
+        "session"
+      ],
+      "always_on": false
+    },
+    "wine-tools": {
+      "description": "Wine/Proton/UMU: prefixes, run .exe, ProtonTricks, Winetricks.",
+      "tags": [
+        "wine",
+        "proton",
+        "game"
+      ],
+      "always_on": false
+    },
+    "makai-forger-system": {
+      "description": "Makai Forge: CPU/GPU/RAM and game compatibility.",
+      "tags": [
+        "system",
+        "monitor",
+        "build"
+      ],
+      "always_on": false
+    },
+    "makai-forger-proton": {
+      "description": "Makai Forge: Proton forks and game recommendations.",
+      "tags": [
+        "wine",
+        "proton",
+        "game"
+      ],
+      "always_on": false
+    },
+    "makai-forger-download": {
+      "description": "Makai Forge: URL probe, speed, torrent, hash, backends.",
+      "tags": [
+        "http",
+        "web",
+        "build"
+      ],
+      "always_on": false
+    },
+    "forge-tools": {
+      "description": "Makai Forge: status, doctor, dev, build, catalog.",
+      "tags": [
+        "fork",
+        "makai",
+        "build"
+      ],
+      "always_on": false
+    }
+  }
+}

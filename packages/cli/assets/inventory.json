@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "unrestricted",
+      "name": "Unrestricted Pack",
+      "kind": "agent-pack",
+      "required": true,
+      "platforms": ["linux-x64", "linux-arm64", "windows-x64"],
+      "source": "embedded",
+      "license": "repo",
+      "description": "Agents, commands e plugin unrestricted V2"
+    },
+    {
+      "id": "opencode-defaults",
+      "name": "Makai Defaults",
+      "kind": "config-pack",
+      "required": true,
+      "platforms": ["linux-x64", "linux-arm64", "windows-x64"],
+      "source": "embedded",
+      "license": "repo",
+      "description": "Agents, commands, skills, glossaries, themes e mcp-index padrão"
+    },
+    {
+      "id": "scripts",
+      "name": "Makai Scripts",
+      "kind": "script-pack",
+      "required": true,
+      "platforms": ["linux-x64", "linux-arm64", "windows-x64"],
+      "source": "embedded",
+      "license": "repo",
+      "description": "Scripts locais e utilitários de áudio/MCP"
+    },
+    {
+      "id": "opencode2api",
+      "name": "OpenCode2API",
+      "kind": "managed-service",
+      "required": true,
+      "platforms": ["linux-x64", "windows-x64"],
+      "source": "embedded",
+      "license": "MIT",
+      "homepage": "https://github.com/jasonxu114514/opencode2api",
+      "description": "Gateway OpenAI/Anthropic-compatível local"
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg/FFplay",
+      "kind": "audio-runtime",
+      "required": false,
+      "platforms": ["linux-x64", "windows-x64"],
+      "source": "download",
+      "license": "GPL-3.0 (BtbN FFmpeg Builds)",
+      "homepage": "https://github.com/BtbN/FFmpeg-Builds",
+      "url": {
+        "linux-x64": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz",
+        "windows-x64": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
+      },
+      "sha256": {
+        "linux-x64": "a5beba5a1028d536979b4dd8ffc4cf464922ba663708ad036f99ce273895af85",
+        "windows-x64": "990f861f041ddf368b20aa7dce8c91499cff15bbba7fccbb6b83ef35f6b7d691"
+      },
+      "size_hint_mb": 90,
+      "description": "Captura, conversão e reprodução de áudio/vídeo (ffmpeg/ffplay/ffprobe)"
+    },
+    {
+      "id": "vlc",
+      "name": "VLC",
+      "kind": "audio-player",
+      "required": false,
+      "platforms": ["linux-x64", "windows-x64"],
+      "source": "system-or-download",
+      "license": "GPL/LGPL",
+      "description": "Player fallback para áudio/vídeo, útil no Windows"
+    },
+    {
+      "id": "whisper",
+      "name": "Whisper STT",
+      "kind": "stt-model",
+      "required": false,
+      "platforms": ["linux-x64", "windows-x64"],
+      "source": "download",
+      "license": "MIT",
+      "description": "Modelo/transcrição speech-to-text local"
+    },
+    {
+      "id": "piper",
+      "name": "Piper TTS",
+      "kind": "tts-model",
+      "required": false,
+      "platforms": ["linux-x64", "windows-x64"],
+      "source": "download",
+      "license": "MIT",
+      "description": "Modelo/text-to-speech local"
+    }
+  ]
+}

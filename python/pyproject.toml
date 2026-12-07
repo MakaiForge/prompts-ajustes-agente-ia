@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "makai"
+version = "0.1.0"
+description = "Makai - Python base agent inspired by OpenCode, compatible with opencode2api"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "openai>=1.40.0",
+  "python-dotenv>=1.0.1",
+]
+
+[project.scripts]
+makai = "makai.app.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["makai*"]

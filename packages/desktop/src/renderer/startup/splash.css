@@ -1,0 +1,141 @@
+[data-component="first-launch-splash"] {
+  background:
+    radial-gradient(60% 50% at 18% 8%, rgba(79, 70, 229, 0.55), transparent 70%),
+    radial-gradient(50% 45% at 88% 88%, rgba(37, 99, 235, 0.5), transparent 70%),
+    radial-gradient(42% 42% at 62% 42%, rgba(147, 51, 234, 0.28), transparent 70%),
+    linear-gradient(160deg, #070b18 0%, #0e1230 45%, #1b1440 100%);
+}
+
+.makai-boot-panel-wrap {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 12%;
+  display: flex;
+  justify-content: center;
+  padding-inline: 24px;
+}
+
+.makai-boot-panel {
+  width: min(420px, 100%);
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.55);
+  box-shadow: 0 20px 60px rgba(30, 27, 75, 0.45);
+  padding: 16px 20px;
+  backdrop-filter: blur(12px);
+  font-family: var(--v2-font-family-sans);
+}
+
+.makai-boot-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.makai-boot-title {
+  color: rgba(238, 242, 255, 0.92);
+  font-size: 13px;
+  font-weight: 530;
+}
+
+.makai-boot-summary {
+  color: rgba(165, 180, 252, 0.8);
+  font-size: 11px;
+  text-transform: lowercase;
+}
+
+.makai-boot-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 3px;
+  color: rgba(226, 232, 240, 0.78);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.makai-boot-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.5);
+}
+
+.makai-boot-check[data-ok="true"] .makai-boot-dot {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+}
+
+.makai-boot-check[data-ok="false"][data-pending="false"] .makai-boot-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+}
+
+.makai-boot-check[data-pending="true"] .makai-boot-dot {
+  background: #818cf8;
+  animation: makai-boot-pulse 1.2s ease-in-out infinite;
+}
+
+.makai-boot-state {
+  margin-inline-start: auto;
+  color: rgba(148, 163, 184, 0.65);
+  font-size: 11px;
+}
+
+@keyframes makai-boot-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .makai-boot-check[data-pending="true"] .makai-boot-dot {
+    animation: none;
+  }
+}
+
+[data-component="first-launch-splash"] path {
+  /* Outline paths use a normalized length so the drawing scales with the wordmark. */
+  stroke-dasharray: 1;
+  animation: first-launch-wordmark-draw 1000ms ease-out both;
+}
+
+[data-component="first-launch-splash"][data-drawing="pending"] path {
+  animation-play-state: paused;
+}
+
+[data-component="first-launch-splash"] text {
+  animation: first-launch-wordmark-draw 1000ms ease-out both;
+}
+
+[data-component="first-launch-splash"][data-drawing="pending"] text {
+  animation-play-state: paused;
+}
+
+@keyframes first-launch-wordmark-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-component="first-launch-splash"] path,
+  [data-component="first-launch-splash"] text {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

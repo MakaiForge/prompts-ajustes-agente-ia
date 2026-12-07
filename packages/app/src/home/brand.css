@@ -1,0 +1,9 @@
+/* Makai brand header on Home: the wordmark carries the brand gradient and the ascii logo
+   sits under it like the terminal banner, dimmed so it never competes with the session list. */
+[data-component="home-brand"] [aria-label="Makai"] text {
+  fill: url(#makai-brand-gradient);
+}
+
+[data-component="home-brand"] pre {
+  mask-image: linear-gradient(to bottom, black 40%, transparent);
+}

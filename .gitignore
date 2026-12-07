@@ -1,0 +1,55 @@
+.DS_Store
+node_modules
+.worktrees
+.env
+.env.local
+.idea
+.vscode
+.codex
+*~
+playground
+tmp
+dist
+dist-node
+ts-dist
+.turbo
+.typecheck-profiles
+**/.serena
+.serena/
+**/.omo
+.omo/
+/result
+refs
+Session.vim
+/opencode.json
+a.out
+target
+.scripts
+.cache
+.direnv/
+
+# Local dev files
+opencode-dev
+RELEASE_REVIEW.md
+logs/
+*.bun-build
+tsconfig.tsbuildinfo
+/artifacts/
+
+# Local fork/runtime artifacts (machine-specific, not portable)
+/runtime/
+
+# Vendored sources and downloaded binaries are large and reproducible from their manifests.
+/vendor/
+packages/desktop/out/
+packages/desktop/resources/opencode-cli
+packages/cli/assets/mcps/
+/downloads/
+/backup-freebridge/
+/.update-backup-*/
+/zen-proxy-env/
+.opencode/*.bak*
+.opencode/*.backup*
+
+# Legal drafts pending review are kept outside the repository; never copy them in.
+legal-drafts-private/

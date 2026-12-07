@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "mcps": [
+    { "id": "opencode2api", "name": "OpenCode2API", "description": "Gateway OpenAI/Anthropic-compatível local", "type": "managed-http", "default_enabled": true, "source": "embedded", "platforms": ["linux-x64", "windows-x64"], "homepage": "https://github.com/jasonxu114514/opencode2api" },
+    { "id": "fork-tools", "name": "Fork Tools", "description": "Ferramentas internas do fork MakaiCode", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "makaicode-tools", "name": "MakaiCode Tools", "description": "Tools gerais do MakaiCode (agent, sessions)", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "electron-tools", "name": "Electron Tools", "description": "Controle de UI/processos Electron do fork", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "ghidra", "name": "Ghidra", "description": "Análise binária / reverse engineering", "type": "external-stdio", "default_enabled": false, "source": "external", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "system-tools", "name": "System Tools", "description": "Monitoramento e diagnóstico do sistema", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "traducao", "name": "Tradução", "description": "Tradução multi-idioma", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "web-tools", "name": "Web Tools", "description": "Fetch/scrape/render de páginas web", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "rea", "name": "REA", "description": "Reverse engineering: Ghidra, decompile, ELF/PE/APK, firmware, strings, patch", "type": "managed-stdio", "default_enabled": false, "source": "managed-download", "platforms": ["linux-x64"] },
+    { "id": "aleph", "name": "Aleph", "description": "Large projects: recursive context, search, code and actions", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "gsd", "name": "GSD", "description": "GSD: commands, phases and project state", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "computer", "name": "Computer", "description": "Desktop and browser: mouse, keyboard, screenshot, windows", "type": "managed-stdio", "default_enabled": false, "source": "managed-download", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "gdb", "name": "GDB", "description": "GDB debugger sessions, breakpoints, memory and threads", "type": "external-stdio", "default_enabled": false, "source": "external", "platforms": ["linux-x64"] },
+    { "id": "linux", "name": "Linux Tools", "description": "Linux processes, services, network, disk and logs", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64"] },
+    { "id": "gf-tools", "name": "GF Tools", "description": "GrandFantasia: stores, NPCs, items, maps and alchemy", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "wine-tools", "name": "Wine Tools", "description": "Wine/Proton/UMU: prefixes, run .exe, ProtonTricks, Winetricks", "type": "external-stdio", "default_enabled": false, "source": "external", "platforms": ["linux-x64"] },
+    { "id": "makai-forger-system", "name": "Makai Forger System", "description": "Makai Forge: CPU/GPU/RAM and game compatibility", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "makai-forger-proton", "name": "Makai Forger Proton", "description": "Makai Forge: Proton forks and game recommendations", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64"] },
+    { "id": "makai-forger-download", "name": "Makai Forger Download", "description": "Makai Forge: URL probe, speed, torrent, hash, backends", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] },
+    { "id": "forge-tools", "name": "Forge Tools", "description": "Makai Forge: status, doctor, dev, build, catalog", "type": "managed-stdio", "default_enabled": false, "source": "fork", "platforms": ["linux-x64", "windows-x64"] }
+  ]
+}

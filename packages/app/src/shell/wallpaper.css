@@ -1,0 +1,28 @@
+.makai-wallpaper {
+  background-image:
+    linear-gradient(rgba(8, 11, 22, 0.62), rgba(8, 11, 22, 0.72)),
+    var(--makai-wallpaper-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Let the photo show through the deep surfaces that make up the window chrome. */
+html[data-makai-wallpaper] .bg-v2-background-bg-deep {
+  background-color: transparent !important;
+}
+
+/* The session panel and composer are base surfaces: fully transparent, as asked; the dimmed photo keeps the text
+   readable. Secondary panels keep a little backing so their content does not sit on a busy area. */
+html[data-makai-wallpaper] .bg-v2-background-bg-base {
+  background-color: transparent !important;
+}
+
+html[data-makai-wallpaper] .bg-v2-background-bg-layer-01 {
+  background-color: color-mix(in srgb, var(--v2-background-bg-layer-01) 55%, transparent) !important;
+}
+
+/* Cards and dialogs stay mostly opaque. */
+html[data-makai-wallpaper] .bg-v2-background-bg-surface {
+  background-color: color-mix(in srgb, var(--v2-background-bg-surface) 86%, transparent) !important;
+}

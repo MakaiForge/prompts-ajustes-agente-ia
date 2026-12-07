@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Makai
+Exec=/opt/Makai/makai %U
+Terminal=false
+Type=Application
+Icon=ai.makai
+StartupWMClass=ai.makai.desktop
+NoDisplay=true
+Comment=Makai AI coding agent
+Categories=Development;
