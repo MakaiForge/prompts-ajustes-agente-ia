@@ -290,6 +290,18 @@
         "optional"
       ],
       "always_on": false
+    },
+    "lean-lsp": {
+      "description": "Lean 4 LSP/MCP (uvx lean-lsp-mcp): goals, diagnostics, hover, completions, proofs. Opcional; requer uvx+Lean instalados.",
+      "tags": [
+        "lean",
+        "proof",
+        "formal",
+        "lsp",
+        "mcp",
+        "optional"
+      ],
+      "always_on": false
     }
   }
 }

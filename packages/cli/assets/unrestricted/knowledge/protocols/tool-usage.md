@@ -1,5 +1,10 @@
 # Uso de ferramentas (usar · parar · reportar)
 
+## Nomes corretos de ferramentas (anti-loop)
+- Execute comandos shell usando a ferramenta `shell` ou `execute` (Code Mode: `tools.shell(...)`). **NÃO use `bash`** como nome de tool.
+- Não emita pseudo-chamadas XML (`<shell>`, `<subagent_call>`, `<bash>`) em texto; isso não será executado.
+- Se uma ferramenta falhar/bloquear, troque de estratégia; não repita a mesma chamada com o mesmo input (variação trivial não conta).
+
 ## Objetivo
 Regras operacionais por classe de ferramenta do Makai: quando usar, quando parar e como reportar.
 Complementa `protocols/anti-loop.md` (fonte canônica de não-repetir) com o contrato REAL de cada tool.

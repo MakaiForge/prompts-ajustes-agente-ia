@@ -166,7 +166,8 @@
     "servers": {
       "playwright": { "type": "local", "command": ["npx", "-y", "@playwright/mcp@latest"], "enabled": false },
       "repomix": { "type": "local", "command": ["npx", "-y", "repomix", "--mcp"], "enabled": false },
-      "crawl4ai": { "type": "local", "command": ["npx", "-y", "crawl4ai-mcp-server"], "enabled": false }
+      "crawl4ai": { "type": "local", "command": ["npx", "-y", "crawl4ai-mcp-server"], "enabled": false },
+      "lean-lsp": { "type": "local", "command": ["uvx", "lean-lsp-mcp"], "enabled": false }
     }
   },
   "tools": {

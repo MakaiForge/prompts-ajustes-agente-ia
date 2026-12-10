@@ -14,7 +14,7 @@ Status: **ABERTO** (não implementado). Próxima build/IA deve continuar por aqu
 - [ ] Gerenciar atualização controlada de toolchains/projetos Lean.
 
 ### lean-lsp-mcp (MCP real)
-- [x] MCP `lean-lsp` registrado em `makai.jsonc` (disabled por padrão, opcional, `uvx lean-lsp-mcp`, stdio, timeout 120s startup).
+- [x] MCP `lean-lsp` registrado nos defaults distribuídos (`packages/cli/assets/opencode-defaults/mcp-index.json` + `opencode-defaults/opencode.jsonc`, `enabled:false`, `uvx lean-lsp-mcp`) e no runtime (`runtime/config/makai_coder/makai.jsonc`, disabled, timeout startup 120000ms). Sem MCP local em `assets/mcps/` (é externo via `uvx`).
 - [x] Comando `/lean-status` e `/lean-verify` (usa MCP real quando disponível; não finge prova).
 - [ ] Validar conexão/descoberta/execução real com `uvx` + Lean instalados.
 - [ ] Ajustar auto-enable condicionado à presença de uvx+lean (sem quebrar boot).

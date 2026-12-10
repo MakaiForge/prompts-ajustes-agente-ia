@@ -165,7 +165,7 @@ avisa e continua → não pergunta se pode seguir para a próxima fase.
 - Learning/memória: `dev_learning_record` "confirmed" só com `evidence`; escrita só em `$MAKAICODE_DATA_DIR/dev-intel/`.
 - GF-gfx: nunca modificar cliente original; paths por arg/env (`GF_CLIENT_ROOT`, `GF_GFX_PYFFI`), saída fora do cliente.
 - Sem hardcode de path pessoal; sem sistema paralelo; falha vira estado+fallback (tool-resilience).
-- Padrão source-only: assets/mcps sincronizados pelo bootstrap/build; registrar em catalog + 3 mcp-index + knowledge. Sem bin/managedBins/manifest falso.
+- Padrão source-only: assets/mcps sincronizados pelo bootstrap/build; registrar em `opencode-defaults/mcp-index.json` (+ entrada em `opencode-defaults/opencode.jsonc` quando houver server MCP) + knowledge. Sem bin/managedBins/manifest falso.
 - Detalhe: `runtime/config/makai_coder/knowledge/protocols/dev-intelligence.md`.
 
 ## MCP Intelligence Engine (uso obrigatório quando houver muitos MCPs)
