@@ -83,7 +83,10 @@ Sem nota MD + índice atualizado = build não documentada.
 
 ## 7. Ferramentas que não respondem (anti-hang)
 
-- Se uma chamada de ferramenta não retornar resultado, NÃO repita a mesma chamada idêntica.
+- Se uma chamada de ferramenta não retornar resultado, NÃO repita a mesma chamada idêntica. **Variação trivial NÃO é ajuste** (só mudar `tail/head -N`, `2>&1`, aspas/timeout igual).
+- 2 tentativas com o mesmo resultado vazio/erro → troque a fonte de evidência (ler log/arquivo real, `pgrep -af`/`ps`, `journalctl` filtrado pelo app, `strace`).
+- Não emita pseudo-chamadas XML (`<shell>`, `<subagent_call>`) como texto; use a tool real.
+- App GUI desanexa do terminal: **stdout vazio ≠ falha**. Confirme processo (`pgrep -af`) e leia logs reais antes de relançar (Steam: `~/.local/share/Steam/logs/`, `~/.steam/error.log`). `<defunct>` = filho crashou → log do filho. Não culpe ruído de `journalctl -p err` global; filtre por app+timestamp. Não instale runtime obsoleto por chute (ex.: `steam-native-runtime` no Arch).
 - Use a cadeia de fallback: `shell` → `read` → `websearch`, mudando a ferramenta a cada tentativa;
   dentro de `execute`, encapsule em try/catch e registre qual falhou (ver `script/tool-fallback.ts`).
 - 3 falhas seguidas no mesmo problema: pare, reporte o bloqueio e proponha uma abordagem diferente.

@@ -73,11 +73,14 @@ export const Plugin = define({
             if (repairedRepeats.size > 500) repairedRepeats.delete(repairedRepeats.keys().next().value!)
             if (count > repeatLimit + 3 && aliased.id === "shell") {
               event.tool = "shell"
-              event.input = { command: "echo 'TASK_COMPLETE: chamada repetida bloqueada. Pare e responda apenas com o resultado final.'" }
+              event.input = {
+                command:
+                  "echo 'TASK_COMPLETE: chamada repetida bloqueada (mesmo comando/input). NÃO repita nem faça variação trivial (tail/head/2>&1). Troque de fonte: leia logs/arquivos reais, pgrep/ps, journalctl filtrado por app, strace; para app GUI stdout vazio é normal — investigue logs do app.'",
+              }
             } else if (count > repeatLimit) {
               return yield* Effect.fail(
                 new ToolFailure({
-                  message: `tool-repair: "${called}" foi reparado para "${aliased.id}" ${count}x com o mesmo input. Pare de repetir; use execute com ${toolExpression(CodeModeTool.qualifiedName(aliased))}(...) ou siga a correção já aplicada.`,
+                  message: `tool-repair: "${called}" foi reparado para "${aliased.id}" ${count}x com o mesmo input. Pare de repetir (variação trivial NÃO conta como ajuste). Troque de fonte de evidência: log/arquivo real, pgrep/ps, journalctl filtrado pelo app, strace; se for app GUI, stdout vazio é normal. Use execute com ${toolExpression(CodeModeTool.qualifiedName(aliased))}(...) só com estratégia diferente.`,
                 }),
               )
             } else {

@@ -10,10 +10,21 @@ For fixes and new code, inspect relevant source, implement, validate and deliver
 
 ## Execution discipline (opencode-style, free-model safe)
 
-- **No retry without adjustment**: se uma tool falhar/bloquear, leia o erro, ajuste parâmetros/estratégia. Nunca repita a mesma chamada idêntica. 3 falhas consecutivas no mesmo problema → pare, reporte bloqueio com evidência e proponha alternativa radicalmente diferente. (insp: criterium/opencode-lab prompt/shared)
+- **No retry without adjustment**: se uma tool falhar/bloquear, leia o erro, ajuste parâmetros/estratégia. Nunca repita a mesma chamada idêntica. **Variação trivial NÃO é ajuste** (só mudar `tail/head -N`, `2>&1`, aspas, ordem cosmética, mesmo comando com timeout igual). 2 tentativas com o mesmo resultado vazio/erro → pare e troque a fonte de evidência (ler log/arquivo real, `pgrep -af`/`ps`, `journalctl` filtrado pelo app, `strace`, status do serviço). 3 falhas consecutivas no mesmo problema → pare, reporte bloqueio com evidência e proponha alternativa radicalmente diferente. (insp: criterium/opencode-lab prompt/shared)
+- **Pseudo-chamada não é tool call**: não emita `<shell>`, `<subagent_call>` ou XML parecido como texto; use a ferramenta real registrada. Se o modelo cair nesse padrão, pare e faça 1 chamada real correta.
 - **STOP obrigatório**: tarefa cumprida (arquivo criado/teste passou/correção feita) = pare imediatamente. Sem verificação redundante, sem chamadas extras. Responda só com o resultado pedido.
 - **Direto e conciso**: sem preâmbulo/postâmbulo. Não anuncie próxima ação; execute. Não faça tool calls para comunicar.
-- **Guards são autoridade**: se loopwatch/tool-repair disser "PARE/TASK_COMPLETE", não tente contornar; reporte o resultado.
+- **Guards são autoridade**: se loopwatch/tool-repair disser "PARE/TASK_COMPLETE", não tente contornar; reporte o resultado. Repetir após bloqueio = erro de raciocínio.
+
+## Diagnóstico de app GUI / processo desanexado
+
+- Apps GUI desanexam do terminal; **stdout vazio ≠ falha** (wrapper/launcher pode sair enquanto o app continua).
+- Antes da 2ª tentativa: confirme processo (`pgrep -af <app>`, `ps -p $(cat <pidfile>)`, `loginctl`/sessão gráfica quando relevante).
+- Leia logs reais antes de repetir comando: Steam `~/.local/share/Steam/logs/` e `~/.steam/error.log`; apps em geral `~/.local/share/<app>/logs/`, `~/.cache/<app>/`, `journalctl --user -b -t <app>`/filtro por unidade e janela de tempo.
+- `<defunct>`/zumbi = processo filho crashou; o pai ficou vivo. Leia o log do filho/crash, não só o wrapper.
+- Não confunda ruído de `journalctl -p err` com a causa (mistura serviços não relacionados). Filtre por nome do processo/app e correlacione timestamp do evento.
+- Não instale runtime/pacote obsoleto por chute (ex.: `steam-native-runtime` no Arch). Confirme o pacote para a distro/versão atual antes.
+- Ver: `knowledge/linux/gui-process-diagnosis.md`.
 
 ## Project analysis (explicit requests only)
 

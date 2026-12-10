@@ -9,6 +9,7 @@ Task-based loading rules. Load the minimum useful set for the task, never everyt
 | Implementar feature / refatorar / escolher abordagem / código não-trivial | `protocols/confirmacao-entendimento.md` + knowledge da área (via INDEX) |
 | Permissões / instalar pacote / mudar config permanente / MCP / modelo | `agents/permissions.md` |
 | Tool trava / standby / timeout / "nunca parar" | `protocols/tool-resilience.md` + `protocols/mcp-contextual.md` |
+| Diagnóstico de app GUI / Steam / jogo não abre / stdout vazio / processo desanexado | `protocols/anti-loop.md` + `linux/gui-process-diagnosis.md` |
 | MCP por contexto / recompilar a conversa | `protocols/mcp-contextual.md` |
 | Baseline CLI / rea-mcp / port / relink | `protocols/PROMPT-resolver-pendencias-port-baseline.md` + resiliência |
 | Compaction / contexto / resumo / memória de sessão | `makai-compaction-architecture.md` + código `packages/core/src/session/{compaction,history,runner/to-llm-message,memory/manifest}.ts` |

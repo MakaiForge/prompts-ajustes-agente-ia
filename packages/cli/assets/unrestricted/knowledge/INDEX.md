@@ -128,6 +128,7 @@ Permissões e comunicação de mudanças: `agents/permissions.md`.
 | `cage.md` | Cage minimal compositor, sandbox-focused |
 | `xfwm4.md` | XFWM4 (XFCE), X11/XComposite, xfconf wallpaper |
 | `lxqt.md` | LXQt DE, PCManFM-Qt desktop, Compton compositor |
+| `gui-process-diagnosis.md` | Diagnóstico anti-loop de apps GUI desanexados (stdout vazio, logs reais, pgrep/journalctl, Steam) |
 | `smithay.md` | Smithay library (Rust compositor base), Rust-safe wlroots |
 
 ### 🪟 Electron (knowledge/electron/)
