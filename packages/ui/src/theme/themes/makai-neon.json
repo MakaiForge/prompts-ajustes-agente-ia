@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Makai Neon",
+  "id": "makai-neon",
+  "light": {
+    "palette": {
+      "neutral": "#f0fff4",
+      "ink": "#052e16",
+      "primary": "#22c55e",
+      "accent": "#a3e635",
+      "success": "#22c55e",
+      "warning": "#facc15",
+      "error": "#ef4444",
+      "info": "#38bdf8",
+      "diffAdd": "#4ade80",
+      "diffDelete": "#f87171"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#03140a",
+      "ink": "#d9ffe6",
+      "primary": "#22c55e",
+      "accent": "#a3e635",
+      "success": "#22c55e",
+      "warning": "#facc15",
+      "error": "#ef4444",
+      "info": "#38bdf8",
+      "diffAdd": "#4ade80",
+      "diffDelete": "#f87171"
+    }
+  }
+}

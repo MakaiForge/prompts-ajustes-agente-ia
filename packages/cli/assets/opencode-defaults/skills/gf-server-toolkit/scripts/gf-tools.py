@@ -211,6 +211,10 @@ def build_env(manifest: dict) -> tuple[Path, Path, dict]:
     env = os.environ.copy()
     env["GF_TOOLS"] = str(tools)
     env["GF_DOCS"] = str(docs)
+    # scripts do toolkit importam modulos da raiz e de subpastas (gf761_tool, gf_patch_engine em
+    # patch-binario): inclui todas no PYTHONPATH, a raiz primeiro.
+    import_paths = [str(tools)] + sorted(str(p) for p in tools.iterdir() if p.is_dir() and not p.name.startswith(".") and (p / "__init__.py").exists() is False and any(p.glob("*.py")))
+    env["PYTHONPATH"] = os.pathsep.join(import_paths) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     ghidra = tools / "_ghidra" / "ghidra_12.1.2_PUBLIC"
     if not ghidra.is_dir():
         ghidra = Path(env.get("MAKAICODE_TOOLS_DIR", str(Path.home()))) / ".local" / "opt" / "ghidra_12.1.2_PUBLIC"

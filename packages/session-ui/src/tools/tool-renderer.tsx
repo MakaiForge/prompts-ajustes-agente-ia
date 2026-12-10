@@ -1347,6 +1347,8 @@ export interface ToolProps {
   onContentRendered?: () => void
   /** Paths the patch view lists, without change counts or diffs, instead of `metadata.files`. */
   pendingFiles?: readonly string[]
+  /** Quando a chamada começou/terminou, para mostrar o tempo decorrido ao vivo. */
+  time?: { created?: number; ran?: number; completed?: number }
   forceOpen?: boolean
   locked?: boolean
 }

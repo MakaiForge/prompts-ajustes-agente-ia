@@ -291,7 +291,7 @@ test("open file tab browses, searches, and tracks missing files", async ({ page 
       panes: { ses_reviewopenfile: { review: true } },
       storage: {
         ...reviewTabs("C:/OpenCode/ReviewOpenFile", "ses_reviewopenfile"),
-        "opencode.global.dat:review-panel-v2": { sidebarOpened: false },
+        "makai.global.dat:review-panel-v2": { sidebarOpened: false },
       },
     },
   })
@@ -463,7 +463,7 @@ test("context closes the side region only when its button opened it", async ({ p
     name: "ReviewContextOpener",
     seed: {
       storage: {
-        "opencode.global.dat:layout": {
+        "makai.global.dat:layout": {
           sessionTabs: {
             [`local\u0000${base64Encode("C:/OpenCode/ReviewContextOpener")}/ses_reviewcontextopener`]: {
               all: ["btw"],
@@ -679,7 +679,7 @@ test("file tree expands Windows paths and scrolls long names in both directions"
     fileContent: (path) => ({ type: "text", content: `contents:${path}` }),
     seed: {
       panes: { ses_openfileexpand: { review: true } },
-      storage: { "opencode.global.dat:review-panel-v2": { sidebarOpened: true } },
+      storage: { "makai.global.dat:review-panel-v2": { sidebarOpened: true } },
     },
   })
 
@@ -821,7 +821,7 @@ test("the file tree follows a folder the review closes and lists a recreated fol
     fileContent: (path) => ({ type: "text", content: `contents:${path}` }),
     seed: {
       panes: { ses_treefollow: { review: true } },
-      storage: { "opencode.global.dat:review-panel-v2": { sidebarOpened: true } },
+      storage: { "makai.global.dat:review-panel-v2": { sidebarOpened: true } },
     },
   })
 
@@ -1259,7 +1259,7 @@ test("Markdown and DOCX sheets stay aligned when switching at wide and narrow pr
         },
       ],
     }),
-    seed: { storage: { "opencode.global.dat:review-panel-v2": { sidebarOpened: false } } },
+    seed: { storage: { "makai.global.dat:review-panel-v2": { sidebarOpened: false } } },
   })
 
   const panel = page.locator("#review-panel")
@@ -1752,7 +1752,7 @@ test("review file navigation focuses the arrow for the keyboard direction", asyn
       panes: { ses_reviewarrowfocus: { review: true } },
       storage: {
         ...reviewTabs("C:/OpenCode/ReviewArrowFocus", "ses_reviewarrowfocus"),
-        "opencode.global.dat:review-panel-v2": { sidebarOpened: false },
+        "makai.global.dat:review-panel-v2": { sidebarOpened: false },
       },
     },
   })
@@ -1925,7 +1925,7 @@ test("keeps the review state a session stored before plugins", async ({ page }) 
       mode === "branch" ? [fileDiff("alpha.ts"), fileDiff("beta.ts")] : [fileDiff("alpha.ts"), fileDiff("gamma.ts")],
     seed: {
       storage: {
-        "opencode.global.dat:layout": {
+        "makai.global.dat:layout": {
           sessionView: {
             [`local\u0000${base64Encode(directory)}/ses_reviewlegacy`]: {
               scroll: {},
@@ -2243,7 +2243,7 @@ test("Review from a new tab keeps the file browser and preview open", async ({ p
     fileContent: (path) => ({ type: "text", content: `contents:${path}` }),
     seed: {
       panes: { ses_reviewnewtabfile: { review: true } },
-      storage: { "opencode.global.dat:review-panel-v2": { sidebarOpened: false } },
+      storage: { "makai.global.dat:review-panel-v2": { sidebarOpened: false } },
     },
   })
   const panel = page.locator("#review-panel")

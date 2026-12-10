@@ -52,9 +52,25 @@ function mcpCatalog() {
 }
 
 function indexLines() {
-  const index = read(path.join(cfg, "knowledge", "INDEX.md"))
-  const files = index.match(/`[^`]+\.md`/g)?.map((s) => s.replace(/`/g, "")) ?? []
-  return [...new Set(files)].join(", ")
+  const dir = path.join(cfg, "knowledge")
+  const index = read(path.join(dir, "INDEX.md"))
+  const named = index.match(/`[^`]+\.md`/g)?.map((s) => s.replace(/`/g, "")) ?? []
+  const byBase = new Map<string, string>()
+  const walk = (d: string) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, e.name)
+      if (e.isDirectory()) walk(full)
+      else if (e.name.endsWith(".md")) {
+        const rel = path.relative(dir, full)
+        if (!byBase.has(e.name)) byBase.set(e.name, rel)
+      }
+    }
+  }
+  walk(dir)
+  const resolved = named
+    .map((n) => (fs.existsSync(path.join(dir, n)) ? n : byBase.get(path.basename(n))))
+    .filter((v): v is string => !!v)
+  return [...new Set(resolved)].join(", ")
 }
 
 const gm = read(path.join(cfg, "AGENTS.md"))

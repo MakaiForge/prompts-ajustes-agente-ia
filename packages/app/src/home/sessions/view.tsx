@@ -397,7 +397,7 @@ function HomeSessionIndicators(props: {
           {/* A busy session shows its activity ring instead of the unread dot. */}
           <HomeSessionLeading record={props.record} open={state.open()} unread={state.unread() && !state.loading()} />
           <Show when={state.loading()}>
-            <ActivityRing class="order-last ms-auto" />
+            <ActivityRing class="order-last ms-auto" data-running="true" />
           </Show>
         </>
       )}

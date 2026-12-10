@@ -1,13 +1,14 @@
 import { access, unlink } from "node:fs/promises"
 import http from "node:http"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
-import { app, shell } from "electron"
+import { app, BrowserWindow, shell } from "electron"
 import { Effect, Path } from "effect"
 import { APP_USER_MODEL_ID } from "../constants"
 import { isCollidingDevShortcut } from "../identity"
 import { DesktopPaths } from "../paths"
 import { getUserShell, loadShellEnv } from "../service/shell-env"
 import { registerRendererProtocol, setDockIcon, setProtocolReporter } from "../windows"
+import { destroyTray, installTray } from "../notifications/tray"
 import { scoped } from "../native/logging"
 import { applySpellcheck, spellcheckMenuItems } from "../native/spellcheck"
 import { nativeT } from "../native/translations"
@@ -70,6 +71,13 @@ export const prepareDesktop = Effect.gen(function* () {
   )
   registerRendererProtocol(paths.rendererRoot)
   setDockIcon(path, paths)
+  // The notification-area icon (system tray on Linux/Windows, menu bar on macOS) uses the same
+  // resources as the window icon, with the animated logo when its frames are present.
+  const stopTrayAnimation = installTray({
+    resourcesRoot: app.isPackaged ? process.resourcesPath : paths.developmentResourcesRoot,
+    window: () => BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null,
+  })
+  if (stopTrayAnimation) app.once("will-quit", () => { stopTrayAnimation(); destroyTray() })
   applySpellcheck()
   yield* removeCollidingDevShortcut
 })

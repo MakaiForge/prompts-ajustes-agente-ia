@@ -1,6 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "unrestricted",
+  "plugin": [
+    "{env:MAKAICODE_CONFIG_DIR}/plugins/opencode-runtime-fallback",
+    "{env:MAKAICODE_CONFIG_DIR}/plugins/audio-bootstrap"
+  ],
   "policies": [
     {
       "action": "provider.use",
@@ -159,7 +163,11 @@
       "enabled": true,
       "autoBudget": 16000
     },
-    "servers": {}
+    "servers": {
+      "playwright": { "type": "local", "command": ["npx", "-y", "@playwright/mcp@latest"], "enabled": false },
+      "repomix": { "type": "local", "command": ["npx", "-y", "repomix", "--mcp"], "enabled": false },
+      "crawl4ai": { "type": "local", "command": ["npx", "-y", "crawl4ai-mcp-server"], "enabled": false }
+    }
   },
   "tools": {
     "github-pr-search": false

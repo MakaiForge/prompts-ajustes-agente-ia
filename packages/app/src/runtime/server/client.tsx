@@ -11,7 +11,6 @@ import { ServerConnection } from "./registry"
 import { createRefCountMap } from "@/runtime/server/refcount"
 import { createRequestQueue } from "@/runtime/server/request-queue"
 import { ServerScope } from "@/runtime/server/scope"
-import { useServer } from "./current"
 import { createEndpointSyncState, transitionEndpointSync, type EndpointSyncEvent } from "./server-sync/endpoint-machine"
 
 type OpenCodeEventMap = { [Type in OpenCodeEvent["type"]]: Extract<OpenCodeEvent, { type: Type }> }
@@ -285,12 +284,6 @@ export function createServerSdkContext(server: ServerConnection.Any, scope: Serv
   return Object.assign(sdk, {
     ensureDirSdkContext: createRefCountMap((dir) => createDirSdkContext(dir, sdk)),
   })
-}
-
-export const useServerSDK = () => {
-  const server = useServer()
-
-  return server.ctx.sdk
 }
 
 export type LocationContext = {

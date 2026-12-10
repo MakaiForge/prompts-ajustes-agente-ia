@@ -174,6 +174,27 @@ export function createAppearanceSettingsController() {
       current: settings.appearance.reduceMotion,
       select: (value: ReduceMotion) => settings.appearance.setReduceMotion(value),
     },
+    particleDensity: {
+      current: settings.appearance.particleDensity,
+      set: (value: number) => settings.appearance.setParticleDensity(value),
+    },
+    effectIntensity: {
+      current: settings.appearance.effectIntensity,
+      set: (value: number) => settings.appearance.setEffectIntensity(value),
+    },
+    showReasoning: {
+      current: () => settings.general.timelineDetail().thinking.placement !== "hidden",
+      set: (value: boolean) => {
+        const detail = settings.general.timelineDetail()
+        settings.general.setTimelineDetail({
+          ...detail,
+          thinking: {
+            placement: value ? "separate" : "hidden",
+            details: value ? "expanded" : detail.thinking.details,
+          },
+        })
+      },
+    },
     fonts: {
       ui: createMemo(() => ({
         value: sansInput(settings.appearance.uiFont()),
@@ -260,6 +281,12 @@ export function createSoundSettingsController() {
       settings.sounds.errors,
       (value) => settings.sounds.setErrorsEnabled(value),
       (id) => settings.sounds.setErrors(id),
+    ),
+    dictate: channel(
+      settings.sounds.dictateEnabled,
+      settings.sounds.dictate,
+      (value) => settings.sounds.setDictateEnabled(value),
+      (id) => settings.sounds.setDictate(id),
     ),
   }
 }

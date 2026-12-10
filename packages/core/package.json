@@ -24,6 +24,8 @@
     "update-models-snapshot": "bun run script/update-models-snapshot.ts",
     "generate:api-skill": "bun run script/generate-api-skill.ts",
     "test": "bun run script/test.ts",
+    "guard:compaction": "bun run script/compaction-guard.ts",
+    "mutation": "stryker run",
     "typecheck": "bun check --no-script -b -p tsconfig.tests.json",
     "typecheck:tsc": "tsc -b tsconfig.json tsconfig.tests.json"
   },
@@ -118,11 +120,11 @@
     "@modelcontextprotocol/client": "2.4.0",
     "@modelcontextprotocol/core": "2.4.0",
     "@modelcontextprotocol/server": "2.4.0",
-    "@opencode/pty": "0.6.0",
     "@opencode/ai": "workspace:*",
     "@opencode/codemode": "workspace:*",
     "@opencode/plugin": "workspace:*",
     "@opencode/plugin-browser": "workspace:*",
+    "@opencode/pty": "0.6.0",
     "@opencode/schema": "workspace:*",
     "@opencode/util": "workspace:*",
     "@parcel/watcher": "2.5.1",
@@ -144,6 +146,7 @@
     "mime-types": "3.0.2",
     "undici": "8.12.3",
     "which": "6.0.1",
+    "yaml": "2.9.1",
     "zod": "catalog:"
   },
   "optionalDependencies": {

@@ -18,6 +18,8 @@ import { EffectFlock } from "@opencode/util/effect-flock"
 import { Heap } from "./heap"
 import { CpuProfile } from "./cpu-profile"
 import { ShutdownDeadline } from "./shutdown-deadline"
+import os from "node:os"
+import path from "node:path"
 
 // Keep requests to the local service off any proxy. Bun reads lowercase `no_proxy` alone whenever it is set, so both
 // spellings get the same merged list.
@@ -32,12 +34,14 @@ const noProxy = [
 process.env.NO_PROXY = noProxy
 process.env.no_proxy = noProxy
 
+// Exported so configs can reference {env:MAKAICODE_DATA_DIR}/{env:MAKAICODE_CONFIG_DIR} instead of
+// absolute paths from the machine that generated them. Same defaults as Global's data/config roots.
+process.env.MAKAICODE_DATA_DIR ??= path.join(process.env.XDG_DATA_HOME ?? path.join(os.homedir(), ".local", "share"), "makai")
+process.env.MAKAICODE_CONFIG_DIR ??= process.env.OPENCODE_CONFIG_DIR ?? path.join(process.env.XDG_CONFIG_HOME ?? path.join(os.homedir(), ".config"), "makai")
+
 ensurePluginRuntime()
 void import("./bootstrap")
-  .then((m) => m.bootstrapMakai())
-  .catch(() => {})
-  .then(() => import("./opencode2api"))
-  .then((m) => m.ensureOpenCode2ApiBackground())
+  .then((m) => m.bootstrapMakai({ quiet: true }))
   .catch(() => {})
 
 if (process.env.OPENCODE_SSH_ASKPASS_PORT) {
@@ -52,7 +56,13 @@ let terminated = false
 const args = process.argv.slice(2)
 const set = args.findIndex((arg, index) => arg === "service" && args[index + 1] === "set")
 const kept = set === -1 ? args.length : set + (args[set + 2] === "env" ? 4 : 3)
-const loggedArgs = args.map((arg, index) => (index < kept ? arg : "<redacted>"))
+const loggedArgs = args.map((arg, index) => {
+  if (index >= kept) return "<redacted>"
+  const prev = args[index - 1]
+  if (prev === "--key" || prev === "--password" || prev === "--set") return "<redacted>"
+  if (arg.startsWith("--key=") || arg.startsWith("--password=") || arg.startsWith("--set=")) return arg.split("=", 1)[0] + "=<redacted>"
+  return arg
+})
 
 const Handlers = Runtime.handlers(Commands, {
   $: () => import("./commands/handlers/default"),
@@ -60,6 +70,14 @@ const Handlers = Runtime.handlers(Commands, {
   uninstall: () => import("./commands/handlers/uninstall"),
   doctor: () => import("./commands/handlers/doctor"),
   opencode2api: {
+    start: () => import("./commands/handlers/opencode2api/start"),
+    stop: () => import("./commands/handlers/opencode2api/stop"),
+    restart: () => import("./commands/handlers/opencode2api/restart"),
+    status: () => import("./commands/handlers/opencode2api/status"),
+    diagnose: () => import("./commands/handlers/opencode2api/diagnose"),
+    recover: () => import("./commands/handlers/opencode2api/recover"),
+    setup: () => import("./commands/handlers/opencode2api/setup"),
+    "setup-key": () => import("./commands/handlers/opencode2api/setup-key"),
     password: () => import("./commands/handlers/opencode2api/password"),
   },
   bootstrap: {

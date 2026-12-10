@@ -37,7 +37,7 @@ import {
 
 // Where the panel was dragged to, as an offset from its bottom-right home, its width, and the feature it last showed;
 // kept per device.
-const key = "opencode.motion.panel"
+const key = "makai.motion.panel"
 
 const SavedPanel = Schema.fromJsonString(
   Schema.Struct({

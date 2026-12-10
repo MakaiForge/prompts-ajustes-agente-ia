@@ -18,7 +18,7 @@ import { questionEnter, questionKey, type QuestionKeyZone } from "./question-key
 import { fitCustomAnswer, questionSubmitShortcuts } from "./question-submit"
 import { useSettings } from "@/settings/model"
 import { questionMotion } from "./question-motion"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import { createQuestionDock } from "./question-controller"
 import {
   FRAME_MOVING_EVENT,

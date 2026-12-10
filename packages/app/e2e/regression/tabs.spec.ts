@@ -42,7 +42,7 @@ test("recently closed shows ten sessions and searches older closures in close or
       servers: [SERVER],
       tabs: [sessions[0]!.id],
       storage: {
-        "opencode.window.browser.dat:tabs.closed": sessions.slice(1).map((session, index) => ({
+        "makai.window.browser.dat:tabs.closed": sessions.slice(1).map((session, index) => ({
           tab: { type: "session", server: SERVER, sessionId: session.id },
           index,
           info: { title: session.title, directory: "C:/OpenCode/ClosedTabs", prompted: true },
@@ -98,7 +98,7 @@ test("recently closed keeps the keyboard-focused session in view when the menu o
       servers: [SERVER],
       tabs: [sessions[0]!.id],
       storage: {
-        "opencode.window.browser.dat:tabs.closed": sessions.slice(1).map((item, index) => ({
+        "makai.window.browser.dat:tabs.closed": sessions.slice(1).map((item, index) => ({
           tab: { type: "session", server: SERVER, sessionId: item.id },
           index,
           info: { title: item.title, directory: "C:/OpenCode/ClosedOverflow", prompted: true },
@@ -137,7 +137,7 @@ test("recently closed fills remaining slots in Home order without open or duplic
       servers: [SERVER],
       tabs: [sessions[0]!.id, sessions[2]!.id],
       storage: {
-        "opencode.window.browser.dat:tabs.closed": sessions.slice(10).map((session, index) => ({
+        "makai.window.browser.dat:tabs.closed": sessions.slice(10).map((session, index) => ({
           tab: { type: "session", server: SERVER, sessionId: session.id },
           index,
           info: { title: session.title, directory: "C:/OpenCode/OtherTabs", prompted: true },
@@ -1068,7 +1068,7 @@ test("an unfocused window preserves a restored manual unread reminder", async ({
   await mockWorkspace(page, {
     name: "BackgroundUnread",
     sessions: [a, { ...c, time: { created: T0, updated: T0, idle: T0, viewed: T0 } }],
-    seed: { storage: { "opencode.global.dat:notification.manual-unread": { sessions: [c.id] } } },
+    seed: { storage: { "makai.global.dat:notification.manual-unread": { sessions: [c.id] } } },
   })
   await page.goto(sessionHref(c.id))
   await expectSessionTitle(page, c.title)
@@ -2391,7 +2391,7 @@ test("opening a session from the inbox keeps the list's scroll position and rows
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+      storage: { "makai.global.dat:sidebar.inbox": { workingExpanded: true } },
     },
   })
   await page.goto("/")
@@ -2474,7 +2474,7 @@ test("the inbox lists archived sessions in a collapsed section and pins sessions
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+      storage: { "makai.global.dat:sidebar.inbox": { workingExpanded: true } },
     },
   })
   await page.goto("/")
@@ -2551,7 +2551,7 @@ test("an archived session that asks a question joins Needs attention and goes ba
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+      storage: { "makai.global.dat:sidebar.inbox": { workingExpanded: true } },
     },
   })
 
@@ -2684,7 +2684,7 @@ test("the inbox list's own menu moves Working between the bottom shelf and above
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true, archivedExpanded: true } },
+      storage: { "makai.global.dat:sidebar.inbox": { workingExpanded: true, archivedExpanded: true } },
     },
   })
   await page.goto("/")
@@ -2783,7 +2783,7 @@ test("opening a working session expands its shelf and still allows manual collap
     sessionStatus: { ses_working_selected: { type: "running" } },
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: false } },
+      storage: { "makai.global.dat:sidebar.inbox": { workingExpanded: false } },
     },
   })
 
@@ -2836,7 +2836,7 @@ test("sessions opened from Home and Search get a temporary Current session row w
     seed: {
       settings: { appearance: { tabLayout: "inbox" } },
       tabs: [],
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+      storage: { "makai.global.dat:sidebar.inbox": { workingExpanded: true } },
     },
   })
   await page.goto("/")
@@ -3105,7 +3105,7 @@ async function mockGaveUpPermission(page: Page, tabLayout: "horizontal" | "inbox
     },
     seed: {
       settings: { appearance: { tabLayout }, permissions: { autoApprove: true } },
-      storage: { "opencode.global.dat:sidebar.inbox": { workingExpanded: true } },
+      storage: { "makai.global.dat:sidebar.inbox": { workingExpanded: true } },
     },
   })
   await page.route(new RegExp(`/api/session/${b.id}/permission/${permissionID}/reply(\\?|$)`), async (route) => {

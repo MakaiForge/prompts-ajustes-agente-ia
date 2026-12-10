@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { createSignal } from "solid-js"
+import { Flock } from "@opencode/util/flock"
 import { Global } from "@opencode/util/global"
 
 export const PANEL_THEME_IDS = ["marinho", "meia-noite", "cyberpunk", "vaporwave"] as const
@@ -72,23 +73,41 @@ function readInitial(): PanelThemeId {
 
 const [current, setCurrent] = createSignal<PanelThemeId>(readInitial())
 
+// Keep a few recent backups instead of one per write (they piled up before).
+function writeBackup(file: string, original: string, keep = 5) {
+  try {
+    writeFileSync(`${file}.pre-thema-${Date.now()}`, original)
+    const dir = path.dirname(file)
+    const base = path.basename(file) + ".pre-thema-"
+    const old = readdirSync(dir)
+      .filter((n) => n.startsWith(base))
+      .sort()
+      .slice(0, -keep)
+    for (const n of old) rmSync(path.join(dir, n), { force: true })
+  } catch {}
+}
+
 async function syncKitty(id: PanelThemeId) {
   const file = process.env.MAKAI_KITTY_CONFIG
   if (!file || !existsSync(file)) return
-  const original = await readFile(file, "utf8")
-  const line = `transparent_background_colors ${PANEL_THEME_META[id].kitty}`
-  const lines = original.split(/\r?\n/)
-  let found = false
-  const next = lines.map((entry: string) => {
-    if (/^\s*transparent_background_colors\b/.test(entry)) {
-      found = true
-      return line
-    }
-    return entry
-  })
-  if (!found) next.push(line)
-  await writeFile(`${file}.pre-thema-${Date.now()}`, original)
-  await writeFile(file, next.join("\n"))
+  // Serialize with the CLI (makai thema), which writes the same kitty.conf. Without the lock the two
+  // do read-modify-write at once and one clobbers the other, so the terminal theme "reverts".
+  await Flock.withLock("kitty-theme", async () => {
+    const original = await readFile(file, "utf8")
+    const line = `transparent_background_colors ${PANEL_THEME_META[id].kitty}`
+    const lines = original.split(/\r?\n/)
+    let found = false
+    const next = lines.map((entry: string) => {
+      if (/^\s*transparent_background_colors\b/.test(entry)) {
+        found = true
+        return line
+      }
+      return entry
+    })
+    if (!found) next.push(line)
+    writeBackup(file, original)
+    await writeFile(file, next.join("\n"))
+  }, { dir: path.join(Global.Path.state, "locks") })
 }
 
 export const panelTheme = {

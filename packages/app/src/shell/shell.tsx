@@ -1,4 +1,13 @@
-import { Show, startTransition, Suspense, onCleanup, onMount, type ParentProps } from "solid-js"
+import {
+  Show,
+  createEffect,
+  createSignal,
+  startTransition,
+  Suspense,
+  onCleanup,
+  onMount,
+  type ParentProps,
+} from "solid-js"
 import { createStore } from "solid-js/store"
 import { createMediaQuery } from "@solid-primitives/media"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
@@ -20,7 +29,14 @@ import { useGlobal } from "@/runtime/server/runtime"
 import { useServers } from "@/runtime/server/registry"
 import { useTabs } from "@/shell/tabs/tabs"
 import { DialogMakaiWelcome } from "@/shell/makai-onboarding"
-import { initWallpaper, installWallpaperShortcut, wallpaper } from "@/shell/wallpaper"
+import { initWallpaper, installWallpaperShortcut, wallpaper, wallpaperAnimation } from "@/shell/wallpaper"
+import { playWallpaperAnimation } from "@/shell/wallpaper-player"
+import { initAccent } from "@/shell/accent"
+import { initTextColors } from "@/shell/text-colors"
+import { Particles } from "@/shell/particles"
+import { MegaManOverlay } from "@/shell/megaman/megaman"
+import { SonicOverlay } from "@/shell/greenhill/sonic"
+import { useTheme } from "@opencode/ui/theme/context"
 import { MakaiStatusBar } from "@/shell/makai-status-bar"
 import {
   CollapsedSidebarToggle,
@@ -62,8 +78,12 @@ export default function Layout(props: ParentProps) {
   })
 
   onMount(() => {
-    void initWallpaper(platform)
-    onCleanup(installWallpaperShortcut(platform))
+    if (platform.platform === "desktop") {
+      void initWallpaper(platform)
+      onCleanup(installWallpaperShortcut(platform))
+    }
+    initAccent()
+    initTextColors()
   })
 
   const [state, setState] = createStore<{
@@ -214,6 +234,39 @@ export default function Layout(props: ParentProps) {
       },
     },
   ])
+  command.register("megaman", () => [
+    {
+      id: "megaman.toggle",
+      title: "Mega Man X",
+      description: "Um mini-jogo: controle o X, carregue o buster e espalhe as letras da tela.",
+      keywords: "megaman mega man x mascote jogo buster overlay",
+      category: language.t("command.category.view"),
+      keybind: "mod+shift+m",
+      slash: "megaman",
+      slashArguments: true,
+      onSelect: () => {
+        setMegaman((value) => !value)
+      },
+    },
+  ])
+  command.register("sonic", () => [
+    {
+      id: "sonic.toggle",
+      title: "Green Hill Zone",
+      description: "Um mini-jogo: corra e pule pela GHZ1 como o Sonic, por cima da interface.",
+      keywords: "sonic green hill zone jogo mascote overlay",
+      category: language.t("command.category.view"),
+      keybind: "mod+shift+s",
+      // Wins over session.archive (which also binds mod+shift+s): a command with
+      // a \`when\` is ranked ahead of one without it.
+      when: () => !sonic(),
+      slash: "sonic",
+      slashArguments: true,
+      onSelect: () => {
+        setSonic((value) => !value)
+      },
+    },
+  ])
   command.register("commands", () => [
     {
       id: COMMAND_SEARCH_ID,
@@ -225,15 +278,49 @@ export default function Layout(props: ParentProps) {
       },
     },
   ])
+  const [megaman, setMegaman] = createSignal(false)
+  const [sonic, setSonic] = createSignal(false)
+  const theme = useTheme()
+
+  // A theme switch rewrites the accent variables; re-apply the user's accent and text colors on top of the new theme.
+  createEffect(() => {
+    theme.themeId()
+    initAccent()
+    initTextColors()
+  })
+
+  // The theme's extra effects scale with the user's intensity setting: 0 is sober, 100 is full glow.
+  createEffect(() => {
+    document.documentElement.style.setProperty("--makai-effects", String(preferences.appearance.effectIntensity() / 100))
+  })
+  const particles = () => {
+    const id = theme.themeId()
+    if (id === "makai-matrix") return "matrix" as const
+    if (id === "makai-sakura") return "sakura" as const
+    if (id === "makai-starry") return "starfield" as const
+    if (id === "makai-meteor") return "meteor" as const
+    if (id === "makai-clouds") return "clouds" as const
+    return undefined
+  }
+
   const bottomTitlebar = () => mobile() && preferences.general.mobileTitlebarPosition() === "bottom"
   const dragInset = () => windowDragEnabled(platform) && !mobile()
 
   return (
     <div
       class="relative flex-1 min-h-0 min-w-0 flex flex-col select-none [&_input]:select-text [&_textarea]:select-text [&_[contenteditable]]:select-text"
-      classList={{ "bg-v2-background-bg-deep": !wallpaper(), "makai-wallpaper": !!wallpaper() }}
+      classList={{
+        // The animated canvas needs a solid base under it; without one the window shows through and
+        // flickers as the rotation swaps between animated and still photos. With no photo at all, the
+        // base is the theme's own background.
+        "bg-v2-background-bg-deep": !wallpaper(),
+        // The still photo is a CSS background; the animated one is drawn on the canvas below. The
+        // class also carries the stacking context that keeps both under the interface.
+        "makai-wallpaper": !!wallpaper(),
+      }}
+      data-makai-particles={particles()}
       style={{
-        ...(wallpaper() ? { "--makai-wallpaper-image": `url("${wallpaper()}")` } : {}),
+        ...(wallpaper() && !wallpaperAnimation() ? { "--makai-wallpaper-image": `url("${wallpaper()}")` } : {}),
         // Mobile panels only need clearance for their outer border.
         "--shell-inline-inset": mobile() ? "1px" : "8px",
         "--session-header-inset-end": verticalTabs() ? "10px" : "12px",
@@ -253,6 +340,36 @@ export default function Layout(props: ParentProps) {
           : "max(0px, calc(8px - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))))",
       }}
     >
+      <Show when={particles()}>
+        {(kind) => (
+          <Particles
+            kind={kind()}
+            count={Math.round(preferences.appearance.particleDensity() * (0.35 + 0.65 * (preferences.appearance.effectIntensity() / 100)))}
+          />
+        )}
+      </Show>
+      {/* An animated wallpaper is drawn here, scaled to the window, instead of as a CSS background:
+          a huge animation would otherwise decode at full resolution and freeze the interface. */}
+      <canvas
+        data-slot="wallpaper-canvas"
+        aria-hidden="true"
+        // z-[-2]: under the particles (z -1) and the transition layer, over the still photo. Without it
+        // the animated photo covered the Matrix rain.
+        class="pointer-events-none absolute inset-0 h-full w-full z-[-2]"
+        classList={{ hidden: !wallpaperAnimation() }}
+        ref={(canvas) => {
+          // Restart for every new photo: the ref alone only runs once, so a rotation would keep
+          // playing the first animation forever.
+          createEffect(() => {
+            const animation = wallpaperAnimation()
+            if (!animation) return
+            const player = playWallpaperAnimation(animation.data, animation.name, canvas)
+            onCleanup(() => player?.stop())
+            // Console aid while checking the animation: makaiWallpaperStats() reads these counters.
+            if (player) (window as unknown as { makaiWallpaperStats?: () => unknown }).makaiWallpaperStats = player.stats
+          })
+        }}
+      />
       <Titlebar verticalTabs={verticalTabs() ? { mount: state.tabsMount } : undefined} />
       <div class="relative flex flex-1 min-h-0 min-w-0 flex-row">
         {/* The empty inset above the panels moves the window, as the titlebar does. */}
@@ -352,6 +469,12 @@ export default function Layout(props: ParentProps) {
           Last in order, so it stays below a bottom titlebar (also order-last, but earlier in the DOM). */}
       <div data-slot="composer-touch-bar-mount" class="order-last shrink-0" />
       <PluginSlot at="window.bottom" input={{}} />
+      <Show when={megaman()}>
+        <MegaManOverlay onExit={() => setMegaman(false)} />
+      </Show>
+      <Show when={sonic()}>
+        <SonicOverlay onExit={() => setSonic(false)} />
+      </Show>
       <MakaiStatusBar />
       <ToastRegion />
       <UploadToastHost />

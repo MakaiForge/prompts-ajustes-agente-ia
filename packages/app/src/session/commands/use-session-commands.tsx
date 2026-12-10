@@ -7,7 +7,7 @@ import { previewSelectedLines } from "@opencode/session-ui/pierre/selection-brid
 import { useFile, selectionFromLines, type FileSelection } from "@/workspaces/files/model"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useComposerState } from "@/composer/persistence"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import { useData, useServer } from "@/runtime/server/current"
 import { formatServerError } from "@/runtime/server/errors"
 import { projectSettingsKey, useSettings } from "@/settings/model"
@@ -531,6 +531,18 @@ export const useSessionCommands = (actions: SessionCommandContext) => {
     if (sessionID) dispatchCommands({ type: "compact.requested", sessionID })
   }
 
+  // Restarts the running turn: the server interrupts the current execution and resumes it from the saved state,
+  // so a wedged turn (a stalled stream, a hung compaction) continues instead of staying stuck.
+  const restart = () => {
+    const sessionID = actions.session.identity.params.id
+
+    if (!sessionID) return
+    serverSDK.api.session.interrupt({ sessionID, resume: true }).then(
+      () => showToast({ title: language.t("command.session.restart"), description: language.t("command.session.restart.done") }),
+      (error) => showToast({ title: language.t("command.session.restart"), description: formatServerError(error) }),
+    )
+  }
+
   const fork = () => {
     if (actions.session.identity.params.id) openDialog("fork")
   }
@@ -573,6 +585,14 @@ export const useSessionCommands = (actions: SessionCommandContext) => {
       slash: "compact",
       disabled: !actions.session.identity.params.id || !hasMessages(),
       onSelect: compact,
+    }),
+    sessionCommand({
+      id: "session.restart",
+      title: language.t("command.session.restart"),
+      description: language.t("command.session.restart.description"),
+      slash: "restart",
+      disabled: !actions.session.identity.params.id,
+      onSelect: restart,
     }),
     sessionCommand({
       id: "session.background",

@@ -113,7 +113,11 @@ test("Promise instances are lazy, share by key and Location, and stay isolated b
 
   await first.sessions.switchAgent({ sessionID, agent: "plan" })
   const fork = await first.sessions.fork({ sessionID })
-  expect(fork.metadata).toEqual(original.metadata)
+  // The MCP router records its selection in the parent's metadata on each prompt, so the fork
+  // inherits that volatile key; every other metadata field must match.
+  const { mcpSelection: _parentSelection, ...parentMetadata } = fork.metadata as Record<string, unknown>
+  const { mcpSelection: _forkSelection, ...forkMetadata } = original.metadata as Record<string, unknown>
+  expect(forkMetadata).toEqual(parentMetadata)
   expect(fork.location).toEqual(original.location)
   expect(fork.fork?.sessionID).toBe(sessionID)
   const inherited = await first.sessions.prompt({ sessionID: fork.id, text: "Review the fork", resume: false })

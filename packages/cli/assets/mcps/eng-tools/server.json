@@ -1,0 +1,21 @@
+{
+  "name": "eng-tools",
+  "version": "1.0.0",
+  "description": "Makai Engineering Toolkit: tool registry/capability detection, MCP capability map, workflow templates, task-to-tool recommendation (read-only probes).",
+  "type": "stdio",
+  "command": "bun",
+  "args": [
+    "run",
+    "eng-tools-mcp.ts"
+  ],
+  "env": {
+    "MAKAICODE_DATA_DIR": ""
+  },
+  "tools": [
+    "eng_tool_registry",
+    "eng_detect_tools",
+    "eng_capability_map",
+    "eng_workflow_templates",
+    "eng_tool_recommend"
+  ]
+}

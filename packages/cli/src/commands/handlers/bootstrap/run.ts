@@ -20,5 +20,16 @@ export default Runtime.handler(
     for (const e of result.errors) lines.push(`error ${e.id}: ${e.error}`)
     process.stdout.write(lines.join(EOL) + EOL)
     if (!result.ok) process.exitCode = 1
+
+    // After bootstrap, offer interactive 2API setup (key + password + Makai config) when needed.
+    const tty = !!process.stdin.isTTY && !!process.stdout.isTTY
+    if (tty) {
+      const api = yield* Effect.promise(() => import("../../../opencode2api"))
+      const state = api.openCode2ApiSetupState()
+      const needs = input.force || !state.hasUpstream || state.hasDefaultPassword
+      if (needs) {
+        yield* Effect.tryPromise(() => api.setupOpenCode2ApiInteractive({ force: input.force }))
+      }
+    }
   }),
 )

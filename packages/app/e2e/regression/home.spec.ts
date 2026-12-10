@@ -178,7 +178,7 @@ test("Home lists projects and sessions when stored state hides every server", as
   await mockStressTimeline(page)
   await seed(page, { usedProjects: { local: [fixture.project.id] } })
   // A second seed merges into the server entry the first one wrote.
-  await seed(page, { storage: { "opencode.global.dat:server": { hidden: { [fixture.serverKey]: true } } } })
+  await seed(page, { storage: { "makai.global.dat:server": { hidden: { [fixture.serverKey]: true } } } })
   await page.goto("/")
 
   await expect(
@@ -517,7 +517,7 @@ test("Home migrates the directories an older build listed to the server's curren
   await page.goto("/")
   await expect(view.rows).toHaveText(["api", "web"])
   await expect
-    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("opencode.global.dat:server") ?? "{}")))
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("makai.global.dat:server") ?? "{}")))
     .toMatchObject({ usedProjectIDs: { local: ["proj_api", "proj_web"] }, projects: {} })
 })
 
@@ -584,7 +584,7 @@ test("Home keeps a restored remote selection while the desktop server list loads
   await seed(page, {
     servers: [{ url: REMOTE_SERVER, name: "Remote" }],
     usedProjects: { [REMOTE_SERVER]: ["proj_remote"] },
-    storage: { "opencode.global.dat:layout": { home: { selection } } },
+    storage: { "makai.global.dat:layout": { home: { selection } } },
   })
   // Desktop storage is asynchronous; the stored servers load after the layout here.
   await page.goto(
@@ -601,7 +601,7 @@ test("Home keeps a restored remote selection while the desktop server list loads
   ).toHaveAttribute("data-selected", "")
   await expect(row(page, local.title)).toHaveCount(0)
   expect(
-    await page.evaluate(() => JSON.parse(localStorage.getItem("opencode.global.dat:layout") ?? "{}").home.selection),
+    await page.evaluate(() => JSON.parse(localStorage.getItem("makai.global.dat:layout") ?? "{}").home.selection),
   ).toEqual(selection)
 })
 
@@ -679,7 +679,7 @@ test("a server whose saved password changes works with the new password", async 
   // Saved with the password the server accepts until the test changes it.
   await seed(page, {
     storage: {
-      "opencode.global.dat:server": {
+      "makai.global.dat:server": {
         list: [{ type: "http", displayName: "Remote", http: { url: REMOTE_SERVER, password: "old-password" } }],
       },
     },

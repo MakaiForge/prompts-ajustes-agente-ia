@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Makai Starry",
+  "id": "makai-starry",
+  "light": {
+    "palette": {
+      "neutral": "#eef1fb",
+      "ink": "#1b2140",
+      "primary": "#6d8cff",
+      "accent": "#a78bfa",
+      "success": "#34d399",
+      "warning": "#fbbf24",
+      "error": "#fb7185",
+      "info": "#38bdf8",
+      "diffAdd": "#34d399",
+      "diffDelete": "#fb7185"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#0a0e1f",
+      "ink": "#e6ebff",
+      "primary": "#6d8cff",
+      "accent": "#a78bfa",
+      "success": "#34d399",
+      "warning": "#fbbf24",
+      "error": "#fb7185",
+      "info": "#38bdf8",
+      "diffAdd": "#34d399",
+      "diffDelete": "#fb7185"
+    }
+  }
+}

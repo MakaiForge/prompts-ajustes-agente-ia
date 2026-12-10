@@ -5,7 +5,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PLUGINS="$ROOT/runtime/config/makai_coder/plugins"
 CFG="$ROOT/runtime/config/makai_coder/makai.jsonc"
 SERVICE="$ROOT/runtime/config/makai_coder/service-local.json"
+# O launcher vive em scripts/local/ no layout instalado e pode ter um wrapper na raiz em dev.
 LAUNCHER="$ROOT/abrir-novo-fork.sh"
+[ -f "$LAUNCHER" ] && grep -qF 'LOOPWATCH_MODE' "$LAUNCHER" || LAUNCHER="$ROOT/script/local/abrir-novo-fork.sh"
+[ -f "$LAUNCHER" ] || LAUNCHER="$ROOT/scripts/local/abrir-novo-fork.sh"
 FAIL=0
 
 check() {

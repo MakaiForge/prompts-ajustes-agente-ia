@@ -8,13 +8,13 @@ import { makeEventListener } from "@solid-primitives/event-listener"
 import { createEffect, createSignal, For, onCleanup, onMount, Show, untrack, type ParentProps } from "solid-js"
 import { createStore } from "solid-js/store"
 import type { SessionInfo } from "@opencode/client/promise"
-import { useServer } from "@/runtime/server/current"
+import { useServerOptional } from "@/runtime/server/current"
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
 import { Persist, persisted } from "@/runtime/persistence/storage"
 import { Persistence } from "@/runtime/persistence/schema"
 import en from "@/runtime/i18n/en"
-import { useVoice } from "./context"
+import { useVoice, useVoiceOptional } from "./context"
 import {
   canGrabVoicePanel,
   canToggleVoiceCaptions,
@@ -45,8 +45,8 @@ const PanelState = Persistence.struct({
 })
 
 export function VoiceComposer(props: ParentProps<{ session: SessionInfo | undefined }>) {
-  const voice = useVoice()
-  const server = useServer()
+  const voice = useVoiceOptional()
+  const server = useServerOptional()
   const language = useLanguage()
   const platform = usePlatform()
   const [state, setState] = createStore({ enabled: toggle() })
@@ -58,13 +58,13 @@ export function VoiceComposer(props: ParentProps<{ session: SessionInfo | undefi
   createEffect(() => {
     const session = props.session
 
-    if (session) voice.syncSession(server.key, session)
+    if (session && voice && server) voice.syncSession(server.key, session)
   })
 
   return (
     <>
       {props.children}
-      <Show when={enabled() && props.session && voice.view().canStart}>
+      <Show when={enabled() && props.session && voice?.view().canStart}>
         <div class="voice-call-action">
           <Button
             size="small"
@@ -72,7 +72,7 @@ export function VoiceComposer(props: ParentProps<{ session: SessionInfo | undefi
             onClick={() => {
               const session = props.session
 
-              if (session) voice.start(server.key, server.ctx, session)
+              if (session && voice && server) voice.start(server.key, server.ctx, session)
             }}
           >
             {language.t("voice.call")}
@@ -85,16 +85,17 @@ export function VoiceComposer(props: ParentProps<{ session: SessionInfo | undefi
 
 /** The call's floating panel. It sits beside the composer, never replaces it, and can be dragged anywhere. */
 export function VoiceOverlay() {
-  const voice = useVoice()
+  const voice = useVoiceOptional()
 
   return (
-    <Show when={voice.view().panelOpen}>
+    <Show when={voice?.view().panelOpen}>
       <VoicePanel />
     </Show>
   )
 }
 
 function VoicePanel() {
+  // Mounted only under VoiceOverlay, which already required the context, so it is present here.
   const voice = useVoice()
   const language = useLanguage()
   let panel!: HTMLElement

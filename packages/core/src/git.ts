@@ -1401,7 +1401,9 @@ const layer = Layer.effect(
         operation,
         directory: worktreeDirectory,
         message,
-        forceRequired: operation === "remove" && /contains modified or untracked files|is dirty/i.test(message),
+        forceRequired:
+          operation === "remove" &&
+          /contains modified or untracked files|is dirty|modificados ou não rastreados/i.test(message),
       })
     })
 

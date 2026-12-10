@@ -1,7 +1,8 @@
-import { existsSync } from "node:fs"
+import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
+import { Flock } from "@opencode/util/flock"
 import { Global } from "@opencode/util/global"
 
 export const PANEL_THEMES = [
@@ -75,20 +76,33 @@ export async function applyKittyTheme(theme: PanelThemeId): Promise<string | und
     process.env.MAKAI_KITTY_CONFIG || path.join(os.homedir(), ".config", "kitty", "kitty.conf")
   if (!existsSync(configPath)) return undefined
 
-  const original = await readFile(configPath, "utf8")
-  const line = `transparent_background_colors ${kittyColorsFor(theme)}`
-  const lines = original.split(/\r?\n/)
-  let found = false
-  const next = lines.map((entry) => {
-    if (/^\s*transparent_background_colors\b/.test(entry)) {
-      found = true
-      return line
-    }
-    return entry
-  })
-  if (!found) next.push(line)
+  // Same lock key as the TUI (panel-theme-store.ts): both write this kitty.conf, and unserialized
+  // read-modify-write made one clobber the other so the terminal theme "reverted".
+  await Flock.withLock("kitty-theme", async () => {
+    const original = await readFile(configPath, "utf8")
+    const line = `transparent_background_colors ${kittyColorsFor(theme)}`
+    const lines = original.split(/\r?\n/)
+    let found = false
+    const next = lines.map((entry) => {
+      if (/^\s*transparent_background_colors\b/.test(entry)) {
+        found = true
+        return line
+      }
+      return entry
+    })
+    if (!found) next.push(line)
 
-  await writeFile(`${configPath}.pre-thema-${Date.now()}`, original)
-  await writeFile(configPath, next.join("\n"))
+    try {
+      writeFileSync(`${configPath}.pre-thema-${Date.now()}`, original)
+      const dir = path.dirname(configPath)
+      const base = path.basename(configPath) + ".pre-thema-"
+      const old = readdirSync(dir)
+        .filter((n) => n.startsWith(base))
+        .sort()
+        .slice(0, -5)
+      for (const n of old) rmSync(path.join(dir, n), { force: true })
+    } catch {}
+    await writeFile(configPath, next.join("\n"))
+  }, { dir: path.join(Global.Path.state, "locks") })
   return configPath
 }

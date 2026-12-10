@@ -12,6 +12,7 @@ import { createEffect, createMemo, createSignal, on, onCleanup, Show, untrack } 
 import { useLanguage } from "@/runtime/i18n/language"
 import { useSettings } from "@/settings/model"
 import { composerLanePlacement, useComposerLaneAlignment } from "./composer-lane"
+import { createBuildProgress, type BuildLine } from "@opencode/util/build-progress"
 import { createShellPanel, createShellTail } from "./shell-panel"
 import type { ShellEnd } from "./shell-panel-machine"
 import "./activity-chips.css"
@@ -83,6 +84,14 @@ function sameActivityItem(a: SessionActivityItem, b: SessionActivityItem) {
   return aJobs.every((job, index) => job === bJobs[index])
 }
 
+// 12:20:31: a wall-clock time, for "started at" and "now".
+export function formatClock(ms: number) {
+  const date = new Date(ms)
+  const pad = (value: number) => String(value).padStart(2, "0")
+
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
 type DurationKey =
   | "ui.message.duration.seconds"
   | "ui.message.duration.minutesSeconds"
@@ -124,6 +133,7 @@ export function SessionActivityChips(props: {
 }) {
   const language = useLanguage()
   const settings = useSettings()
+  const effects = () => settings.general.activityEffects()
 
   const rows = new Map<string, HTMLElement>()
   let content: HTMLElement | undefined
@@ -222,40 +232,51 @@ export function SessionActivityChips(props: {
     )
 
     return (
-      <span data-slot="session-activity-end">
-        <span
-          data-slot="session-activity-elapsed"
-          dir="auto"
-          class="text-[11px] tabular-nums whitespace-nowrap text-v2-text-text-muted"
-        >
-          {formatElapsed(now() - item().started, language.t)}
+      <>
+        <span data-slot="session-activity-end">
+          <span
+            data-slot="session-activity-elapsed"
+            dir="auto"
+            class="text-[11px] tabular-nums whitespace-nowrap text-v2-text-text-muted"
+          >
+            {formatElapsed(now() - item().started, language.t)}
+          </span>
+          {/* The row selects on press, so the stop button keeps its pointer events to itself. */}
+          <IconButton
+            type="button"
+            size="small"
+            variant="ghost-muted"
+            tabIndex={-1}
+            data-slot="session-activity-stop"
+            icon={rowStopping(key) ? <Loader /> : <Icon name="close" />}
+            aria-label={stopLabel}
+            aria-disabled={rowStopping(key) || undefined}
+            aria-busy={rowStopping(key) || undefined}
+            onPointerDown={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+            }}
+            onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation()
+              panel.stop(item())
+            }}
+          />
         </span>
-        {/* The row selects on press, so the stop button keeps its pointer events to itself. */}
-        <IconButton
-          type="button"
-          size="small"
-          variant="ghost-muted"
-          tabIndex={-1}
-          data-slot="session-activity-stop"
-          icon={rowStopping(key) ? <Loader /> : <Icon name="close" />}
-          aria-label={stopLabel}
-          aria-disabled={rowStopping(key) || undefined}
-          aria-busy={rowStopping(key) || undefined}
-          onPointerDown={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-          }}
-          onPointerUp={(event) => event.stopPropagation()}
-          onClick={(event) => {
-            event.stopPropagation()
-            panel.stop(item())
-          }}
-        />
-      </span>
+        {/* On hover or focus, the row also says when the work started, how long it has run and what time it is now. */}
+        <span data-slot="session-activity-details" dir="auto">
+          <span>{language.t("session.activity.started", { time: formatClock(item().started) })}</span>
+          <span>
+            {language.t("session.activity.runningFor", { duration: formatElapsed(now() - item().started, language.t) })}
+          </span>
+          <span>{language.t("session.activity.now", { time: formatClock(now()) })}</span>
+        </span>
+      </>
     )
   }
 
   const label = () => language.activitySummary(counts())
+  const total = () => counts().subagents + (counts().scripts ?? 0) + counts().shells
 
   // Each session mounts its own composer, so a capsule that is already there on a switch stays at rest; only work
   // that starts while the session is open fades in.
@@ -267,15 +288,22 @@ export function SessionActivityChips(props: {
             as="button"
             type="button"
             data-slot="session-activity-chip"
+            data-effects={effects() || undefined}
             aria-label={label()}
+            title={label()}
             data-composer-pill
             class="tabular-nums duration-150 ease-out motion-reduce:animate-none"
             classList={{ "animate-in fade-in": view().enter }}
           >
             <span data-composer-pill-icon class="flex size-4 shrink-0 items-center justify-center">
-              <SessionProgressIndicatorV2 />
+              <Show when={effects()} fallback={<SessionProgressIndicatorV2 />}>
+                <span data-slot="session-activity-orbit" aria-hidden="true">
+                  <span data-slot="session-activity-orbit-dot" />
+                </span>
+              </Show>
             </span>
             <span data-slot="session-activity-summary" class="flex min-w-0 items-center gap-2 overflow-hidden">
+              <span data-slot="session-activity-bgcount">Background {total()}</span>
               {language.activitySummaryRich(counts(), (text) => (
                 <span class="truncate">
                   <bdi>{text}</bdi>
@@ -380,6 +408,7 @@ export function SessionActivityChips(props: {
                       <span
                         data-slot="session-activity-elapsed"
                         dir="auto"
+                        title={`${language.t("session.activity.started", { time: formatClock(shell().started) })} · ${language.t("session.activity.now", { time: formatClock(view().end?.completed ?? now()) })}`}
                         class="text-[11px] tabular-nums whitespace-nowrap text-v2-text-text-muted"
                       >
                         {formatElapsed((view().end?.completed ?? now()) - shell().started, language.t)}
@@ -441,6 +470,8 @@ function endLabel(end: ShellEnd, t: ReturnType<typeof useLanguage>["t"]) {
 
 const TAIL_LINES = 14
 
+const FEED_LINES = 60
+
 // The last lines of a shell's output, read the way the timeline reads it: escape codes stripped, carriage returns as
 // line breaks.
 function ShellTail(props: {
@@ -462,6 +493,22 @@ function ShellTail(props: {
     stripAnsi(output()).replace(/\r\n?/g, "\n").trimEnd().split("\n").slice(-TAIL_LINES).join("\n"),
   )
 
+  // The same output also feeds a build-log parser: when it has interesting lines (stages, finished steps, errors,
+  // the exit code) the panel shows that compact feed instead of the raw tail, so a long build shows its shape.
+  // Parsing the whole (at most 64 KiB) window keeps it stateless: the window slides, so offsets would drift.
+  const feed = createMemo<BuildLine[]>(() => {
+    const text = stripAnsi(output()).replace(/\r\n?/g, "\n").trimEnd()
+    if (!text) return []
+    const progress = createBuildProgress()
+    const unique: BuildLine[] = []
+    for (const line of progress.push(text + "\n")) {
+      const last = unique[unique.length - 1]
+      if (last && last.kind === line.kind && last.text === line.text) continue
+      unique.push(line)
+    }
+    return unique.slice(-FEED_LINES)
+  })
+
   let scroller: HTMLDivElement | undefined
   // Wrapped lines can outgrow the box; keep the newest output in view.
   createEffect(
@@ -473,11 +520,30 @@ function ShellTail(props: {
   return (
     <div data-slot="session-activity-shell-output" data-scrollable ref={scroller}>
       <Show
-        when={tail()}
+        when={feed().length > 0 || tail()}
         fallback={<span data-slot="session-activity-shell-empty">{language.t("session.activity.shell.empty")}</span>}
       >
         <pre dir="ltr">
-          <code>{tail()}</code>
+          <code>
+            <Show when={feed().length > 0} fallback={tail()}>
+              {feed().map((line) => (
+                <span data-slot="session-activity-build-line" data-kind={line.kind}>
+                  {line.kind === "stage"
+                    ? "▸ "
+                    : line.kind === "step"
+                      ? "✓ "
+                      : line.kind === "error"
+                        ? "✗ "
+                        : line.kind === "exit"
+                          ? ""
+                          : "· "}
+                  {line.text}
+                  {line.seconds !== undefined ? ` (${line.seconds}s)` : ""}
+                  {"\n"}
+                </span>
+              ))}
+            </Show>
+          </code>
         </pre>
       </Show>
     </div>

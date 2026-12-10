@@ -25,6 +25,7 @@
     }
   },
   "include": [
+    "src/**/*.json",
     "src",
     "component-tests",
     "playwright.components.config.ts",

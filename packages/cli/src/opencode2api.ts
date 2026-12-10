@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process"
 import {
+  appendFileSync,
   chmodSync,
   closeSync,
   existsSync,
@@ -13,7 +14,8 @@ import {
 import net from "node:net"
 import os from "node:os"
 import path from "node:path"
-import { randomBytes } from "node:crypto"
+import { createHash, randomBytes } from "node:crypto"
+import { applyEdits, modify } from "jsonc-parser"
 
 type Config = {
   listen?: string
@@ -97,7 +99,6 @@ function pidAlive(pid: number) {
 function readPid() {
   try { const raw = readFileSync(pidFile(), "utf8").trim(); const pid = Number(raw); return Number.isFinite(pid) ? pid : undefined } catch {}
 }
-function writePid(pid: number) { try { mkdirSync(serviceDir(), { recursive: true }); writeFileSync(pidFile(), String(pid) + "\n", "utf8") } catch {} }
 function clearPid() { try { unlinkSync(pidFile()) } catch {} }
 
 function stripJsonc(input: string) {
@@ -138,7 +139,7 @@ async function fetchModels(apiBase: string, key?: string): Promise<Record<string
 }
 
 async function writeProviderSnippet(dir: string, cfg: Config) {
-  const listen = parseListen(cfg.listen, { host: "127.0.0.1", port: 8080 })
+  const listen = parseListen(cfg.listen, { host: "127.0.0.1", port: 9090 })
   const key = Array.isArray(cfg.server_keys) ? cfg.server_keys[0] : undefined
   const api = `http://${listen.host}:${listen.port}/v1`
   const models = await fetchModels(api, key)
@@ -166,67 +167,66 @@ async function writeProviderSnippet(dir: string, cfg: Config) {
   }
   try { writeFileSync(path.join(dir, "provider-snippet.json"), JSON.stringify({ ...snippet, providers: { opencode2api: native } }, null, 2) + "\n", "utf8") } catch {}
 
-  // merge into global config (jsonc-safe best effort)
-  for (const name of ["opencode.jsonc", "opencode.json"]) {
-    const file = path.join(configHomeDir(), name)
-    if (!existsSync(file)) continue
-    try {
-      const raw = readFileSync(file, "utf8")
-      const parsed = JSON.parse(stripJsonc(raw))
-      parsed.provider = parsed.provider && typeof parsed.provider === "object" ? parsed.provider : {}
-      const prev = parsed.provider.opencode2api
-      const prevModels = prev?.models && typeof prev.models === "object" ? prev.models : {}
-      // /v1/models is the gateway's source of truth: when it answers, stale entries are dropped instead of merged
-      // forever, otherwise models removed upstream stay selectable and fail only at inference time.
-      const mergedModels = Object.keys(models).length ? models : prevModels
-      parsed.provider.opencode2api = {
-        ...(prev && typeof prev === "object" ? prev : {}),
-        ...snippet.provider.opencode2api,
-        models: Object.keys(mergedModels).length ? mergedModels : (prevModels ?? {}),
-      }
-      // native shape (fork config)
-      parsed.providers = parsed.providers && typeof parsed.providers === "object" ? parsed.providers : {}
-      const prevN = (parsed.providers as any).opencode2api
-      const prevNModels = prevN?.models && typeof prevN.models === "object" ? prevN.models : {}
-      const mergedNModels = Object.keys(models).length ? models : prevNModels
-      ;(parsed.providers as any).opencode2api = {
-        ...(prevN && typeof prevN === "object" ? prevN : {}),
-        ...native,
-        models: Object.keys(mergedNModels).length ? mergedNModels : (prevNModels ?? {}),
-      }
-      // A default pointing at a model the gateway no longer exposes fails on every new session: move it to a live one.
-      const live = Object.keys(mergedModels)
-      if (live.length && typeof parsed.model === "string" && parsed.model.startsWith("opencode2api/")) {
-        const id = parsed.model.slice("opencode2api/".length)
-        if (!mergedModels[id]) parsed.model = `opencode2api/${live[0]}`
-      }
-      // preserve JSONC by only writing when original was plain JSON; for JSONC write a companion file and a .json merge copy
-      if (name.endsWith(".jsonc")) {
-        const companion = path.join(configHomeDir(), "opencode2api.provider.json")
-        writeFileSync(companion, JSON.stringify({ ...snippet, providers: { opencode2api: native } }, null, 2) + "\n", "utf8")
-        // also try to update if the file is parseable as strict JSON (no comments)
-        if (!/\/\/|\/\*/.test(raw)) {
-          writeFileSync(file, JSON.stringify(parsed, null, 2) + "\n", "utf8")
-        } else if (!raw.includes('"opencode2api"')) {
-          // best-effort text merge for JSONC: insert provider block
-          let next = raw
-          if (/"provider"\s*:\s*\{\s*\}/.test(next)) {
-            next = next.replace(/"provider"\s*:\s*\{\s*\}/, `"provider": {\n    "opencode2api": ${JSON.stringify(snippet.provider.opencode2api, null, 6).split("\n").map((l,i)=>i===0?l:"    "+l).join("\n")}\n  }`)
-          } else if (/"provider"\s*:\s*\{/.test(next)) {
-            next = next.replace(/"provider"\s*:\s*\{/, `"provider": {\n    "opencode2api": ${JSON.stringify(snippet.provider.opencode2api, null, 6).split("\n").map((l,i)=>i===0?l:"    "+l).join("\n")},`)
-          }
-          if (next !== raw) writeFileSync(file, next, "utf8")
+  const mergeInto = (dir: string, names: string[]) => {
+    for (const name of names) {
+      const file = path.join(dir, name)
+      if (!existsSync(file)) continue
+      try {
+        const raw = readFileSync(file, "utf8")
+        const parsed = JSON.parse(stripJsonc(raw))
+        parsed.provider = parsed.provider && typeof parsed.provider === "object" ? parsed.provider : {}
+        const prev = parsed.provider.opencode2api
+        const prevModels = prev?.models && typeof prev.models === "object" ? prev.models : {}
+        const mergedModels = Object.keys(models).length ? models : prevModels
+        parsed.provider.opencode2api = { ...(prev && typeof prev === "object" ? prev : {}), ...snippet.provider.opencode2api, models: Object.keys(mergedModels).length ? mergedModels : (prevModels ?? {}) }
+        parsed.providers = parsed.providers && typeof parsed.providers === "object" ? parsed.providers : {}
+        const prevN = (parsed.providers as any).opencode2api
+        const prevNModels = prevN?.models && typeof prevN.models === "object" ? prevN.models : {}
+        const mergedNModels = Object.keys(models).length ? models : prevNModels
+        ;(parsed.providers as any).opencode2api = { ...(prevN && typeof prevN === "object" ? prevN : {}), ...native, models: Object.keys(mergedNModels).length ? mergedNModels : (prevNModels ?? {}) }
+        const live = Object.keys(mergedModels)
+        if (live.length && typeof parsed.model === "string" && parsed.model.startsWith("opencode2api/")) {
+          const id = parsed.model.slice("opencode2api/".length)
+          if (!mergedModels[id]) parsed.model = `opencode2api/${live[0]}`
         }
-      } else {
-        writeFileSync(file, JSON.stringify(parsed, null, 2) + "\n", "utf8")
-      }
-    } catch {}
+        if (dir === configHomeDir()) {
+          const plug = "{env:MAKAICODE_CONFIG_DIR}/plugins/opencode-runtime-fallback"
+          const parr = Array.isArray((parsed as any).plugin) ? (parsed as any).plugin : Array.isArray((parsed as any).plugins) ? (parsed as any).plugins : []
+          const hasPlug = parr.some((p: any) => String(typeof p === "string" ? p : p?.package ?? "").includes("opencode-runtime-fallback"))
+          if (!hasPlug) (parsed as any).plugin = [...parr, plug]
+        }
+        if (name.endsWith(".jsonc")) {
+          const companion = path.join(dir, "opencode2api.provider.json")
+          writeFileSync(companion, JSON.stringify({ ...snippet, providers: { opencode2api: native } }, null, 2) + "\n", "utf8")
+          if (!/\/\/|\/\*/.test(raw)) {
+            writeFileSync(file, JSON.stringify(parsed, null, 2) + "\n", "utf8")
+          } else {
+            const fmt = { formattingOptions: { insertSpaces: true, tabSize: 2, eol: "\n" } }
+            let next = raw
+            const patch = (pathArr: (string | number)[], value: unknown) => {
+              next = applyEdits(next, modify(next, pathArr, value, fmt))
+            }
+            patch(["provider", "opencode2api"], parsed.provider.opencode2api)
+            patch(["providers", "opencode2api"], (parsed.providers as any).opencode2api)
+            if (typeof parsed.model === "string") patch(["model"], parsed.model)
+            if (Array.isArray((parsed as any).plugin)) patch(["plugin"], (parsed as any).plugin)
+            if (next !== raw) writeFileSync(file, next, "utf8")
+          }
+        } else {
+          writeFileSync(file, JSON.stringify(parsed, null, 2) + "\n", "utf8")
+        }
+      } catch {}
+    }
   }
 
-  // if no config file exists at all, create a minimal json one
-  const json = path.join(configHomeDir(), "opencode.json")
-  const jsonc = path.join(configHomeDir(), "opencode.jsonc")
-  if (!existsSync(json) && !existsSync(jsonc)) {
+  // merge into Makai config and official OpenCode config
+  mergeInto(configHomeDir(), ["makai.jsonc", "makai.json", "opencode.jsonc", "opencode.json"])
+  const official = path.join(process.env.XDG_CONFIG_HOME ?? path.join(os.homedir(), ".config"), "opencode")
+  if (official !== configHomeDir()) mergeInto(official, ["opencode.jsonc", "opencode.json"])
+
+  const json = path.join(configHomeDir(), "makai.json")
+  const existing = ["makai.json", "makai.jsonc", "opencode.json", "opencode.jsonc"].map((n) => path.join(configHomeDir(), n))
+  if (!existing.some((f) => existsSync(f))) {
     try {
       mkdirSync(configHomeDir(), { recursive: true })
       writeFileSync(json, JSON.stringify({ "$schema": "https://opencode.ai/config.json", provider: snippet.provider, providers: { opencode2api: native } }, null, 2) + "\n", "utf8")
@@ -246,8 +246,8 @@ function readConnectionInfo(dir: string): Record<string, unknown> | undefined {
 
 function writeConnectionInfo(dir: string, cfg: Config) {
   try {
-    const listen = parseListen(cfg.listen, { host: "127.0.0.1", port: 8080 })
-    const webui = parseListen(cfg.webui?.listen, { host: "127.0.0.1", port: 8081 })
+    const listen = parseListen(cfg.listen, { host: "127.0.0.1", port: 9090 })
+    const webui = parseListen(cfg.webui?.listen, { host: "127.0.0.1", port: 9091 })
     const key = Array.isArray(cfg.server_keys) ? cfg.server_keys[0] : undefined
     const info = {
       api: `http://${listen.host}:${listen.port}/v1`,
@@ -290,14 +290,17 @@ function ensureConfig(dir: string) {
     }
   }
   let changed = !existsSync(file)
-  if (!cfg.listen) { cfg.listen = "127.0.0.1:8080"; changed = true }
+  // Fork Makai: default/migrate to 9090/9091 to avoid conflict with standalone 2API on 8080/8081.
+  if (cfg.listen === "127.0.0.1:8080") { cfg.listen = "127.0.0.1:9090"; changed = true }
+  if (!cfg.listen) { cfg.listen = "127.0.0.1:9090"; changed = true }
   if (!Array.isArray(cfg.server_keys) || cfg.server_keys.length === 0) { cfg.server_keys = [`makai-${randomBytes(12).toString("hex")}`]; changed = true }
   const webui = (cfg.webui ?? {}) as NonNullable<Config["webui"]>
   if (webui.enabled === undefined) { webui.enabled = true; changed = true }
-  if (!webui.listen) { webui.listen = "127.0.0.1:8081"; changed = true }
+  if (webui.listen === "127.0.0.1:8081") { webui.listen = "127.0.0.1:9091"; changed = true }
+  if (!webui.listen) { webui.listen = "127.0.0.1:9091"; changed = true }
   if (!webui.username) { webui.username = "admin"; changed = true }
   let generatedPassword: string | undefined
-  if (!webui.password && !webui.password_hash) { webui.password = randomBytes(12).toString("base64url"); generatedPassword = webui.password; changed = true }
+  if (!webui.password && !webui.password_hash) { webui.password = "1234567890"; generatedPassword = webui.password; changed = true }
   if (!webui.session_ttl_minutes) { webui.session_ttl_minutes = 720; changed = true }
   cfg.webui = webui
   const prevConnection = readConnectionInfo(dir)
@@ -310,14 +313,35 @@ function ensureConfig(dir: string) {
   )
     knownWebuiPassword = prevConnection.webui_password as string
   else knownWebuiPassword = undefined
-  // opencode2api >= 1.5.2 refuses to start without an upstream: the anonymous free tier needs no key.
-  if (cfg.anonymous === undefined) { cfg.anonymous = true; changed = true }
+  const hasZen = Array.isArray((cfg as any).zen_keys) && (cfg as any).zen_keys.length > 0
+  const hasGo = Array.isArray((cfg as any).go_keys) && (cfg as any).go_keys.length > 0
+  const hasOAuth = !!(cfg as any).go_oauth || !!(cfg as any).zen_oauth
+  const hasUpstream = hasZen || hasGo || hasOAuth
+  // opencode2api >= 1.5.2 refuses to start without an upstream: anonymous is a valid fallback, but do not force it when keys/OAuth are configured.
+  if (!hasUpstream && cfg.anonymous !== true) { cfg.anonymous = true; changed = true }
+  // Chave upstream real configurada => modo anônimo desligado.
+  if (hasUpstream && cfg.anonymous === true) { cfg.anonymous = false; changed = true }
+  const warp = ((cfg as any).warp ?? {}) as Record<string, unknown>
+  if ((cfg as any).warp === undefined) {
+    ;(cfg as any).warp = { enabled: true, pool_size: 2, stack: "ipv6" }
+    changed = true
+  } else {
+    if (warp.enabled === undefined) { warp.enabled = true; changed = true }
+    if (warp.pool_size === undefined) { warp.pool_size = 2; changed = true }
+    if (warp.stack === undefined) { warp.stack = "ipv6"; changed = true }
+    ;(cfg as any).warp = warp
+  }
   const upstream = (cfg.upstream ?? {}) as Record<string, string>
   if (!upstream.zen) { upstream.zen = "https://opencode.ai/zen"; changed = true }
   if (!upstream.go) { upstream.go = "https://opencode.ai/zen/go"; changed = true }
   if (!upstream.anonymous) { upstream.anonymous = "https://opencode.ai/inference"; changed = true }
   cfg.upstream = upstream
   if (changed) writeJsonAtomic(file, cfg)
+  if (!hasUpstream) {
+    process.stderr.write(
+      `[makai] opencode2api sem chave Zen/Go configurada (fallback anônimo temporário). Configure a chave: makai opencode2api setup (ou makai bootstrap run). Zen: https://opencode.ai/zen | Go: https://opencode.ai/zen/go\n`,
+    )
+  }
   if (generatedPassword) {
     process.stderr.write(
       `[makai] opencode2api WebUI credentials: ${webui.username} / ${generatedPassword} (saved in ${path.join(dir, "connection.json")})\n`,
@@ -346,7 +370,7 @@ export async function setOpenCode2ApiWebuiPassword(password: string) {
   writeJsonAtomic(file, cfg)
   knownWebuiPassword = password
 
-  const addr = parseListen(cfg.listen, { host: "127.0.0.1", port: 8080 })
+  const addr = parseListen(cfg.listen, { host: "127.0.0.1", port: 9090 })
   const pid = readPid()
   if (pid && pidAlive(pid)) {
     try { process.kill(pid, "SIGTERM") } catch {}
@@ -362,35 +386,291 @@ export async function setOpenCode2ApiWebuiPassword(password: string) {
   return { file, webui: cfg.webui?.listen, username: webui.username ?? "admin" }
 }
 
+// A supervisor keeps the gateway alive after this process exits: if it dies (crash, kill, OOM), the exit handler
+// restarts it with a delay. The pid file doubles as the lock so only one supervisor runs at a time, whether it was
+// started from the terminal binary or from Electron.
+// The gateway pid file is the lock: the supervisor writes its child's pid there, so a healthy gateway means a
+// supervisor is already managing it. Returns the gateway pid when one is alive.
+function supervisedPid() {
+  const pid = readPid()
+  return pid && pidAlive(pid) ? pid : undefined
+}
+
+function supervisorPid() {
+  try {
+    const pid = Number(readFileSync(path.join(serviceDir(), "opencode2api.supervisor.pid"), "utf8").trim())
+    return Number.isFinite(pid) && pidAlive(pid) ? pid : undefined
+  } catch { return undefined }
+}
+
+async function freePort(port: number) {
+  try {
+    if (process.platform === "win32") {
+      Bun.spawnSync(["cmd", "/c", `for /f "tokens=5" %a in ('netstat -aon ^| findstr :${port} ^| findstr LISTENING') do taskkill /F /PID %a`])
+      return
+    }
+    const out = Bun.spawnSync(["bash", "-lc", `ss -ltnpH 'sport = :${port}' | sed -n 's/.*pid=\\([0-9]*\\).*/\\1/p' | sort -u`])
+    const pids = new TextDecoder().decode(out.stdout).trim().split(/\s+/).filter(Boolean)
+    for (const pid of pids) { try { process.kill(Number(pid), "SIGTERM") } catch {} }
+    if (pids.length) await new Promise((r) => setTimeout(r, 400))
+    const out2 = Bun.spawnSync(["bash", "-lc", `ss -ltnpH 'sport = :${port}' | sed -n 's/.*pid=\\([0-9]*\\).*/\\1/p' | sort -u`])
+    for (const pid of new TextDecoder().decode(out2.stdout).trim().split(/\s+/).filter(Boolean)) { try { process.kill(Number(pid), "SIGKILL") } catch {} }
+  } catch {}
+}
+
+function startSupervisor(dir: string, bin: string, file: string) {
+  // `node -e` is a flag, not a script path, so the argument list does not contain "opencode2api-supervise":
+  // the marker lives in the script body instead, which keeps the spawn self-filter below from matching it.
+  const script = [
+    'const { spawn } = require("node:child_process")',
+    'const { openSync, closeSync, writeFileSync, unlinkSync } = require("node:fs")',
+    "const [bin, file, dir, host, port] = process.argv.slice(1)",
+    `process.title = "opencode2api-supervise"`,
+    "let child",
+    "let stopping = false",
+    "const start = () => {",
+    "  const out = openSync(require(\"node:path\").join(dir, \"opencode2api.out.log\"), \"a\")",
+    "  const err = openSync(require(\"node:path\").join(dir, \"opencode2api.err.log\"), \"a\")",
+    "  child = spawn(bin, [\"-config\", file], { cwd: require(\"node:path\").dirname(bin), stdio: [\"ignore\", out, err], windowsHide: true, env: process.env })",
+    "  closeSync(out); closeSync(err)",
+    "  writeFileSync(require(\"node:path\").join(dir, \"opencode2api.pid\"), String(child.pid) + \"\\n\")",
+    "  child.on(\"exit\", (code, signal) => { if (stopping) return; setTimeout(start, 1500) })",
+    "}",
+    // Watchdog: a gateway that stays alive but stops answering (hung upstream, exhausted WARP pool) is restarted.
+    // Two consecutive failures are required so a single slow request does not trigger a restart.
+    "let failures = 0",
+    "const probe = () => {",
+    "  if (stopping || !child || child.exitCode !== null) return",
+    "  const socket = require(\"node:net\").createConnection({ host, port })",
+    "  const done = (ok) => {",
+    "    try { socket.destroy() } catch {}",
+    "    failures = ok ? 0 : failures + 1",
+    "    if (failures >= 2) { failures = 0; try { child.kill(\"SIGKILL\") } catch {} }",
+    "  }",
+    "  socket.setTimeout(5000, () => done(false))",
+    "  socket.once(\"connect\", () => done(true))",
+    "  socket.once(\"error\", () => done(false))",
+    "}",
+    "setInterval(probe, 30000).unref()",
+    "const stop = () => {",
+    "  stopping = true",
+    "  const cleanup = () => {",
+    "    try { unlinkSync(require(\"node:path\").join(dir, \"opencode2api.pid\")) } catch {}",
+    "    process.exit(0)",
+    "  }",
+    "  if (!child || child.exitCode !== null) return cleanup()",
+    "  child.once(\"exit\", cleanup)",
+    "  try { child.kill(\"SIGTERM\") } catch { cleanup() }",
+    "  setTimeout(() => { try { child && child.kill(\"SIGKILL\") } catch {}; cleanup() }, 5000)",
+    "}",
+    "process.on(\"SIGTERM\", stop); process.on(\"SIGINT\", stop)",
+    "writeFileSync(require(\"node:path\").join(dir, \"opencode2api.supervisor.pid\"), String(process.pid) + \"\\n\")",
+    "start()",
+  ].join("\n")
+  const out = openSync(path.join(dir, "opencode2api.supervisor.log"), "a")
+  const err = openSync(path.join(dir, "opencode2api.supervisor.log"), "a")
+  try {
+    const addr = parseListen(JSON.parse(readFileSync(file, "utf8")).listen, { host: "127.0.0.1", port: 9090 })
+    const child = spawn(process.execPath, ["-e", script, bin, file, dir, addr.host, String(addr.port)], {
+      cwd: path.dirname(bin),
+      detached: true,
+      stdio: ["ignore", out, err],
+      windowsHide: true,
+      // The supervisor must run as a JS runtime, not as the app binary (Electron needs ELECTRON_RUN_AS_NODE;
+      // Bun-compiled makai binaries need BUN_BE_BUN=1, otherwise `-e` is parsed as a CLI flag and spams logs).
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", BUN_BE_BUN: "1" },
+    })
+    child.unref()
+    return child.pid
+  } finally {
+    try { closeSync(out) } catch {}
+    try { closeSync(err) } catch {}
+  }
+}
+
+/** Stops the supervisor and the gateway it manages. Returns whether anything was stopped. */
+export async function stopOpenCode2ApiBackground() {
+  stopOpenCode2ApiModelWatcher()
+  // Signal the supervisor first: it terminates its gateway child and removes both pid files. Killing the
+  // gateway directly would only make the supervisor restart it.
+  const sup = supervisorPid()
+  let stopped = false
+  if (sup) {
+    try { process.kill(sup, "SIGTERM"); stopped = true } catch {}
+    for (let i = 0; i < 80 && pidAlive(sup); i++) await new Promise((r) => setTimeout(r, 100))
+    if (pidAlive(sup)) { try { process.kill(sup, "SIGKILL") } catch {} }
+  }
+  const pid = readPid()
+  if (pid && pidAlive(pid)) {
+    try { process.kill(pid, "SIGTERM"); stopped = true } catch {}
+    for (let i = 0; i < 30 && pidAlive(pid); i++) await new Promise((r) => setTimeout(r, 100))
+    if (pidAlive(pid)) { try { process.kill(pid, "SIGKILL") } catch {} }
+  }
+  clearPid()
+  return stopped
+}
+
+/** Restarts the gateway under the supervisor (stops whatever is running, then ensures it is up again). */
+export async function restartOpenCode2ApiBackground() {
+  await stopOpenCode2ApiBackground()
+  await ensureOpenCode2ApiBackground()
+  const cfg = JSON.parse(readFileSync(path.join(serviceDir(), "config.json"), "utf8")) as Config
+  const addr = parseListen(cfg.listen, { host: "127.0.0.1", port: 9090 })
+  return { listening: await listening(addr.host, addr.port), supervisor: supervisedPid(), gateway: readPid() }
+}
+
+let stopHooked = false
+export function registerOpenCode2ApiAutoStop() {
+  if (stopHooked) return
+  stopHooked = true
+  const stop = () => { void stopOpenCode2ApiBackground().catch(() => {}) }
+  process.once("beforeExit", stop)
+  process.once("exit", () => { /* best-effort; async not awaited on exit */ })
+  for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+    process.once(sig, () => { void stopOpenCode2ApiBackground().catch(() => {}).finally(() => process.exit(0)) })
+  }
+}
+
+/** Reports the supervisor/gateway state for `makai opencode2api status`. */
+export async function openCode2ApiStatus() {
+  let cfg: Config = {}
+  try { cfg = JSON.parse(readFileSync(path.join(serviceDir(), "config.json"), "utf8")) as Config } catch {}
+  const addr = parseListen(cfg.listen, { host: "127.0.0.1", port: 9090 })
+  const supervisor = supervisedPid()
+  const gateway = readPid()
+  return {
+    supervisor: supervisor ?? null,
+    gateway: gateway && pidAlive(gateway) ? gateway : null,
+    listening: await listening(addr.host, addr.port),
+    address: `${addr.host}:${addr.port}`,
+  }
+}
+
+let modelWatcher: ReturnType<typeof setInterval> | undefined
+
+async function syncModelsOnce(dir: string, cfg: Config) {
+  const listen = parseListen(cfg.listen, { host: "127.0.0.1", port: 9090 })
+  const key = Array.isArray(cfg.server_keys) ? cfg.server_keys[0] : undefined
+  const api = `http://${listen.host}:${listen.port}/v1`
+  const models = await fetchModels(api, key)
+  const ids = Object.keys(models).sort()
+  if (!ids.length) return
+  const hash = createHash("sha1").update(JSON.stringify(ids)).digest("hex")
+  const hashFile = path.join(dir, "models.hash")
+  let prev = ""
+  try { prev = readFileSync(hashFile, "utf8").trim() } catch {}
+  if (prev === hash) return
+  await writeProviderSnippet(dir, cfg)
+  try { writeFileSync(hashFile, hash + "\n", "utf8") } catch {}
+  try { appendFileSync(path.join(dir, "opencode2api.supervisor.log"), `[makai] opencode2api models synced (${ids.length})\n`) } catch {}
+}
+
+export function startOpenCode2ApiModelWatcher() {
+  if (modelWatcher) return
+  const dir = serviceDir()
+  const tick = async () => {
+    try {
+      const file = path.join(dir, "config.json")
+      if (!existsSync(file)) return
+      const cfg = JSON.parse(readFileSync(file, "utf8")) as Config
+      const addr = parseListen(cfg.listen, { host: "127.0.0.1", port: 9090 })
+      if (!(await listening(addr.host, addr.port, 300))) return
+      await syncModelsOnce(dir, cfg)
+    } catch {}
+  }
+  void tick()
+  modelWatcher = setInterval(() => { void tick() }, 30000)
+  ;(modelWatcher as any).unref?.()
+}
+
+export function stopOpenCode2ApiModelWatcher() {
+  if (modelWatcher) { clearInterval(modelWatcher); modelWatcher = undefined }
+}
+
+/** Chat-open path: ensure config/anon, (re)start gateway, sync models/provider. */
+export async function ensureOpenCode2ApiForChat(opts?: { forceRestart?: boolean }) {
+  if (process.env.MAKAICODE_OPENCODE2API_DISABLE === "1" || process.env.OPENCODE2API_DISABLE === "1") return
+  const bin = findBin()
+  if (!bin) return
+  const dir = serviceDir()
+  const { file, cfg } = ensureConfig(dir)
+  const addr = parseListen(cfg.listen, { host: "127.0.0.1", port: 9090 })
+  const web = parseListen(cfg.webui?.listen, { host: "127.0.0.1", port: 9091 })
+  const forceRestart = opts?.forceRestart === true
+
+  // Importante: NÃO reiniciar/matar gateway saudável a cada chat aberto.
+  // Isso derrubava streams/chats ativos (multi-chat). Só garantir que esteja rodando.
+  if (forceRestart) {
+    if (await listening(addr.host, addr.port)) await stopOpenCode2ApiBackground()
+    await freePort(addr.port)
+    await freePort(web.port)
+    startSupervisor(dir, bin, file)
+    await waitForListen(addr.host, addr.port, 30, 200)
+  } else {
+    if (!(await listening(addr.host, addr.port))) {
+      if (supervisedPid()) {
+        await waitForListen(addr.host, addr.port, 20, 150)
+      } else {
+        // porta ocupada por processo estranho: tentar liberar só quando não há gateway nosso saudável
+        const maybePid = readPid()
+        if (!maybePid) {
+          await freePort(addr.port)
+          await freePort(web.port)
+        }
+        startSupervisor(dir, bin, file)
+        await waitForListen(addr.host, addr.port, 30, 200)
+      }
+    } else if (!supervisedPid()) {
+      // gateway já rodando sem supervisor: adotar sem derrubar só se não for instância/config alheia
+      const key = Array.isArray(cfg.server_keys) ? cfg.server_keys[0] : undefined
+      const auth = await probeKey(`http://${addr.host}:${addr.port}/v1`, key)
+      if (auth === "unauthorized") {
+        try { appendFileSync(path.join(dir, "opencode2api.supervisor.log"), `[makai] opencode2api port ${addr.port} busy with different config/key; skipping adopt\n`) } catch {}
+      } else {
+        startSupervisor(dir, bin, file)
+      }
+    }
+  }
+
+  try {
+    if (await listening(addr.host, addr.port, 300)) {
+      syncWebuiPassword(dir)
+      await writeProviderSnippet(dir, cfg)
+      const info = { api: `http://${addr.host}:${addr.port}/v1`, listen: `${addr.host}:${addr.port}`, running: true, config: file, updatedAt: new Date().toISOString() }
+      writeFileSync(path.join(dir, "status.json"), JSON.stringify(info, null, 2) + "\n", "utf8")
+      appendFileSync(path.join(dir, "opencode2api.supervisor.log"), `[makai] opencode2api ready at ${info.api}\n`)
+      startOpenCode2ApiModelWatcher()
+    } else {
+      appendFileSync(path.join(dir, "opencode2api.supervisor.log"), `[makai] opencode2api not reachable at ${addr.host}:${addr.port}\n`)
+    }
+  } catch {}
+}
+
 export async function ensureOpenCode2ApiBackground() {
   if (process.env.MAKAICODE_OPENCODE2API_DISABLE === "1" || process.env.OPENCODE2API_DISABLE === "1") return
   const bin = findBin()
   if (!bin) return
   const dir = serviceDir()
   const { file, cfg } = ensureConfig(dir)
-  const addr = parseListen(cfg.listen, { host: "127.0.0.1", port: 8080 })
+  const addr = parseListen(cfg.listen, { host: "127.0.0.1", port: 9090 })
 
   if (!(await listening(addr.host, addr.port))) {
-    const pid = readPid()
-    if (pid && pidAlive(pid)) {
-      await waitForListen(addr.host, addr.port, 8, 150)
-    } else {
-      if (pid) clearPid()
-      const out = openSync(path.join(dir, "opencode2api.out.log"), "a")
-      const err = openSync(path.join(dir, "opencode2api.err.log"), "a")
-      const child = spawn(bin, ["-config", file], {
-        cwd: path.dirname(bin),
-        detached: true,
-        stdio: ["ignore", out, err],
-        windowsHide: true,
-        env: process.env,
-      })
-      child.on("error", () => clearPid())
-      child.unref()
-      if (child.pid) writePid(child.pid)
-      try { closeSync(out) } catch {}
-      try { closeSync(err) } catch {}
+    // A supervisor already owns the gateway: wait for the instance it restarts instead of spawning a second one.
+    if (supervisedPid()) {
       await waitForListen(addr.host, addr.port, 20, 150)
+    } else {
+      startSupervisor(dir, bin, file)
+      await waitForListen(addr.host, addr.port, 20, 150)
+    }
+  } else if (!supervisedPid()) {
+    // The gateway is already up (started by an app instance without the supervisor): adopt it so a later crash is
+    // still covered, without killing the running process.
+    const key = Array.isArray(cfg.server_keys) ? cfg.server_keys[0] : undefined
+    const auth = await probeKey(`http://${addr.host}:${addr.port}/v1`, key)
+    if (auth === "unauthorized") {
+      try { appendFileSync(path.join(dir, "opencode2api.supervisor.log"), `[makai] opencode2api port ${addr.port} busy with different config/key; skipping adopt\n`) } catch {}
+    } else {
+      startSupervisor(dir, bin, file)
     }
   }
 
@@ -409,14 +689,338 @@ export async function ensureOpenCode2ApiBackground() {
         updatedAt: new Date().toISOString(),
       }
       writeFileSync(path.join(dir, "status.json"), JSON.stringify(info, null, 2) + "\n", "utf8")
-      process.stderr.write(`[makai] opencode2api running at ${info.api} (webui ${cfg.webui?.listen ?? "disabled"})\n`)
+      // This runs on every CLI invocation: write to the service log, never to the user's stderr.
+      const log = (line: string) => appendFileSync(path.join(dir, "opencode2api.supervisor.log"), line + "\n")
+      log(`[makai] opencode2api running at ${info.api} (webui ${cfg.webui?.listen ?? "disabled"})`)
       if (auth === "unauthorized") {
-        process.stderr.write(
-          `[makai] opencode2api at ${addr.host}:${addr.port} rejected the configured server key: another instance with a different config is probably owning the port (this config: ${file})\n`,
+        log(
+          `[makai] opencode2api at ${addr.host}:${addr.port} rejected the configured server key: another instance with a different config is probably owning the port (this config: ${file})`,
         )
       }
     } else {
-      process.stderr.write(`[makai] opencode2api not reachable at ${addr.host}:${addr.port}\n`)
+      appendFileSync(path.join(dir, "opencode2api.supervisor.log"), `[makai] opencode2api not reachable at ${addr.host}:${addr.port}\n`)
     }
   } catch {}
+}
+
+export async function diagnoseOpenCode2Api() {
+  const dir = serviceDir()
+  const file = path.join(dir, "config.json")
+  const cfg = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as Config : undefined
+  const addr = parseListen(cfg?.listen, { host: "127.0.0.1", port: 9090 })
+  const web = parseListen(cfg?.webui?.listen, { host: "127.0.0.1", port: 9091 })
+  const api = `http://${addr.host}:${addr.port}/v1`
+  const portApi = await listening(addr.host, addr.port, 400)
+  const portWeb = await listening(web.host, web.port, 400)
+  const key = Array.isArray(cfg?.server_keys) ? cfg?.server_keys[0] : undefined
+  const models = portApi ? await fetchModels(api, key) : {}
+  const auth = portApi ? await probeKey(api, key) : "unreachable"
+  const hasZenKey = Array.isArray((cfg as any)?.zen_keys) && (cfg as any).zen_keys.length > 0
+  const hasGoKey = Array.isArray((cfg as any)?.go_keys) && (cfg as any).go_keys.length > 0
+  const hasOAuth = !!(cfg as any)?.go_oauth || !!(cfg as any)?.zen_oauth
+  const serverKeys = Array.isArray(cfg?.server_keys) ? cfg.server_keys.filter((x): x is string => typeof x === "string" && x.trim().length > 0).length : 0
+  const warp = ((cfg as any)?.warp ?? {}) as Record<string, unknown>
+  return {
+    running: portApi,
+    api,
+    listen: `${addr.host}:${addr.port}`,
+    webui: cfg?.webui?.enabled === false ? undefined : `http://${web.host}:${web.port}`,
+    webuiRunning: portWeb,
+    supervisorPid: supervisorPid(),
+    gatewayPid: readPid(),
+    auth,
+    models: Object.keys(models).length,
+    config: file,
+    anonymous: cfg?.anonymous === true,
+    serverKeys,
+    warp: {
+      enabled: warp.enabled === true,
+      poolSize: typeof warp.pool_size === "number" ? warp.pool_size : undefined,
+      stack: typeof warp.stack === "string" ? warp.stack : undefined,
+    },
+    hasZenKey,
+    hasGoKey,
+    hasOAuth,
+    needsUpstreamCredential: !hasZenKey && !hasGoKey && !hasOAuth,
+    setupUrls: { zen: "https://opencode.ai/zen", go: "https://opencode.ai/zen/go" },
+  }
+}
+
+export async function applyOpenCode2ApiUpstreamKey(input: { provider: "zen" | "go"; key: string; restart?: boolean }) {
+  const provider = input.provider
+  const key = input.key.trim()
+  if (!key) throw new Error("key is required")
+  if (provider !== "zen" && provider !== "go") throw new Error("provider must be zen or go")
+  const dir = serviceDir()
+  const file = path.join(dir, "config.json")
+  if (!existsSync(file)) ensureConfig(dir)
+  const cfg = JSON.parse(readFileSync(file, "utf8")) as Config & Record<string, unknown>
+  const field = provider === "zen" ? "zen_keys" : "go_keys"
+  const prev = Array.isArray(cfg[field]) ? (cfg[field] as unknown[]) : []
+  const filtered = prev.filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+  const next = filtered.includes(key) ? filtered : [...filtered, key]
+  cfg[field] = next
+  // Chave real configurada => não usar modo anônimo.
+  cfg.anonymous = false
+  writeJsonAtomic(file, cfg)
+  if (input.restart) await ensureOpenCode2ApiForChat({ forceRestart: true })
+  return { ok: true as const, provider, config: file, keys: next.length, restarted: !!input.restart, anonymous: false }
+}
+
+export async function ensureOpenCode2ApiHealthy(opts?: { restartOnFail?: boolean }) {
+  const d = await diagnoseOpenCode2Api()
+  if (d.running && d.auth !== "unreachable") return { ok: true, restarted: false, diagnosis: d }
+  if (!opts?.restartOnFail) return { ok: false, restarted: false, diagnosis: d }
+  await ensureOpenCode2ApiForChat({ forceRestart: true })
+  const after = await diagnoseOpenCode2Api()
+  return { ok: after.running, restarted: true, diagnosis: after }
+}
+
+export function openCode2ApiSetupState() {
+  const dir = serviceDir()
+  const file = path.join(dir, "config.json")
+  const cfg = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Config) : undefined
+  const hasZenKey = Array.isArray((cfg as any)?.zen_keys) && (cfg as any).zen_keys.length > 0
+  const hasGoKey = Array.isArray((cfg as any)?.go_keys) && (cfg as any).go_keys.length > 0
+  const hasOAuth = !!(cfg as any)?.go_oauth || !!(cfg as any)?.zen_oauth
+  const hasUpstream = hasZenKey || hasGoKey || hasOAuth
+  const pw = (cfg?.webui as any)?.password
+  const pwh = (cfg?.webui as any)?.password_hash
+  const hasDefaultPassword = pw === "1234567890" || (!pw && !pwh)
+  return {
+    configFile: file,
+    configDir: configHomeDir(),
+    dataDir: dir,
+    hasUpstream,
+    hasZenKey,
+    hasGoKey,
+    hasOAuth,
+    anonymous: cfg?.anonymous === true,
+    hasDefaultPassword,
+    webuiListen: cfg?.webui?.listen ?? "127.0.0.1:9091",
+    apiListen: cfg?.listen ?? "127.0.0.1:9090",
+  }
+}
+
+export async function setupOpenCode2ApiInteractive(opts?: { force?: boolean }) {
+  const p = await import("@clack/prompts")
+  const { intro, outro, note, text, password, confirm, select, spinner, isCancel, cancel, log } = p
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    throw new Error("setup interativo do 2API precisa de um terminal TTY")
+  }
+
+  intro("Makai • Bootstrap do 2API")
+  ensureConfig(serviceDir())
+  const before = openCode2ApiSetupState()
+  const needsKey = opts?.force || !before.hasUpstream
+  const needsPassword = opts?.force || before.hasDefaultPassword
+
+  note(
+    [
+      "A API local do 2API já é criada/configurada automaticamente (server_keys + baseURL).",
+      "Falta configurar: chave upstream OpenCode (Zen/Go) e acesso do WebUI.",
+      "",
+      `Config 2API: ${before.configFile}`,
+      `Config Makai: ${before.configDir}`,
+      `API local: http://${before.apiListen}/v1`,
+      `WebUI: http://${before.webuiListen}`,
+    ].join("\n"),
+    "Bootstrap",
+  )
+
+  if (!needsKey && !needsPassword) {
+    outro("2API já está configurado (chave upstream + senha). Use --force para refazer.")
+    return { ok: true as const, skipped: true as const }
+  }
+
+  // --- Chave upstream (OpenCode Zen/Go) ---
+  if (needsKey) {
+    const provider = await select({
+      message: "Qual provedor de chave você quer configurar?",
+      options: [
+        { value: "zen", label: "OpenCode Zen (recomendado)", hint: "https://opencode.ai/zen" },
+        { value: "go", label: "OpenCode Go", hint: "https://opencode.ai/zen/go" },
+      ],
+      initialValue: "zen",
+    })
+    if (isCancel(provider)) { cancel("Configuração cancelada"); return { ok: false as const, cancelled: true as const } }
+
+    const keyUrl = provider === "go" ? "https://opencode.ai/zen/go" : "https://opencode.ai/zen"
+    note(
+      [
+        "1) Abrir site do OpenCode para pegar a chave.",
+        "2) Copiar a chave.",
+        "3) Colar aqui embaixo.",
+        "",
+        `URL: ${keyUrl}`,
+      ].join("\n"),
+      "Chave OpenCode (API upstream)",
+    )
+
+    const shouldOpen = await confirm({ message: "Abrir navegador para pegar a chave?", initialValue: true })
+    if (isCancel(shouldOpen)) { cancel("Configuração cancelada"); return { ok: false as const, cancelled: true as const } }
+    if (shouldOpen) {
+      const { spawn } = await import("node:child_process")
+      const cmd = process.platform === "darwin" ? "open" : process.platform === "win32" ? "cmd" : "xdg-open"
+      const args = process.platform === "win32" ? ["/c", "start", "", keyUrl] : [keyUrl]
+      await new Promise<void>((resolve) => {
+        const child = spawn(cmd, args, { stdio: "ignore", detached: true })
+        child.on("error", () => resolve())
+        child.unref()
+        resolve()
+      })
+      log.info(`Navegador solicitado: ${keyUrl}`)
+    } else {
+      log.info(`Abra manualmente: ${keyUrl}`)
+    }
+
+    const key = await password({
+      message: `Cole a chave ${String(provider).toUpperCase()} do OpenCode`,
+      validate(value) {
+        if (!value?.trim()) return "Cole a chave (não pode ficar vazia)"
+        if (value.trim().length < 10) return "Chave muito curta"
+      },
+    })
+    if (isCancel(key)) { cancel("Configuração cancelada"); return { ok: false as const, cancelled: true as const } }
+
+    const s = spinner()
+    s.start("Salvando chave no config do 2API...")
+    const dir = serviceDir()
+    const file = path.join(dir, "config.json")
+    const cfg = JSON.parse(readFileSync(file, "utf8")) as Config & Record<string, unknown>
+    const field = provider === "zen" ? "zen_keys" : "go_keys"
+    const prev = Array.isArray(cfg[field]) ? (cfg[field] as unknown[]) : []
+    const filtered = prev.filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+    const trimmed = String(key).trim()
+    const next = filtered.includes(trimmed) ? filtered : [...filtered, trimmed]
+    cfg[field] = next
+    cfg.anonymous = false
+    writeJsonAtomic(file, cfg)
+    s.stop(`Chave ${String(provider).toUpperCase()} salva (anonymous=false).`)
+  } else {
+    log.success("Chave upstream já configurada.")
+  }
+
+  // --- Usuário + senha do WebUI ---
+  if (needsPassword) {
+    note(
+      [
+        "Configure o acesso do WebUI local do 2API.",
+        "Usuário + senha serão salvos no config do 2API.",
+      ].join("\n"),
+      "WebUI (usuário e senha)",
+    )
+    const username = await text({
+      message: "Usuário do WebUI",
+      placeholder: "admin",
+      defaultValue: "admin",
+      validate(value) {
+        if (!value?.trim()) return "Usuário não pode ficar vazio"
+      },
+    })
+    if (isCancel(username)) { cancel("Configuração cancelada"); return { ok: false as const, cancelled: true as const } }
+
+    const pw = await password({
+      message: "Senha do WebUI (mín. 10 caracteres)",
+      validate(value) {
+        if (!value || value.length < 10) return "A senha deve ter pelo menos 10 caracteres"
+      },
+    })
+    if (isCancel(pw)) { cancel("Configuração cancelada"); return { ok: false as const, cancelled: true as const } }
+    const pw2 = await password({
+      message: "Confirme a senha do WebUI",
+      validate(value) {
+        if (value !== pw) return "As senhas não coincidem"
+      },
+    })
+    if (isCancel(pw2)) { cancel("Configuração cancelada"); return { ok: false as const, cancelled: true as const } }
+
+    const s = spinner()
+    s.start("Salvando usuário/senha do WebUI...")
+    const dir = serviceDir()
+    const file = path.join(dir, "config.json")
+    const cfg = JSON.parse(readFileSync(file, "utf8")) as Config & Record<string, unknown>
+    const webui = ((cfg.webui ?? {}) as Record<string, unknown>)
+    webui.username = String(username).trim() || "admin"
+    webui.password = String(pw)
+    delete webui.password_hash
+    cfg.webui = webui as any
+    writeJsonAtomic(file, cfg)
+    knownWebuiPassword = String(pw)
+    s.stop("Usuário/senha do WebUI salvos.")
+  } else {
+    const change = await confirm({ message: "Senha do WebUI já configurada. Deseja alterar agora?", initialValue: false })
+    if (isCancel(change)) { cancel("Configuração cancelada"); return { ok: false as const, cancelled: true as const } }
+    if (change) {
+      const username = await text({
+        message: "Usuário do WebUI",
+        placeholder: "admin",
+        defaultValue: "admin",
+        validate(value) {
+          if (!value?.trim()) return "Usuário não pode ficar vazio"
+        },
+      })
+      if (isCancel(username)) { cancel("Configuração cancelada"); return { ok: false as const, cancelled: true as const } }
+      const pw = await password({
+        message: "Nova senha do WebUI (mín. 10 caracteres)",
+        validate(value) {
+          if (!value || value.length < 10) return "A senha deve ter pelo menos 10 caracteres"
+        },
+      })
+      if (isCancel(pw)) { cancel("Configuração cancelada"); return { ok: false as const, cancelled: true as const } }
+      const pw2 = await password({ message: "Confirme a senha do WebUI", validate(value) { if (value !== pw) return "As senhas não coincidem" } })
+      if (isCancel(pw2)) { cancel("Configuração cancelada"); return { ok: false as const, cancelled: true as const } }
+      const dir = serviceDir()
+      const file = path.join(dir, "config.json")
+      const cfg = JSON.parse(readFileSync(file, "utf8")) as Config & Record<string, unknown>
+      const webui = ((cfg.webui ?? {}) as Record<string, unknown>)
+      webui.username = String(username).trim() || "admin"
+      webui.password = String(pw)
+      delete webui.password_hash
+      cfg.webui = webui as any
+      writeJsonAtomic(file, cfg)
+      knownWebuiPassword = String(pw)
+      log.success("Usuário/senha do WebUI atualizados.")
+    }
+  }
+
+  // --- Aplicar / reiniciar / sincronizar config Makai ---
+  const s2 = spinner()
+  s2.start("Reiniciando 2API e sincronizando config do Makai...")
+  try {
+    // Garante WARP habilitado no setup (melhor rotação/saída quando suportado).
+    const cfgFile = path.join(serviceDir(), "config.json")
+    if (existsSync(cfgFile)) {
+      const cfgNow = JSON.parse(readFileSync(cfgFile, "utf8")) as Config & Record<string, unknown>
+      const warpNow = ((cfgNow as any).warp ?? {}) as Record<string, unknown>
+      if (warpNow.enabled !== true) {
+        ;(cfgNow as any).warp = { ...warpNow, enabled: true, pool_size: warpNow.pool_size ?? 2, stack: warpNow.stack ?? "ipv6" }
+        writeJsonAtomic(cfgFile, cfgNow)
+      }
+    }
+    await ensureOpenCode2ApiForChat({ forceRestart: true })
+  } catch (e) {
+    s2.stop("2API reiniciado com aviso (verifique logs).")
+    log.warn(String(e instanceof Error ? e.message : e))
+  }
+  const after = openCode2ApiSetupState()
+  const diag = await diagnoseOpenCode2Api().catch(() => undefined)
+  s2.stop("Configuração aplicada.")
+
+  note(
+    [
+      `2API config: ${after.configFile}`,
+      `Makai config dir: ${after.configDir}`,
+      `Provider local: http://${after.apiListen}/v1`,
+      `WebUI: http://${after.webuiListen}`,
+      `Upstream key: ${after.hasUpstream ? "configurada" : "NÃO configurada"}`,
+      `Anonymous: ${after.anonymous ? "sim (não recomendado)" : "não"}`,
+      `Gateway: ${diag?.running ? "rodando" : "não detectado"}`,
+      `Modelos detectados: ${diag?.models ?? 0}`,
+    ].join("\n"),
+    "Resumo",
+  )
+
+  outro("2API configurado. Abra o Makai normalmente.")
+  return { ok: true as const, skipped: false as const, diagnosis: diag }
 }

@@ -45,6 +45,29 @@ Registro resumido de decisões/ajustes feitos neste fork.
 - Espelhado em `.opencode/agents/unrestricted.md` para uso no próprio repo.
 - Referências estudadas: kzheart/opencode-unrestricted, menkurage/Unleashed, sudotsu/opend-ai, BitJacker/uncensored-coder, hunters-sec/opencode, lordon1a/agents.md, FerroxLabs/agents-md, Twigpine/zero.
 
+## 2026-12-07 (2) — Densidade de partículas e som do ditado
+
+- **Chuva Matrix em canvas**: as colunas da chuva Matrix saíram de centenas de nós DOM animados por CSS para um único canvas 2D desenhado com requestAnimationFrame (trails pré-renderizados com glow). Fica fluida mesmo com --disable-gpu e continua rodando durante o scroll; o antigo congelamento durante scroll foi removido. O renderer fica em shell/matrix-rain.ts e roda num Web Worker via OffscreenCanvas quando disponível (shell/matrix-worker.ts), com fallback na thread principal; o Sakura continua em CSS compositado.
+- **Partículas ajustáveis** (Aparência → Partículas): `appearance.particleDensity` (default 36, faixa 0–120, passo 6) em `settings/model.tsx` (schema opcional, default e store), controller em `settings/general/controllers.ts`, slider em `settings/appearance/appearance.tsx`, `Particles` agora aceita `count` (`shell/particles.tsx`) e `shell.tsx` passa `preferences.appearance.particleDensity()`. Vale para Matrix (letras) e Sakura (pétalas); 0 esconde. i18n em `en.ts`/`br.ts`.
+- **Som do ditado configurável** (Notificações → Sons → Ditado): `sounds.dictateEnabled`/`sounds.dictate` (default ligado, `bip-bop-01`) com opção "Nenhum"; `editor.tsx` usa a escolha ao começar a gravar em vez do som fixo. Também no catálogo de busca das configurações.
+- **`abrir-makai.sh`**: além de matar `serve --service`, agora mata `opencode-cli serve`/CLI antigo e libera as portas 3084 (dev) e 49374 (instalado) matando o PID que as segura (kill e kill -9). Corrige "Managed service port 49374 already in use" → "Failed to start server" → "Authentication required" visto no dump `opencode-debug-20261207T050108`.
+- **Verificação**: `tsc` do pacote app limpo; testes de settings 134 passam (4 falham só por `jsxDEV` do runner solid-js); testes de compactação 62 passam.
+
+## 2026-12-07 (3) — Mega Man X overlay
+
+- **Mini-jogo de overlay** em `packages/app/src/shell/megaman/`: canvas transparente fixo sobre toda a janela. Usa os sprites reais do Mega Man X8 16-bit em `assets/megaman/` (x.png 832x728, grid 13 colunas de células 64x56 + body/arms/legs/head.png), com `SPRITE_URL` resolvido pelo Vite. Animações em `animations.json` a partir das tags do `x.json` do repo (idle 30-32, walk 66-79, jump 80-83, fall 84-87; o mesmo sheet tem shot 98-99, shot_strong 100-102, dash etc. prontos para usar). Áudio sintetizado por WebAudio (`audio.ts`: pulo, tiro, carga).
+- **Controles**: A/D andar, W/espaço pular, segurar K carrega o Buster e soltar atira (mais carregado = tiro maior/mais forte), ESC sai. Física com gravidade, aceleração/atrito e chão.
+- **Dash**: Shift dá um impulso na direção em que o X está virado (frames 88-91 e som dash), com cooldown curto.
+- **Parede (wall slide + wall jump)**: encostar na borda esquerda/direita segurando a direção gruda e escorrega devagar (fall 84-87); W salta para cima e para longe (walljump 124-128), com trava curta para não grudar de novo na hora. Escada é outra coisa e usa stairs 130-135 (ainda não há escadas no overlay). Animações reais do sheet: idle 30-32, walk 66-79, jump 80-83, fall 84-87, dash 88-91, charge/shoot 98-102.
+- **Cano da Buster**: projéteis e aura de carga nascem na borda dianteira da silhueta do frame atual, na altura do braço (não na borda da caixa do sprite).
+- **Alinhamento na parede**: cada frame é desenhado pela silhueta visível (bounds.json gerado do x.png), então o X encosta de verdade na borda da janela em vez de flutuar ao lado.
+- **Soltar a parede**: soltar a direção (ou apertar para o lado oposto) desgruda com empurrão para longe; wall jump (W) salta para cima e para longe.
+- **Dash**: tecla L. No chão usa dash 88-91; no ar usa airdash 163-165, um por salto, com altura travada. O som dash.wav foi aparado para ~0,22 s (o original tinha 0,65 s de platô).
+- **Som real** em `assets/megaman/sounds/` (9 WAVs: charge, charge-max, shoot, shoot-charged, jump, land, dash, wall-grab, enemy-hit), via Web Audio com buffer em cache; o charge fica em loop e troca para o loop máximo ao completar. Os sons do MMX clássico vieram do Internet Archive (a página do The Sounds Resource bloqueia download automático com 403); todos normalizados para mono 32 kHz 16-bit com ffmpeg. Pacote pronto em `assets/megaman-audio.zip` e mapeamento documentado em `assets/megaman/README.md`.
+- **Interação com texto**: o tiro usa `caretPositionFromPoint` para achar o caractere sob ele; o elemento (só se for pequeno: ≤600px de largura e ≤160px de altura) é espalhado com física simples por 4s e depois volta ao estado original. Campos de texto (input/textarea/contenteditable) são ignorados.
+- **Ativação**: comando `megaman.toggle` (atalho Ctrl+Shift+M, comando na paleta e `/megaman` no composer), montado no `shell.tsx` dentro de um `Show`.
+- **Verificação**: `tsc` do pacote app limpo; bundle do overlay compila (bun build, 4 módulos); sprite conferido visualmente via prévia SVG renderizada no navegador (X reconhecível nos 4 frames). O app completo exige Electron, então o overlay é testado no app em dev.
+
 ## Pendências conhecidas
 
 - Empacotar binários/artefatos reais de todos MCPs do fork (com licença/checksum/OS-arch).
@@ -55,3 +78,10 @@ Registro resumido de decisões/ajustes feitos neste fork.
 - Updater/canal de release do fork com checksums/assinatura.
 - E2E em VM limpa Linux/Windows.
 - Resolver `iroh-darwin-x64` quando upstream publicar versão compatível.
+
+## 2026-12-10 — Plugin local `opencode-runtime-fallback` (nota)
+
+- Detectado em `~/.config/makai/plugins/opencode-runtime-fallback` (máquina local): plugin de terceiros `youngbinkim0/opencode-fallback` (MIT, v0.3.1) para fallback automático de modelo em erro/quota/timeout.
+- **Não está no fork** (`packages/cli/assets`/`manifest.json`) e **não é distribuído** pelo Makai hoje.
+- Incidente: instalação local estava quebrada (`dist/impl/*` ausente + deps ausentes) → erro "Server plugin error / Cannot find package '@opencode-ai/plugin'". Correção aplicada só no config local (reinstalação limpa).
+- Decisão pendente: se for útil para todos, integrar no fork (assets+manifest+bootstrap+versão/licença verificadas) em atualização futura; se permanecer opcional, manter fora da distribuição.

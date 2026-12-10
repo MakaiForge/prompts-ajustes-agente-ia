@@ -1,0 +1,849 @@
+# Analise automatica (bateria unica)
+
+Gerado: 2026-12-10T00:02:41.407Z  |  commit: 961f2cf  |  escopo: --changed HEAD (475)  |  62.2s
+
+Totais: **11 erro(s)**, 1366 aviso(s), 4 info - 1381 achado(s) unicos.
+
+Ferramentas: ast-grep=11, bugs=1, oxlint=1365, todo=4
+
+_Baseline_: baseline: 1381 conhecido(s) ignorado(s), 0 novo(s)
+
+## Erros (bloqueiam por padrao) (11)
+
+- **rules/no-json-parse-cast** 'packages/cli/src/bootstrap.ts:76' [ast-grep] - Prefer Effect Schema JSON decoding over JSON.parse casts.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-json-parse-cast no ponto indicado.
+- **rules/no-json-parse-cast** 'packages/cli/src/opencode2api.ts:274' [ast-grep] - Prefer Effect Schema JSON decoding over JSON.parse casts.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-json-parse-cast no ponto indicado.
+- **rules/no-json-parse-cast** 'packages/cli/src/opencode2api.ts:285' [ast-grep] - Prefer Effect Schema JSON decoding over JSON.parse casts.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-json-parse-cast no ponto indicado.
+- **rules/no-json-parse-cast** 'packages/cli/src/opencode2api.ts:341' [ast-grep] - Prefer Effect Schema JSON decoding over JSON.parse casts.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-json-parse-cast no ponto indicado.
+- **rules/no-json-parse-cast** 'packages/cli/src/opencode2api.ts:477' [ast-grep] - Prefer Effect Schema JSON decoding over JSON.parse casts.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-json-parse-cast no ponto indicado.
+- **rules/no-json-parse-cast** 'packages/cli/src/opencode2api.ts:485' [ast-grep] - Prefer Effect Schema JSON decoding over JSON.parse casts.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-json-parse-cast no ponto indicado.
+- **rules/no-json-parse-cast** 'packages/cli/src/panel-theme-config.ts:57' [ast-grep] - Prefer Effect Schema JSON decoding over JSON.parse casts.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-json-parse-cast no ponto indicado.
+- **rules/no-star-import** 'packages/core/src/session/compaction.ts:52' [ast-grep] - Do not use star imports.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-star-import no ponto indicado.
+- **rules/no-star-import** 'packages/core/src/session/runner/to-llm-message.ts:20' [ast-grep] - Do not use star imports.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-star-import no ponto indicado.
+- **rules/no-import-alias** 'packages/core/src/tool/plugin/cron.test.ts:2' [ast-grep] - Do not alias value imports. For type name collisions, alias inside a dedicated `import type` statement.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-import-alias no ponto indicado.
+- **rules/no-import-alias** 'packages/core/src/tool/plugin/dns.ts:6' [ast-grep] - Do not alias value imports. For type name collisions, alias inside a dedicated `import type` statement.
+  - _Correcao sugerida:_ Ajuste o padrao da regra rules/no-import-alias no ponto indicado.
+
+## Avisos (advisory salvo --strict) (1366)
+
+- **001-help-hang** 'docs/agents/bugs/001-help-hang.md' [bugs] - dist/cli-linux-x64/bin/makai --help nao retorna e precisa de SIGKILL; --version responde na hora.
+  - _Correcao sugerida:_ Corrija a causa e registre um teste de regressao em docs/agents/bugs/.
+- **anti-slop(require-readable-spacing)** 'packages/app/e2e/regression/settings.spec.ts:112' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/app.ts:50' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/app.ts:51' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/app.ts:55' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/app.ts:70' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-runtime-typeof)** 'packages/app/e2e/utils/app.ts:71' [oxlint] - A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-runtime-typeof) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/app.ts:77' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-conditional-empty-object-spread)** 'packages/app/e2e/utils/app.ts:95' [oxlint] - This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-conditional-empty-object-spread) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-conditional-empty-object-spread)** 'packages/app/e2e/utils/app.ts:96' [oxlint] - This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-conditional-empty-object-spread) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-conditional-empty-object-spread)** 'packages/app/e2e/utils/app.ts:97' [oxlint] - This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-conditional-empty-object-spread) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-runtime-typeof)** 'packages/app/e2e/utils/app.ts:100' [oxlint] - A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-runtime-typeof) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-known-value-widening)** 'packages/app/e2e/utils/app.ts:106' [oxlint] - The explicit open dictionary type on binding `values` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-known-value-widening) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/app.ts:106' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-conditional-empty-object-spread)** 'packages/app/e2e/utils/app.ts:107' [oxlint] - This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-conditional-empty-object-spread) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-conditional-empty-object-spread)** 'packages/app/e2e/utils/app.ts:108' [oxlint] - This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-conditional-empty-object-spread) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-conditional-empty-object-spread)** 'packages/app/e2e/utils/app.ts:109' [oxlint] - This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-conditional-empty-object-spread) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-conditional-empty-object-spread)** 'packages/app/e2e/utils/app.ts:116' [oxlint] - This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-conditional-empty-object-spread) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-conditional-empty-object-spread)** 'packages/app/e2e/utils/app.ts:117' [oxlint] - This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-conditional-empty-object-spread) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-conditional-empty-object-spread)** 'packages/app/e2e/utils/app.ts:118' [oxlint] - This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-conditional-empty-object-spread) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-runtime-typeof)** 'packages/app/e2e/utils/app.ts:124' [oxlint] - A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-runtime-typeof) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-runtime-typeof)** 'packages/app/e2e/utils/app.ts:125' [oxlint] - A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-runtime-typeof) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-runtime-typeof)** 'packages/app/e2e/utils/app.ts:130' [oxlint] - A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-runtime-typeof) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/app.ts:137' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/e2e/utils/app.ts:146' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/app.ts:152' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/app.ts:168' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/session-fixture.ts:54' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/session-fixture.ts:56' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/e2e/utils/session-fixture.ts:88' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-conditional-empty-object-spread)** 'packages/app/e2e/utils/session-fixture.ts:121' [oxlint] - This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-conditional-empty-object-spread) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/e2e/utils/session-fixture.ts:132' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/e2e/utils/session-fixture.ts:134' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/session-fixture.ts:167' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-unsafe-dictionary-type)** 'packages/app/e2e/utils/session-fixture.ts:169' [oxlint] - This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-unsafe-dictionary-type) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop-effect(prefer-effect-match)** 'packages/app/e2e/utils/session-fixture.ts:220' [oxlint] - Use Match from Effect instead of a chained literal ternary.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop-effect(prefer-effect-match) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop-effect(prefer-effect-match)** 'packages/app/e2e/utils/session-fixture.ts:229' [oxlint] - Use Match from Effect instead of a chained literal ternary.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop-effect(prefer-effect-match) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop-effect(prefer-effect-match)** 'packages/app/e2e/utils/session-fixture.ts:230' [oxlint] - Use Match from Effect instead of a chained literal ternary.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop-effect(prefer-effect-match) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(no-known-value-widening)** 'packages/app/e2e/utils/session-fixture.ts:330' [oxlint] - The explicit open dictionary type on binding `messages` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-known-value-widening) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/app.tsx:80' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/src/app.tsx:82' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/src/app.tsx:83' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/app.tsx:83' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/src/app.tsx:85' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/composer/dictation.ts:10' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/composer/dictation.ts:11' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/composer/dictation.ts:31' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/composer/dictation.ts:37' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/composer/dictation.ts:41' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/composer/dictation.ts:44' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/composer/dictation.ts:52' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/composer/dictation.ts:54' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(no-runtime-typeof)** 'packages/app/src/providers/models/configured.ts:26' [oxlint] - A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-runtime-typeof) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/src/runtime/persistence/storage.test.ts:48' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/src/runtime/persistence/storage.test.ts:49' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/src/runtime/persistence/storage.test.ts:61' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/src/runtime/persistence/storage.test.ts:68' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/src/runtime/persistence/storage.test.ts:68' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/session/composer/activity-chips.tsx:499' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/session/composer/activity-chips.tsx:502' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/session/composer/activity-chips.tsx:504' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/session/composer/activity-chips.tsx:507' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop-effect(prefer-effect-match)** 'packages/app/src/session/composer/activity-chips.tsx:529' [oxlint] - Use Match from Effect instead of a chained literal ternary.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop-effect(prefer-effect-match) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/session/requests/model.ts:232' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/session/requests/model.ts:234' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop-effect(prefer-effect-match)** 'packages/app/src/session/requests/model.ts:239' [oxlint] - Use Match from Effect instead of a chained literal ternary.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop-effect(prefer-effect-match) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/appearance/appearance.tsx:178' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:12' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:31' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/src/settings/gateway/access.tsx:32' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:33' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop-effect(prefer-effect-match)** 'packages/app/src/settings/gateway/access.tsx:40' [oxlint] - Use Match from Effect instead of a chained literal ternary.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop-effect(prefer-effect-match) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:55' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:58' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:64' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:70' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:72' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:81' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:87' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:90' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/settings/gateway/access.tsx:105' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-safety-comment-for-type-assertion)** 'packages/app/src/settings/gateway/access.tsx:121' [oxlint] - This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(require-safety-comment-for-type-assertion) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:12' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:25' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:38' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:44' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:51' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:63' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:66' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:68' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:74' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:79' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:82' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:84' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:104' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:107' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:112' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:116' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/accent.ts:122' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:11' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:12' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:13' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:17' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:18' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:19' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:51' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:56' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:57' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:60' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:62' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:71' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:80' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:83' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:86' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:90' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:93' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:99' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:102' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:110' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:113' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:115' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:117' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:119' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:121' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:127' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:132' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:134' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:141' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:143' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:145' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:149' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:153' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:157' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:164' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:169' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:173' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:183' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/animate.ts:185' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/bin.ts:5' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/bin.ts:6' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:40' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:43' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:45' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:46' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:48' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:50' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:56' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:58' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:63' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:74' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:78' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:81' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:85' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:88' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:93' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:95' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:97' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:101' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:118' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:132' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:136' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:141' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:144' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/camera.ts:147' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:32' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:34' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(no-runtime-typeof)** 'packages/app/src/shell/greenhill/check.ts:46' [oxlint] - A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-runtime-typeof) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:47' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:54' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:61' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:68' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:71' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:79' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:81' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:86' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/check.ts:89' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:13' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:14' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:15' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:16' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:20' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:45' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:47' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:50' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:55' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:61' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:79' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:81' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:87' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:90' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:91' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:95' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:99' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:103' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:104' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:106' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:108' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:110' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:112' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:114' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:116' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:117' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:125' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:127' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:131' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:135' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:139' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:140' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:141' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:143' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:144' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:146' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:147' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:155' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:157' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:163' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:165' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:169' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:173' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:177' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:178' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:179' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:181' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:183' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:185' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:188' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:189' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:196' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:198' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:202' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:206' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:210' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:211' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:212' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:214' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:215' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:217' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:218' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:225' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:227' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:228' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(no-known-value-widening)** 'packages/app/src/shell/greenhill/collision.ts:234' [oxlint] - The explicit anonymous object type on return value of `findFloor` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop(no-known-value-widening) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:234' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:244' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:252' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:264' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:271' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:272' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:284' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:291' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:292' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:298' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:304' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:310' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:316' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:322' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:323' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/collision.ts:324' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:4' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:5' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:6' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:7' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:8' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:9' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:10' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:11' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:12' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:13' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:14' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:15' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:16' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:17' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:18' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:19' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:20' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:21' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:22' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:23' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:24' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:25' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/data/assets.ts:26' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dbg.ts:2' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:35' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:46' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:52' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:84' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:95' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:99' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:116' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:119' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:123' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:133' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:135' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:140' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:142' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:144' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:154' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:163' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:166' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:168' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:180' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:188' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:210' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:213' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:215' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:222' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:225' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:234' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:240' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:243' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:246' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:249' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:265' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:275' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:281' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:283' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:284' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:289' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/decode.ts:292' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:6' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:7' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:8' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:9' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:10' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:13' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:17' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:20' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:23' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:24' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:26' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/dplc-check.ts:28' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:19' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:20' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:21' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:22' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:23' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:29' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:30' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:32' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:35' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:41' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:42' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:44' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:48' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:50' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:51' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:52' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:53' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:54' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:55' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:60' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:61' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:62' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:66' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:70' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:72' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:73' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:74' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:75' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:76' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:85' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:89' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:92' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:103' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:110' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:112' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:114' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop-effect(prefer-effect-match)** 'packages/app/src/shell/greenhill/extract.ts:115' [oxlint] - Use Match from Effect instead of a chained literal ternary.
+  - _Correcao sugerida:_ Ajuste conforme a regra anti-slop-effect(prefer-effect-match) (rode oxlint --fix neste arquivo para o que for automatico).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:120' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:122' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:123' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:124' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:125' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:126' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:130' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:135' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:136' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:141' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:142' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:144' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:148' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:149' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:152' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:154' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:155' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:156' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:161' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:165' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:166' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:168' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:169' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:178' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:181' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:182' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:189' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:202' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:206' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:208' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:212' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- **anti-slop(require-readable-spacing)** 'packages/app/src/shell/greenhill/extract.ts:224' [oxlint] - Expected blank line before this statement.
+  - _Correcao sugerida:_ Insira uma linha em branco antes da instrucao (oxlint --fix corrige).
+- ... mais 966 em analysis.json
+
+## Info (4)
+
+- **TODO** 'packages/core/src/session/compaction.ts:851' [todo] - Read the previous summary from the hooked request once it no longer merges summary and recent into one
+  - _Correcao sugerida:_ Resolva o TODO ou converta em issue rastreavel antes do build.
+- **TODO** 'packages/core/src/session/compaction.ts:1302' [todo] - Pass compaction history the runner has already shaped. This and `recentUserMessages` repeat the
+  - _Correcao sugerida:_ Resolva o TODO ou converta em issue rastreavel antes do build.
+- **TODO** 'packages/core/src/session/runner/to-llm-message.ts:120' [todo] - Materialize remote and managed URIs before provider-history lowering.
+  - _Correcao sugerida:_ Resolva o TODO ou converta em issue rastreavel antes do build.
+- **TODO** 'script/analyze.ts:416' [todo] - |FIXME|HACK|XXX|BUG)\b[: ]?(.*)$/
+  - _Correcao sugerida:_ Resolva o TODO ou converta em issue rastreavel antes do build.

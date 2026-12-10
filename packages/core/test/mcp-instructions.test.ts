@@ -63,6 +63,8 @@ describe("McpInstructions", () => {
       expect(generation.text).toBe(
         [
           "<mcp_instructions>",
+          "MCP servers start off inactive for each request. Use mcp_status to list them, mcp_activate/mcp_deactivate or mcp_focus to control this session, and mcp_suggest to find relevant servers. An idle session should keep 0 active.",
+          "Active for this request: alpha, beta.",
           '  <server name="alpha">',
           '    Use tools from this server through `execute` under `tools["alpha"]`.',
           "    Alpha line one",
@@ -100,6 +102,8 @@ describe("McpInstructions", () => {
       expect(generation.text).toBe(
         [
           "<mcp_instructions>",
+          "MCP servers start off inactive for each request. Use mcp_status to list them, mcp_activate/mcp_deactivate or mcp_focus to control this session, and mcp_suggest to find relevant servers. An idle session should keep 0 active.",
+          "Active for this request: alpha.",
           '  <server name="alpha">',
           "    Alpha instructions",
           "  </server>",
@@ -125,6 +129,8 @@ describe("McpInstructions", () => {
       expect(generation.text).toBe(
         [
           "<mcp_instructions>",
+          "MCP servers start off inactive for each request. Use mcp_status to list them, mcp_activate/mcp_deactivate or mcp_focus to control this session, and mcp_suggest to find relevant servers. An idle session should keep 0 active.",
+          "Active for this request: alpha.",
           '  <server name="alpha">',
           "    Alpha instructions",
           "  </server>",

@@ -26,11 +26,32 @@ import {
 export type { ColorScheme } from "./machine"
 
 const STORAGE_KEYS = {
-  THEME_ID: "opencode-theme-id",
-  COLOR_SCHEME: "opencode-color-scheme",
-  THEME_CSS_LIGHT: "opencode-theme-css-light",
-  THEME_CSS_DARK: "opencode-theme-css-dark",
+  THEME_ID: "makai-theme-id",
+  COLOR_SCHEME: "makai-color-scheme",
+  THEME_CSS_LIGHT: "makai-theme-css-light",
+  THEME_CSS_DARK: "makai-theme-css-dark",
 } as const
+
+// Keys written before the Makai rename. Each stored value moves to its new key once, so the chosen
+// theme and scheme survive the switch instead of falling back to the default.
+const LEGACY_STORAGE_KEYS = {
+  "opencode-theme-id": STORAGE_KEYS.THEME_ID,
+  "opencode-color-scheme": STORAGE_KEYS.COLOR_SCHEME,
+  "opencode-theme-css-light": STORAGE_KEYS.THEME_CSS_LIGHT,
+  "opencode-theme-css-dark": STORAGE_KEYS.THEME_CSS_DARK,
+}
+
+function migrateLegacyStorage() {
+  for (const [legacy, current] of Object.entries(LEGACY_STORAGE_KEYS)) {
+    const value = read(legacy)
+
+    if (value === null) continue
+
+    if (read(current) === null) write(current, value)
+
+    drop(legacy)
+  }
+}
 
 const THEME_STYLE_ID = "oc-theme"
 
@@ -67,6 +88,12 @@ const names = new Map(
   Object.entries({
     "oc-2": "OpenCode",
     mytheme: "Makai",
+    "makai-vaporwave": "Makai Vaporwave",
+    "makai-synthwave": "Makai Synthwave",
+    "makai-sakura": "Makai Sakura",
+    "makai-neon": "Makai Neon",
+    "makai-void": "Makai Void",
+    "makai-matrix": "Makai Matrix",
     alabaster: "Alabaster",
     amoled: "AMOLED",
     aura: "Aura",
@@ -219,6 +246,8 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
     /** The window shows the theme: its colors, or until a registered theme arrives, those cached from the last run. */
     onThemeApplied?: (mode: "light" | "dark", scheme: ColorScheme) => void
   }) => {
+    migrateLegacyStorage()
+
     // An id no theme has yet stays selected until `settle`: a registered theme can arrive after startup.
     const initial = createThemeState({
       themeId: read(STORAGE_KEYS.THEME_ID) || props.defaultTheme || DEFAULT_THEME_ID,
@@ -286,6 +315,7 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
         applyThemeCss(effect.theme, effect.id, effect.mode)
         // Persist the theme that actually won on startup (the default when the user never picked one),
         // so the next launch paints it immediately instead of flashing the fallback and then switching.
+
         if (read(STORAGE_KEYS.THEME_ID) === null) write(STORAGE_KEYS.THEME_ID, effect.id)
 
         return

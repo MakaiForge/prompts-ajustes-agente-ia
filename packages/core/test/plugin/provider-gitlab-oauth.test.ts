@@ -1,4 +1,4 @@
-import { describe, expect } from "bun:test"
+import { afterAll, beforeAll, describe, expect } from "bun:test"
 import { Clock, Effect, Schedule } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 import { Credential } from "@opencode/core/credential"
@@ -83,6 +83,15 @@ const fixture = Effect.fn(function* () {
   return { requests, replies, integrations, credentials, status, connect }
 })
 
+// The callback port is fixed (GitLab matches redirect_uri exactly). Use a non-default port so
+// the suite does not collide with a local service on 8080 (e.g. another Makai or an API proxy).
+beforeAll(() => {
+  process.env.GITLAB_OAUTH_CALLBACK_PORT = "18080"
+})
+afterAll(() => {
+  delete process.env.GITLAB_OAUTH_CALLBACK_PORT
+})
+
 describe("GitLabPlugin OAuth", () => {
   it.effect("is registered alongside the other provider plugins", () =>
     Effect.gen(function* () {
@@ -134,9 +143,9 @@ describe("GitLabPlugin OAuth", () => {
           scope: "api",
           code_challenge_method: "S256",
         })
-        expect(login.url.searchParams.get("redirect_uri")).toBe("http://127.0.0.1:8080/callback")
+        expect(login.url.searchParams.get("redirect_uri")).toBe("http://127.0.0.1:18080/callback")
         expect(login.callback.hostname).toBe("127.0.0.1")
-        expect(login.callback.port).toBe("8080")
+        expect(login.callback.port).toBe("18080")
         expect(login.callback.pathname).toBe("/callback")
 
         const now = Date.now()
@@ -156,7 +165,7 @@ describe("GitLabPlugin OAuth", () => {
           grant_type: "authorization_code",
           client_id: bundledClientID,
           code: "auth-code",
-          redirect_uri: "http://127.0.0.1:8080/callback",
+          redirect_uri: "http://127.0.0.1:18080/callback",
         })
         expect(login.url.searchParams.get("code_challenge")).toBe(
           Buffer.from(
@@ -259,7 +268,7 @@ describe("GitLabPlugin OAuth", () => {
         grant_type: "refresh_token",
         refresh_token: "stored-refresh",
         client_id: bundledClientID,
-        redirect_uri: "http://127.0.0.1:8080/callback",
+        redirect_uri: "http://127.0.0.1:18080/callback",
       })
     }),
   )
@@ -381,11 +390,11 @@ describe("GitLabPlugin OAuth", () => {
       const { createServer } = yield* Effect.promise(() => import("node:http"))
       const { EventEmitter } = yield* Effect.promise(() => import("node:events"))
       const blocker = createServer()
-      yield* Effect.tryPromise(() => EventEmitter.once(blocker.listen(8080, "127.0.0.1"), "listening"))
+      yield* Effect.tryPromise(() => EventEmitter.once(blocker.listen(18080, "127.0.0.1"), "listening"))
       yield* Effect.addFinalizer(() => Effect.sync(() => blocker.close()))
       const test = yield* fixture()
       const error = yield* test.integrations.oauth.connect({ integrationID, methodID }).pipe(Effect.flip)
-      expect(error.message).toContain("port 8080")
+      expect(error.message).toContain("port 18080")
       expect(error.message).toContain("already in use")
     }),
   )

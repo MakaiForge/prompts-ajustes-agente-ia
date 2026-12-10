@@ -1,30 +1,20 @@
-/* `width` and `height` props arrive as variables, so classes and other CSS still size the spinner over them, as they
-   did over an SVG's attributes. The masks come from spinner-frames.css, which is generated: see spinner.tsx. */
+/* One element, one transform animation (GPU). Uses currentColor so it follows the active theme. */
 [data-slot="spinner-dots"] {
-  position: relative;
-  display: block;
-  width: var(--spinner-width, 18px);
-  height: var(--spinner-height, auto);
+  display: inline-block;
+  width: var(--spinner-width, 22px);
+  height: var(--spinner-height, var(--spinner-width, 22px));
   aspect-ratio: 1;
-  /* The vector grid cuts each dot's rounded shape out of the frames below. */
-  mask-image: var(--spinner-grid);
-  mask-size: 100% 100%;
-  forced-color-adjust: none;
+  border-radius: 999px;
+  background: conic-gradient(from 0deg, transparent 0 14%, color-mix(in oklab, currentColor 20%, transparent) 30%, currentColor 78%, color-mix(in oklab, currentColor 70%, white) 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  box-shadow: 0 0 10px color-mix(in oklab, currentColor 30%, transparent);
+  animation: makai-spin 0.85s linear infinite;
+  flex-shrink: 0;
 }
 
-/*
- * The APNG frames carry each dot's level over the 15 units the dots span. They sit on a pseudo-element rather than as a
- * second mask layer: Chromium stops advancing an animated image in a `mask-composite: intersect` stack.
- */
 [data-slot="spinner-dots"]::before {
-  position: absolute;
-  inset: 0;
-  background-color: currentColor;
-  content: "";
-  mask-image: var(--spinner-frames);
-  mask-size: 93.75% 93.75%;
-  mask-position: center;
-  mask-repeat: no-repeat;
+  content: none;
 }
 
 [data-component="spinner"] {
@@ -32,7 +22,11 @@
   flex-shrink: 0;
 }
 
-:root[data-motion="reduce"] [data-slot="spinner-dots"]::before {
-  mask-image: var(--spinner-still);
-  mask-size: 100% 100%;
+@keyframes makai-spin {
+  to { transform: rotate(360deg); }
+}
+
+:root[data-motion="reduce"] [data-slot="spinner-dots"] {
+  animation: none;
+  opacity: 0.7;
 }

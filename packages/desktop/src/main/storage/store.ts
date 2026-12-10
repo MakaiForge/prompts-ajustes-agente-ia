@@ -3,7 +3,7 @@ import path from "node:path"
 import { Option, Schema } from "effect"
 import electron from "electron"
 
-import { SETTINGS_STORE } from "./keys"
+import { LEGACY_SETTINGS_STORE, SETTINGS_STORE } from "./keys"
 
 /** The file: one JSON object, each key a setting whose reader decodes its value. */
 const SettingsFile = Schema.fromJsonString(Schema.Record(Schema.String, Schema.Json))
@@ -27,7 +27,13 @@ export function getStore(name = SETTINGS_STORE) {
   const cached = cache.get(name)
 
   if (cached) return cached
-  const next = createSettingsStore(path.join(electron.app.getPath("userData"), name))
+  const userData = electron.app.getPath("userData")
+  const file = path.join(userData, name)
+  const legacy = path.join(userData, LEGACY_SETTINGS_STORE)
+
+  if (name === SETTINGS_STORE && !existsSync(file) && existsSync(legacy)) renameSync(legacy, file)
+
+  const next = createSettingsStore(file)
   cache.set(name, next)
 
   return next

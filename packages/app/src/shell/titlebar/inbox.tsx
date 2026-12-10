@@ -4,10 +4,12 @@ import {
   createContext,
   createEffect,
   createMemo,
+  createSignal,
   createUniqueId,
   For,
   on,
   onCleanup,
+  onMount,
   Show,
   useContext,
   type Accessor,
@@ -38,7 +40,7 @@ import { SessionReadMenuItem } from "@/session/session-read-menu-item"
 import { RenameDialog } from "./project-session-row"
 import { createSessionInbox, inboxArchived, inboxWaiting, type InboxEntry, type InboxStatus } from "./inbox-model"
 import { compareWorking, workingSince } from "./inbox-working"
-import { useGlobal } from "@/runtime/server/runtime"
+import { useGlobal, type ServerCtx } from "@/runtime/server/runtime"
 import { useLayout } from "@/shell/state/layout"
 import { tabKey, useTabs, type DraftTab } from "@/shell/tabs/tabs"
 import { createDraftComposerState } from "@/composer/state"
@@ -46,6 +48,8 @@ import { pinnedRefs, pinKey } from "@/shell/tabs/pins"
 import { usePins } from "./pinned-area"
 import { createSessionRowNavigation } from "./tab-strip"
 import { isAttachment } from "@/composer/prompt-parts"
+import { formatDuration, summarizeBackgroundWork, type BackgroundWork } from "@/shell/layout/background-work"
+import "./tab-nav.css"
 
 const RECENT_LIMIT = 10
 
@@ -285,6 +289,8 @@ export function SidebarInbox() {
               directory={entry().session.location.directory}
               title={entry().session.title}
               status={entry().status}
+              session={entry().session}
+              ctx={entry().ctx}
               server={servers.tag(entry().conn)}
               since={entry().since}
               selected={inbox.selected(entry())}
@@ -851,6 +857,8 @@ export function InboxSessionCard(props: {
   directory: string
   title?: string
   status: InboxStatus
+  session?: SessionInfo
+  ctx?: ServerCtx
   server?: string
   since: number | undefined
   selected: boolean
@@ -870,6 +878,75 @@ export function InboxSessionCard(props: {
   const id = createUniqueId()
 
   const status = () => props.status
+
+  // Agents and background work of this session's family (subagents included), like the other sidebar rows.
+  const work = createMemo<BackgroundWork>(() => {
+    const ctx = props.ctx
+    const session = props.session
+    if (!ctx || !session || status() === "ready") return { agents: 0, background: 0 }
+    const data = ctx.data
+    const family = [session.id, ...data.session.family(session.id)]
+    const busy = family.filter((id) => data.session.status(id) === "running")
+    const shells = data.shell
+      .list()
+      .filter((shell) => shell.status === "running")
+      .map((shell) => ({ sessionID: shell.metadata.sessionID as string | undefined, started: shell.time.started }))
+    const jobs = data.job
+      .list(session.id)
+      .flatMap((job) =>
+        job.status === "running"
+          ? [{ sessionID: job.sessionID as string, kind: job.kind as string, started: job.time.started }]
+          : [],
+      )
+    const busyStarts = busy.map((id) => data.session.get(id)?.time.updated)
+    return summarizeBackgroundWork({ family, busy, shells, jobs, busyStarts })
+  })
+
+  // A one-second clock, only while the row works, so "for how long" is live and nothing ticks when idle.
+  const [now, setNow] = createSignal(Date.now())
+  onMount(() => {
+    const timer = setInterval(() => {
+      if (status() === "working") setNow(Date.now())
+    }, 1000)
+    onCleanup(() => clearInterval(timer))
+  })
+
+  const elapsed = () => {
+    const started = work().started
+    return started !== undefined ? formatDuration(now() - started) : undefined
+  }
+
+  const details = () => (
+    <div class="session-row-details">
+      <div class="session-row-details__title" dir="auto">
+        {props.session ? sessionLabel(props.session) : (props.title ?? "")}
+      </div>
+      <Show
+        when={work().agents > 0 || work().background > 0}
+        fallback={<div class="session-row-details__idle">{language.t("sidebar.chat.detail.idle")}</div>}
+      >
+        <Show when={work().agents > 0}>
+          <div class="session-row-details__line">
+            <span class="session-row-details__brain" aria-hidden="true" />
+            {language.t("sidebar.chat.detail.agents", { count: work().agents })}
+          </div>
+        </Show>
+        <Show when={work().background > 0}>
+          <div class="session-row-details__line">
+            <span class="session-row-details__lamp" aria-hidden="true" />
+            {language.t("sidebar.chat.detail.background", { count: work().background })}
+          </div>
+        </Show>
+        <Show when={elapsed()}>
+          {(value) => (
+            <div class="session-row-details__time">
+              {language.t("sidebar.chat.detail.runningFor", { time: value() })}
+            </div>
+          )}
+        </Show>
+      </Show>
+    </div>
+  )
 
   const compact = (seconds: number) => {
     if (seconds < 3600) return language.plural("sidebar.inbox.elapsed.minutes", Math.floor(seconds / 60))
@@ -894,6 +971,7 @@ export function InboxSessionCard(props: {
 
   return (
     <Menu.Context modal={false}>
+      <Tooltip placement="right" appearance="standard" class="session-row-tip" value={details()}>
       <Menu.Context.Trigger
         ref={props.ref}
         as="button"
@@ -906,13 +984,16 @@ export function InboxSessionCard(props: {
         onPointerDown={(event: PointerEvent) => event.stopPropagation()}
         data-status={status()}
         data-state={props.selected ? "active" : undefined}
-        class="group flex h-[54px] w-full shrink-0 flex-col gap-1.5 rounded-[6px] p-2 text-start hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2 data-[state=active]:bg-v2-overlay-simple-overlay-pressed"
+        class="session-row group relative flex h-[54px] w-full shrink-0 flex-col gap-1.5 overflow-hidden rounded-[6px] p-2 text-start hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2 data-[state=active]:bg-v2-overlay-simple-overlay-pressed"
         classList={{
           "transition-opacity hover:opacity-100 focus-visible:opacity-100": !props.selected,
           "opacity-50": props.archived && !props.selected && !inboxWaiting(props),
         }}
         onClick={props.onOpen}
       >
+        <Show when={status() === "working"}>
+          <span class="session-row__scan" aria-hidden="true" />
+        </Show>
         <span class="flex h-4 w-full min-w-0 shrink-0 items-center gap-2">
           <span class="flex size-4 shrink-0 items-center justify-center">
             <SessionTabAvatarView project={props.project} directory={props.directory} unread={false} />
@@ -954,6 +1035,15 @@ export function InboxSessionCard(props: {
             </Show>
           </span>
           <span class="ms-auto flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums">
+            <Show when={work().background > 0}>
+              <span
+                class="session-row__background"
+                title={language.t("sidebar.chat.detail.background", { count: work().background })}
+              >
+                <span class="session-row__lamp" aria-hidden="true" />
+                <span class="session-row__count">{work().background}</span>
+              </span>
+            </Show>
             <Show when={status() !== "ready"}>
               <span class="sr-only">{statusLabel(status())}</span>
               <Show
@@ -970,7 +1060,14 @@ export function InboxSessionCard(props: {
                   />
                 }
               >
-                <ActivityRing class="shrink-0 text-v2-icon-icon-muted" />
+                <Show when={work().agents > 1} fallback={<ActivityRing class="shrink-0 text-v2-icon-icon-muted" />}>
+                  <span
+                    class="session-row__brain"
+                    title={language.t("sidebar.chat.detail.agents", { count: work().agents })}
+                    aria-hidden="true"
+                  />
+                  <span class="session-row__count">{work().agents}</span>
+                </Show>
               </Show>
             </Show>
             {/* Announce only the state, not each age update. */}
@@ -984,6 +1081,7 @@ export function InboxSessionCard(props: {
           </span>
         </span>
       </Menu.Context.Trigger>
+      </Tooltip>
       <Menu.Context.Portal>
         <Menu.Context.Content>
           {props.actions}

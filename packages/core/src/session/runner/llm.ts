@@ -33,6 +33,7 @@ import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { llmClient } from "../../effect/app-node-platform.js"
 import { StepFailedError } from "../error.js"
 import { SessionRunnerRetry } from "./retry.js"
+import { LeakedToolCall } from "./leaked-tool-call.js"
 import { SessionStep } from "./step.js"
 import { PersistentPty } from "../../persistent-pty/index.js"
 import { ToolOutput } from "../../tool-output.js"
@@ -248,6 +249,7 @@ const layer = Layer.effect(
       let initial: SessionContext.Loaded | undefined = first
       let recoverOverflow = true
       let recoverContinuation = true
+      let leakedNudge = 0
       let retryAttempt: number | undefined
       while (true) {
         // Reuse boundary preparation once; retries refresh context without delivering more input.
@@ -340,10 +342,20 @@ const layer = Layer.effect(
         const completed = yield* SessionStep.Outcome.$match(outcome, {
           Completed: Effect.fnUntraced(function* (outcome) {
             // The Session is about to go idle, which leaves the background summary time to finish.
-            if (!outcome.needsContinuation)
+            if (!outcome.needsContinuation) {
+              if (outcome.leakedTool && leakedNudge < 1) {
+                leakedNudge++
+                yield* bus.publish(SessionEvent.Synthetic, {
+                  sessionID,
+                  text: LeakedToolCall.nudge({ name: outcome.leakedTool, hasArguments: true }),
+                })
+                assistantMessageID = SessionMessage.ID.create()
+                return true
+              }
               yield* compaction.precompute(
                 store.context(sessionID).pipe(Effect.map((messages) => ({ ...loaded, messages }))),
               )
+            }
             return outcome.needsContinuation
           }),
           Retry: Effect.fnUntraced(function* (outcome) {

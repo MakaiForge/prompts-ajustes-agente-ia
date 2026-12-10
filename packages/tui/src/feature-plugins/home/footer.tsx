@@ -1,5 +1,5 @@
 import { Plugin } from "@opencode/plugin/tui"
-import { createMemo, Match, Show, Switch } from "solid-js"
+import { createMemo, createSignal, Match, onCleanup, onMount, Show, Switch } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
 import { usePlugin } from "../../plugin/context"
 import { Slot } from "../../plugin/render"
@@ -74,6 +74,48 @@ function Plugins(props: { context: Plugin.Context }) {
   )
 }
 
+function Gateway(props: { context: Plugin.Context }) {
+  const [state, setState] = createSignal<"ok" | "down" | "checking">("checking")
+  let timer: ReturnType<typeof setInterval> | undefined
+  const probe = async () => {
+    try {
+      const r = await fetch("http://127.0.0.1:8080/healthz", { signal: AbortSignal.timeout(1500) })
+      setState(r.ok ? "ok" : "down")
+    } catch {
+      setState("down")
+    }
+  }
+  onMount(() => {
+    void probe()
+    timer = setInterval(() => void probe(), 15000)
+  })
+  onCleanup(() => {
+    if (timer) clearInterval(timer)
+  })
+  return (
+    <box gap={1} flexDirection="row" flexShrink={0}>
+      <text fg={props.context.theme.text.base}>
+        <span
+          style={{
+            fg:
+              state() === "ok"
+                ? props.context.theme.text.feedback.success.base
+                : state() === "checking"
+                  ? props.context.theme.text.muted
+                  : props.context.theme.text.feedback.error.base,
+          }}
+        >
+          ⊙{" "}
+        </span>
+        {state() === "ok" ? "2API" : state() === "checking" ? "2API…" : "2API down"}
+      </text>
+      <Show when={state() === "down"}>
+        <text fg={props.context.theme.text.muted}>/2api-recover</text>
+      </Show>
+    </box>
+  )
+}
+
 function View(props: { context: Plugin.Context }) {
   const dimensions = useTerminalDimensions()
   const visibility = createMemo(() => homeFooterVisibility(dimensions().width))
@@ -91,6 +133,7 @@ function View(props: { context: Plugin.Context }) {
         gap={2}
       >
         <Mcp context={props.context} />
+        <Gateway context={props.context} />
         <Plugins context={props.context} />
         <Slot path="home.footer.status" />
         <box flexGrow={1} />

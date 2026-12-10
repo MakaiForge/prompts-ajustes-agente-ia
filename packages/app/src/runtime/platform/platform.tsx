@@ -21,6 +21,18 @@ type OpenFilePathPickerOptions = { title?: string; multiple?: boolean; extension
 
 type SaveFilePickerOptions = { title?: string; defaultPath?: string }
 
+export type BootProgress = {
+  readonly type?: string
+  readonly phase?: "scan" | "install" | "verify" | string
+  readonly component?: string
+  readonly status?: "pending" | "installing" | "ok" | "failed" | "skipped" | string
+  readonly message?: string
+  readonly current?: number
+  readonly total?: number
+  readonly percent?: number
+  readonly at?: string
+}
+
 export type BootStatus = {
   readonly dataHome: string
   readonly components: ReadonlyArray<{ readonly id: string; readonly ok: boolean; readonly detail?: string }>
@@ -31,6 +43,16 @@ export type BootStatus = {
   }
   readonly gatewayRunning: boolean
   readonly allOk: boolean
+  readonly progress?: BootProgress
+}
+
+// Wallpaper rotation, shared by the desktop IPC and the app: one or more folders, a rotation
+// interval and how the photos are picked from them.
+export type WallpaperSettings = {
+  folder?: string
+  folders?: string[]
+  intervalMinutes?: number
+  order?: "random" | "name" | "animated-first"
 }
 
 type PlatformName = "web" | "desktop"
@@ -176,20 +198,65 @@ type PlatformBase = {
   /** Read the local OpenCode2API WebUI login saved by the CLI (desktop only) */
   opencode2ApiCredentials?(): Promise<{ webui: string; username: string; password?: string } | null>
 
+  /** Diagnose local OpenCode2API gateway (desktop only) */
+  opencode2ApiDiagnose?(): Promise<{
+    running: boolean
+    api: string
+    listen: string
+    webui?: string
+    webuiRunning: boolean
+    auth: string
+    models: number
+    config: string
+    anonymous: boolean
+    hasZenKey: boolean
+    hasGoKey: boolean
+    ok?: boolean
+    restarted?: boolean
+    error?: string
+  } | null>
+
+  /** Check and auto-restart local OpenCode2API gateway if unhealthy (desktop only) */
+  opencode2ApiRecover?(): Promise<{
+    running: boolean
+    api: string
+    listen: string
+    webui?: string
+    webuiRunning: boolean
+    auth: string
+    models: number
+    config: string
+    anonymous: boolean
+    hasZenKey: boolean
+    hasGoKey: boolean
+    ok?: boolean
+    restarted?: boolean
+    error?: string
+  } | null>
+
   /** Replace the WebUI password and restart the local gateway (desktop only) */
   setOpenCode2ApiPassword?(password: string): Promise<void>
+
+  /** Read the local gateway config and the tail of its log from disk (desktop only) */
+  openCode2ApiSnapshot?(): Promise<{ config: unknown; logs: readonly string[] }>
 
   /** Bootstrap components and gateway files, for the first-launch boot screen (desktop only) */
   bootstrapStatus?(): Promise<BootStatus>
 
   /** Wallpaper rotation settings, read from the CLI data dir (desktop only) */
-  wallpaperSettings?(): Promise<{ folder?: string; intervalMinutes?: number }>
+  wallpaperSettings?(): Promise<WallpaperSettings>
 
-  /** Save the wallpaper rotation folder and interval (desktop only) */
-  setWallpaperSettings?(settings: { folder?: string; intervalMinutes?: number }): Promise<void>
+  /** Save the wallpaper rotation folders, interval and order (desktop only) */
+  setWallpaperSettings?(settings: WallpaperSettings): Promise<void>
 
-  /** Read one random image from the wallpaper folder (desktop only) */
+  /** Read the next image from the wallpaper folders (desktop only) */
   nextWallpaper?(): Promise<{ name: string; data: ArrayBuffer } | null>
+
+  /** The window's own opacity, 0..100 (desktop only). Below 100 the window is transparent. */
+  windowOpacity?(): Promise<number>
+
+  /** Saves the window opacity; applying it recreates the window, so the user restarts. */
+  setWindowOpacity?(value: number): Promise<void>
 
   /** Transcribe recorded audio with the local whisper engine (desktop only) */
   transcribeAudio?(data: ArrayBuffer, mime: string): Promise<string | null>

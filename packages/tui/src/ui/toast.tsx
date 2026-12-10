@@ -5,7 +5,7 @@ import { useRenderer, useTerminalDimensions } from "@opentui/solid"
 import { SplitBorder } from "./border"
 import { TextAttributes } from "@opentui/core"
 import { errorMessage } from "../util/error"
-import { panelBackground } from "../theme/panel-background"
+import { overlayBackground } from "../theme/panel-background"
 export type ToastOptions = {
   title?: string
   message: string
@@ -76,7 +76,7 @@ function ToastSurface(props: {
         paddingRight={2}
         paddingTop={1}
         paddingBottom={1}
-        backgroundColor={panelBackground("prompt", theme.background.raised.high)}
+        backgroundColor={overlayBackground("prompt", theme.background.raised.high, theme.background.raised.high)}
       >
         <Show
           when={props.toast.title}

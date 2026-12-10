@@ -24,11 +24,12 @@ import { SessionSchema } from "../schema.js"
 import { toSessionError } from "../to-session-error.js"
 import { SessionUsage } from "../usage.js"
 import { SessionRunnerModel } from "./model.js"
+import { LeakedToolCall } from "./leaked-tool-call.js"
 import { createLLMEventPublisher } from "./publish-llm-event.js"
 import { SessionRunnerRetry } from "./retry.js"
 
 export type Outcome = Data.TaggedEnum<{
-  Completed: { readonly needsContinuation: boolean }
+  Completed: { readonly needsContinuation: boolean; readonly leakedTool?: string }
   Retry: {
     readonly error: SessionError.Error
     readonly decision: SessionRunnerRetry.Decision
@@ -334,6 +335,11 @@ export const make = Effect.gen(function* () {
         const needsContinuation =
           !endsTurn && input.prepared.request.toolChoice?.type !== "none" && record.needsContinuation
         if (record.finish?.finish === "length") return Outcome.OutputLimit({ needsContinuation })
+        if (!needsContinuation && !endsTurn && record.finish && toolRuns.length === 0) {
+          const names = (input.prepared.request.tools ?? []).map((t) => t.name)
+          const leaked = LeakedToolCall.detect(record.text, names)
+          if (leaked?.hasArguments) return Outcome.Completed({ needsContinuation: false, leakedTool: leaked.name })
+        }
         return Outcome.Completed({ needsContinuation })
       }),
     )

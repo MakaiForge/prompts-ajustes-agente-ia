@@ -1,4 +1,4 @@
-import { createMemo, createSignal, onCleanup, Show, untrack, type JSX } from "solid-js"
+import { createMemo, createSignal, onCleanup, onMount, Show, untrack, type JSX } from "solid-js"
 import { useQueryClient } from "@tanstack/solid-query"
 import type { SessionInfo } from "@opencode/client/promise"
 import { ActivityRing } from "@opencode/ui/activity-ring"
@@ -12,6 +12,8 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { ServerConnection } from "@/runtime/server/registry"
 import { useGlobal } from "@/runtime/server/runtime"
 import { useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
+import { formatDuration, summarizeBackgroundWork, type BackgroundWork } from "@/shell/layout/background-work"
+import { Tooltip } from "@opencode/ui/tooltip"
 import { errorMessage } from "@/shell/layout/helpers"
 import { showToast } from "@/shell/notifications/toast"
 import { sessionTreeIDs } from "@/session/requests/session-request-tree"
@@ -75,6 +77,71 @@ export function ProjectSessionRow(props: {
     () => props.session,
   )
 
+  // A one-second clock, only while something runs, so "for how long" is live and nothing ticks when idle.
+  const [now, setNow] = createSignal(Date.now())
+  onMount(() => {
+    const timer = setInterval(() => {
+      if (status.loading()) setNow(Date.now())
+    }, 1000)
+    onCleanup(() => clearInterval(timer))
+  })
+
+  // Agents and background work of this session's family (subagents included), for the row and its pop-up.
+  const work = createMemo<BackgroundWork>(() => {
+    const current = ctx()
+    if (!current) return { agents: 0, background: 0 }
+    const data = current.data
+    const family = [props.session.id, ...data.session.family(props.session.id)]
+    const busy = family.filter((id) => data.session.status(id) === "running")
+    const shells = data.shell
+      .list()
+      .filter((shell) => shell.status === "running")
+      .map((shell) => ({ sessionID: shell.metadata.sessionID as string | undefined, started: shell.time.started }))
+    const jobs = data.job
+      .list(props.session.id)
+      .flatMap((job) =>
+        job.status === "running"
+          ? [{ sessionID: job.sessionID as string, kind: job.kind as string, started: job.time.started }]
+          : [],
+      )
+    return summarizeBackgroundWork({ family, busy, shells, jobs })
+  })
+
+  const elapsed = () => {
+    const started = work().started
+    return started !== undefined ? formatDuration(now() - started) : undefined
+  }
+
+  const details = () => (
+    <div class="session-row-details">
+      <div class="session-row-details__title" dir="auto">
+        {sessionLabel(props.session)}
+      </div>
+      <Show
+        when={work().agents > 0 || work().background > 0}
+        fallback={<div class="session-row-details__idle">{language.t("sidebar.chat.detail.idle")}</div>}
+      >
+        <div class="session-row-details__line">
+          <span class="session-row-details__brain" aria-hidden="true" />
+          {language.t("sidebar.chat.detail.agents", { count: work().agents })}
+        </div>
+        <Show when={work().background > 0}>
+          <div class="session-row-details__line">
+            <span class="session-row-details__lamp" aria-hidden="true" />
+            {language.t("sidebar.chat.detail.background", { count: work().background })}
+          </div>
+        </Show>
+        <Show when={elapsed()}>
+          {(value) => (
+            <div class="session-row-details__time">
+              {language.t("sidebar.chat.detail.runningFor", { time: value() })}
+            </div>
+          )}
+        </Show>
+      </Show>
+    </div>
+  )
+
   function DeleteDialog() {
     const confirm = () => {
       const current = ctx()
@@ -130,63 +197,84 @@ export function ProjectSessionRow(props: {
 
   return (
     <Menu.Context modal={false}>
-      <Menu.Context.Trigger
-        as="button"
-        type="button"
-        data-titlebar-tab-action
-        data-state={props.active ? "pressed" : undefined}
-        class="relative flex h-7 w-full shrink-0 items-center gap-2 rounded-[6px] ps-8 pe-2 text-start text-[13px] leading-[var(--line-height-compact)] font-medium"
-        classList={{ "text-v2-text-text-base": props.active, "text-v2-text-text-faint": !props.active }}
-        aria-current={props.active ? "page" : undefined}
-        title={sessionLabel(props.session)}
-        style={props.depth ? { "padding-inline-start": `calc(2rem + ${props.depth * 14}px)` } : undefined}
-        onClick={props.onOpen}
-      >
-        <Show when={props.project && !props.openTab ? props.project : undefined}>
-          {(project) => (
-            <span class="absolute start-2 top-1/2 flex size-4 -translate-y-1/2 items-center justify-center">
-              <ProjectIcon project={project()} />
+      <Tooltip placement="right" appearance="standard" class="session-row-tip" value={details()}>
+        <Menu.Context.Trigger
+          as="button"
+          type="button"
+          data-titlebar-tab-action
+          data-running={status.loading() ? "" : undefined}
+          data-state={props.active ? "pressed" : undefined}
+          class="session-row relative flex h-7 w-full shrink-0 items-center gap-2 rounded-[6px] ps-8 pe-2 text-start text-[13px] leading-[var(--line-height-compact)] font-medium"
+          classList={{ "text-v2-text-text-base": props.active, "text-v2-text-text-faint": !props.active }}
+          aria-current={props.active ? "page" : undefined}
+          aria-label={detailsLabel(props.session, work(), language)}
+          style={props.depth ? { "padding-inline-start": `calc(2rem + ${props.depth * 14}px)` } : undefined}
+          onClick={props.onOpen}
+        >
+          <Show when={status.loading()}>
+            <span class="session-row__scan" aria-hidden="true" />
+          </Show>
+          <Show when={props.project && !props.openTab ? props.project : undefined}>
+            {(project) => (
+              <span class="absolute start-2 top-1/2 flex size-4 -translate-y-1/2 items-center justify-center">
+                <ProjectIcon project={project()} />
+              </span>
+            )}
+          </Show>
+          <Show when={props.openTab}>
+            <span
+              role="img"
+              aria-label={language.t("sidebar.organize.openTab")}
+              title={language.t("sidebar.organize.openTab")}
+              class="absolute start-2 top-1/2 flex size-4 -translate-y-1/2 items-center justify-center"
+            >
+              <span class="size-1 rounded-full bg-v2-icon-icon-faint" />
             </span>
-          )}
-        </Show>
-        <Show when={props.openTab}>
-          <span
-            role="img"
-            aria-label={language.t("sidebar.organize.openTab")}
-            title={language.t("sidebar.organize.openTab")}
-            class="absolute start-2 top-1/2 flex size-4 -translate-y-1/2 items-center justify-center"
-          >
-            <span class="size-1 rounded-full bg-v2-icon-icon-faint" />
+          </Show>
+          <span class="min-w-0 flex-1 truncate" dir="auto">
+            {sessionLabel(props.session)}
           </span>
-        </Show>
-        <span class="min-w-0 flex-1 truncate" dir="auto">
-          {sessionLabel(props.session)}
-        </span>
-        <Show when={props.label}>
-          {(label) => (
-            <span class="max-w-[40%] shrink-0 truncate text-[11px] leading-[var(--line-height-compact)] text-v2-text-text-faint [font-weight:400]">
-              {label()}
-            </span>
-          )}
-        </Show>
-        <span class="flex size-4 shrink-0 items-center justify-center">
-          <Show
-            when={status.loading()}
-            fallback={
-              <Show
-                when={!props.muted}
-                fallback={<MutedIcon class="text-v2-icon-icon-faint" />}
+          <Show when={props.label}>
+            {(label) => (
+              <span class="max-w-[40%] shrink-0 truncate text-[11px] leading-[var(--line-height-compact)] text-v2-text-text-faint [font-weight:400]">
+                {label()}
+              </span>
+            )}
+          </Show>
+          <span class="flex shrink-0 items-center justify-center gap-1">
+            <Show when={work().background > 0}>
+              <span
+                class="session-row__background"
+                title={language.t("sidebar.chat.detail.background", { count: work().background })}
               >
-                <Show when={status.unread() && !props.active}>
-                  <span class="size-1.5 rounded-full bg-v2-text-text-base" />
+                <span class="session-row__lamp" aria-hidden="true" />
+                <span class="session-row__count">{work().background}</span>
+              </span>
+            </Show>
+            <span class="flex size-4 items-center justify-center">
+              <Show
+                when={status.loading()}
+                fallback={
+                  <Show when={!props.muted} fallback={<MutedIcon class="text-v2-icon-icon-faint" />}>
+                    <Show when={status.unread() && !props.active}>
+                      <span class="size-1.5 rounded-full bg-v2-text-text-base" />
+                    </Show>
+                  </Show>
+                }
+              >
+                <Show when={work().agents > 1} fallback={<ActivityRing width={14} height={14} />}>
+                  <span
+                    class="session-row__brain"
+                    title={language.t("sidebar.chat.detail.agents", { count: work().agents })}
+                    aria-hidden="true"
+                  />
+                  <span class="session-row__count">{work().agents}</span>
                 </Show>
               </Show>
-            }
-          >
-            <ActivityRing width={14} height={14} />
-          </Show>
-        </span>
-      </Menu.Context.Trigger>
+            </span>
+          </span>
+        </Menu.Context.Trigger>
+      </Tooltip>
       <Menu.Context.Portal>
         <Menu.Context.Content
           onCloseAutoFocus={(event) => {
@@ -231,6 +319,14 @@ export function ProjectSessionRow(props: {
       </Menu.Context.Portal>
     </Menu.Context>
   )
+}
+
+// The row's accessible name: the chat title, then what it is doing, so a screen reader hears it without hover.
+function detailsLabel(session: SessionInfo, work: BackgroundWork, language: ReturnType<typeof useLanguage>) {
+  const parts = [sessionLabel(session)]
+  if (work.agents > 0) parts.push(language.t("sidebar.chat.detail.agents", { count: work.agents }))
+  if (work.background > 0) parts.push(language.t("sidebar.chat.detail.background", { count: work.background }))
+  return parts.join(" · ")
 }
 
 export function RenameDialog(props: { title: string; onRename: (title: string) => Promise<void> }) {

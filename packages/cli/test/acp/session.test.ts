@@ -37,21 +37,21 @@ describe("acp session lifecycle over the wire", () => {
       _meta: { steering: { supported: true } },
     })
     expect(plain.authMethods).toEqual([
-      { id: "opencode-login", name: "Login with opencode", description: "Run `opencode auth login` in the terminal" },
+      { id: "makai-login", name: "Login with Makai", description: "Run `makai auth login` in the terminal" },
     ])
     expect(terminal.authMethods?.[0]?._meta).toEqual({
-      "terminal-auth": { command: "opencode", args: ["auth", "login"], label: "OpenCode Login" },
+      "terminal-auth": { command: "makai", args: ["auth", "login"], label: "Makai Login" },
     })
     expect(standard.authMethods).toEqual([
       {
-        id: "opencode-login",
-        name: "Login with opencode",
-        description: "Run `opencode auth login` in the terminal",
+        id: "makai-login",
+        name: "Login with Makai",
+        description: "Run `makai auth login` in the terminal",
         type: "terminal",
         args: ["--login"],
       },
     ])
-    expect(await acp.request("authenticate", { methodId: "opencode-login" })).toEqual({})
+    expect(await acp.request("authenticate", { methodId: "makai-login" })).toEqual({})
     expect(await rpcError(acp.request("authenticate", { methodId: "missing" }))).toMatchObject({
       code: -32602,
       data: { methodId: "missing" },
@@ -254,7 +254,7 @@ describe("acp session lifecycle over the wire", () => {
       ["ses_root", undefined],
       [
         "ses_child",
-        { "opencode/child-session": { id: "ses_child", parentID: "ses_root", title: "Session ses_child" } },
+        { "makai/child-session": { id: "ses_child", parentID: "ses_root", title: "Session ses_child" } },
       ],
     ])
   })

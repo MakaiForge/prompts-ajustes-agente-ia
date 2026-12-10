@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises"
+import { open } from "node:fs/promises"
 
 type Image = {
   readonly offset: number
@@ -30,7 +30,7 @@ export namespace NativeArch {
    * Windows CLI embedded an x64 rust_pty.dll and could not open a terminal.
    */
   export async function verify(file: string, arch: "x64" | "arm64") {
-    const found = images(await readFile(file))
+    const found = await imagesOfFile(file)
     if (found[0]?.offset !== 0) throw new Error(`${file} is not a native executable or library`)
     const wrong = found.filter((image) => !image.arches.includes(arch))
     if (wrong.length === 0) return
@@ -43,8 +43,43 @@ export namespace NativeArch {
 
   /** Whether `file` starts with a native image, so a package scan can skip scripts, data and debug symbols. */
   export async function isNative(file: string) {
-    const bytes = await readFile(file)
-    return images(bytes.subarray(0, Math.min(bytes.length, 64 * 1024))).some((image) => image.offset === 0)
+    return (await imagesOfFile(file, 64 * 1024)).some((image) => image.offset === 0)
+  }
+}
+
+/**
+ * Every native image in the first `limit` bytes of `file`, read in windows so a 2.7 GB compiled executable never
+ * has to fit in memory whole: each window keeps the previous tail (an overlap large enough for any header) plus the
+ * next chunk, so a magic straddling two windows is still found exactly once, keyed by absolute offset.
+ */
+async function imagesOfFile(file: string, limit = Infinity, window = 8 * 1024 * 1024): Promise<Image[]> {
+  const handle = await open(file, "r")
+  try {
+    const size = Math.min((await handle.stat()).size, limit)
+    const overlap = 64 * 1024
+    const found = new Map<number, Image>()
+    let position = 0
+    let tail = Buffer.alloc(0)
+    while (position < size) {
+      const length = Math.min(window, size - position)
+      const buffer = Buffer.alloc(length)
+      const { bytesRead } = await handle.read(buffer, 0, length, position)
+      if (bytesRead === 0) break
+      const windowBytes = Buffer.concat([tail, buffer.subarray(0, bytesRead)])
+      const windowStart = position - tail.length
+      const atEnd = windowStart + windowBytes.length >= size
+      for (const image of NativeArch.images(windowBytes)) {
+        // An image whose header may continue past this window is re-parsed in the next one, which still holds it.
+        if (!atEnd && image.offset + overlap > windowBytes.length) continue
+        const end = image.end === undefined ? undefined : windowStart + image.end
+        found.set(windowStart + image.offset, { ...image, offset: windowStart + image.offset, end })
+      }
+      tail = windowBytes.subarray(Math.max(0, windowBytes.length - overlap))
+      position += bytesRead
+    }
+    return [...found.values()].sort((left, right) => left.offset - right.offset)
+  } finally {
+    await handle.close()
   }
 }
 

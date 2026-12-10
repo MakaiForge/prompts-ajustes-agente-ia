@@ -1,0 +1,46 @@
+# Regras locais do semgrep usadas pela bateria (bun script/analyze.ts).
+# Mantidas pequenas e de alto sinal: nada de regra que dispare em todo arquivo.
+rules:
+  - id: makai-no-eval
+    languages: [typescript, javascript]
+    message: "eval() executa codigo arbitrario e impede otimizacao. Remova ou use um parser dedicado."
+    severity: ERROR
+    pattern: eval(...)
+
+  - id: makai-no-new-function
+    languages: [typescript, javascript]
+    message: "new Function(...) equivale a eval. Prefira uma funcao explicita."
+    severity: ERROR
+    pattern: new Function(...)
+
+  - id: makai-no-execsync
+    languages: [typescript, javascript]
+    message: "execSync herda o shell; com entrada dinamica permite injecao de comando. Use spawn/execFile com argumentos."
+    severity: WARNING
+    pattern: execSync(...)
+
+  - id: makai-inner-html
+    languages: [typescript, javascript]
+    message: "Atribuir innerHTML com dado dinamico abre XSS. Sanitize ou use textContent/JSX."
+    severity: WARNING
+    pattern: $X.innerHTML = $Y
+
+  - id: makai-dangerously-set-inner-html
+    languages: [typescript, javascript]
+    message: "dangerouslySetInnerHTML injeta HTML cru. Sanitize (ex.: DOMPurify) ou use nos filhos JSX."
+    severity: WARNING
+    pattern: dangerouslySetInnerHTML={...}
+
+  - id: makai-hardcoded-secret
+    languages: [typescript, javascript]
+    message: "Possivel segredo embutido no codigo. Mova para variavel de ambiente/cofre."
+    severity: WARNING
+    paths:
+      exclude:
+        - "**/*.test.ts"
+        - "**/*.spec.ts"
+        - "**/*.test.tsx"
+        - "**/test/**"
+        - "**/e2e/**"
+        - "**/fixtures/**"
+    pattern-regex: "(?i)(password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token)\\s*[:=]\\s*[\"'][^\"']{12,}[\"']"

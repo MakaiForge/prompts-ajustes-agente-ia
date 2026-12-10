@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@opencode/source-control",
+  "version": "2.4.2",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./definition": "./src/definition.ts",
+    "./registry": "./src/registry.ts",
+    "./remote": "./src/remote.ts",
+    "./pull-request": "./src/pull-request.ts",
+    "./github": "./src/github/index.ts",
+    "./gitlab": "./src/gitlab/index.ts",
+    "./bitbucket": "./src/bitbucket/index.ts",
+    "./forgejo": "./src/forgejo/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --only-failures",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tsconfig/bun": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:"
+  }
+}

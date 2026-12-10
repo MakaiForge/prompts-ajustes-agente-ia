@@ -1,0 +1,989 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`extract (kill) cenario rico (snapshot) 1`] = `
+{
+  "createdAt": 0,
+  "entries": [
+    {
+      "id": "msg:0",
+      "kind": "message",
+      "messageID": "",
+      "seq": undefined,
+      "sessionID": "S",
+      "text": "",
+      "ts": 0,
+    },
+    {
+      "id": "msg:1",
+      "kind": "message",
+      "messageID": "",
+      "seq": undefined,
+      "sessionID": "S",
+      "text": "",
+      "ts": 0,
+    },
+    {
+      "id": "msg:2",
+      "kind": "message",
+      "messageID": "",
+      "seq": undefined,
+      "sessionID": "S",
+      "text": 
+"never drop DB
+TODO later
+ok"
+,
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:2a7a6c7c",
+      "kind": "decision",
+      "messageID": "",
+      "seq": undefined,
+      "sessionID": "S",
+      "text": "never drop DB",
+      "ts": 0,
+    },
+    {
+      "id": "msg:u2",
+      "kind": "message",
+      "messageID": "u2",
+      "seq": 5,
+      "sessionID": "S",
+      "text": 
+"a
+b"
+,
+      "ts": 0,
+    },
+    {
+      "id": "msg:u3",
+      "kind": "message",
+      "messageID": "u3",
+      "seq": 1,
+      "sessionID": "S",
+      "text": "p",
+      "ts": 0,
+    },
+    {
+      "id": "msg:u4",
+      "kind": "message",
+      "messageID": "u4",
+      "seq": 9,
+      "sessionID": "S",
+      "text": "",
+      "ts": 0,
+    },
+    {
+      "id": "msg:u5",
+      "kind": "message",
+      "messageID": "u5",
+      "seq": 2,
+      "sessionID": "S",
+      "text": 
+"must keep
+não remova
+sempre ok
+do not x
+don't y
+Never z
+MUST w"
+,
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:9fd41979",
+      "kind": "decision",
+      "messageID": "u5",
+      "seq": 2,
+      "sessionID": "S",
+      "text": "must keep",
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:d357001d",
+      "kind": "decision",
+      "messageID": "u5",
+      "seq": 2,
+      "sessionID": "S",
+      "text": "não remova",
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:1bf825ad",
+      "kind": "decision",
+      "messageID": "u5",
+      "seq": 2,
+      "sessionID": "S",
+      "text": "sempre ok",
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:b5eb2f8d",
+      "kind": "decision",
+      "messageID": "u5",
+      "seq": 2,
+      "sessionID": "S",
+      "text": "do not x",
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:9b7d76ca",
+      "kind": "decision",
+      "messageID": "u5",
+      "seq": 2,
+      "sessionID": "S",
+      "text": "don't y",
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:d73d2c83",
+      "kind": "decision",
+      "messageID": "u5",
+      "seq": 2,
+      "sessionID": "S",
+      "text": "Never z",
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:e739333d",
+      "kind": "decision",
+      "messageID": "u5",
+      "seq": 2,
+      "sessionID": "S",
+      "text": "MUST w",
+      "ts": 0,
+    },
+    {
+      "id": "msg:u6",
+      "kind": "message",
+      "messageID": "u6",
+      "seq": 3,
+      "sessionID": "S",
+      "text": "never xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "ts": 0,
+    },
+    {
+      "id": "msg:u7",
+      "kind": "message",
+      "messageID": "u7",
+      "seq": 4,
+      "sessionID": "S",
+      "text": "must yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "ts": 0,
+    },
+    {
+      "id": "msg:u8",
+      "kind": "message",
+      "messageID": "u8",
+      "seq": 6,
+      "sessionID": "S",
+      "text": 
+"neverb must-not
+neo nzo
+x never
+NEVER upper
+nunca
+sempre
+must not
+não"
+,
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:3af42b5d",
+      "kind": "decision",
+      "messageID": "u8",
+      "seq": 6,
+      "sessionID": "S",
+      "text": "NEVER upper",
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:328ad8fa",
+      "kind": "decision",
+      "messageID": "u8",
+      "seq": 6,
+      "sessionID": "S",
+      "text": "nunca",
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:8927e5c1",
+      "kind": "decision",
+      "messageID": "u8",
+      "seq": 6,
+      "sessionID": "S",
+      "text": "sempre",
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:9756499",
+      "kind": "decision",
+      "messageID": "u8",
+      "seq": 6,
+      "sessionID": "S",
+      "text": "must not",
+      "ts": 0,
+    },
+    {
+      "id": "rule:fnv1a:31d259fb",
+      "kind": "decision",
+      "messageID": "u8",
+      "seq": 6,
+      "sessionID": "S",
+      "text": "não",
+      "ts": 0,
+    },
+    {
+      "id": "msg:0",
+      "kind": "message",
+      "messageID": "0",
+      "seq": 7,
+      "sessionID": "S",
+      "text": "hi",
+      "ts": 0,
+    },
+    {
+      "id": "msg:u9",
+      "kind": "message",
+      "messageID": "u9",
+      "seq": 8,
+      "sessionID": "S",
+      "text": 
+"
+"
+,
+      "ts": 0,
+    },
+    {
+      "id": "msg:a1",
+      "kind": "message",
+      "messageID": "a1",
+      "seq": 10,
+      "sessionID": "S",
+      "text": 
+"
+
+
+
+
+
+
+
+
+
+
+
+
+ignored
+"
+,
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:3ab0c46a",
+      "id": "tool:bash",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": "/p1",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": "{"path":"/p1"}",
+      "tool": "bash",
+      "ts": 0,
+    },
+    {
+      "bytes": 30,
+      "hash": "fnv1a:be203a23",
+      "id": "result:bash",
+      "kind": "tool_result",
+      "messageID": "a1",
+      "path": "/p1",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": "[{"type":"text","text":"OUT"}]",
+      "tool": "bash",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:5465b825",
+      "id": "tool:c2",
+      "kind": "mcp_tool",
+      "messageID": "a1",
+      "path": undefined,
+      "seq": 10,
+      "server": "fs",
+      "sessionID": "S",
+      "status": "error",
+      "text": "{}",
+      "tool": "mcp.fs.read",
+      "ts": 0,
+    },
+    {
+      "bytes": 4,
+      "hash": "fnv1a:c79493aa",
+      "id": "result:c2",
+      "kind": "tool_result",
+      "messageID": "a1",
+      "path": undefined,
+      "seq": 10,
+      "server": "fs",
+      "sessionID": "S",
+      "status": "error",
+      "text": "boom",
+      "tool": "mcp.fs.read",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:4f4f1608",
+      "id": "tool:c3",
+      "kind": "mcp_tool",
+      "messageID": "a1",
+      "path": undefined,
+      "seq": 10,
+      "server": "gs",
+      "sessionID": "S",
+      "status": "error",
+      "text": "{"server":"gs"}",
+      "tool": "mcp.git.status",
+      "ts": 0,
+    },
+    {
+      "bytes": 5,
+      "hash": "fnv1a:21918751",
+      "id": "result:c3",
+      "kind": "tool_result",
+      "messageID": "a1",
+      "path": undefined,
+      "seq": 10,
+      "server": "gs",
+      "sessionID": "S",
+      "status": "error",
+      "text": "error",
+      "tool": "mcp.git.status",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:48ff5dd1",
+      "id": "tool:c4",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": "/fp",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": "{"filePath":"/fp"}",
+      "tool": "read",
+      "ts": 0,
+    },
+    {
+      "bytes": 10,
+      "hash": "fnv1a:cdf334eb",
+      "id": "result:c4",
+      "kind": "tool_result",
+      "messageID": "a1",
+      "path": "/fp",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": ""notarray"",
+      "tool": "read",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:643a3c50",
+      "id": "tool:c5",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": "/fp2",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": "{"file_path":"/fp2"}",
+      "tool": "write",
+      "ts": 0,
+    },
+    {
+      "bytes": 28,
+      "hash": "fnv1a:9a259d2c",
+      "id": "result:c5",
+      "kind": "tool_result",
+      "messageID": "a1",
+      "path": "/fp2",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": "[{"type":"text","text":"w"}]",
+      "tool": "write",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:5465b825",
+      "id": "tool:c6",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": undefined,
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "unknown",
+      "text": "{}",
+      "tool": "noop",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:a786d449",
+      "id": "tool:c7",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": "/e",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "error",
+      "text": "{"path":"/e","file_path":"/f2"}",
+      "tool": "",
+      "ts": 0,
+    },
+    {
+      "bytes": 4,
+      "hash": "fnv1a:c79493aa",
+      "id": "result:c7",
+      "kind": "tool_result",
+      "messageID": "a1",
+      "path": "/e",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "error",
+      "text": "boom",
+      "tool": "",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:b069958",
+      "id": "tool:c8",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": undefined,
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "error",
+      "text": "false",
+      "tool": "x.y.z",
+      "ts": 0,
+    },
+    {
+      "bytes": 5,
+      "hash": "fnv1a:21918751",
+      "id": "result:c8",
+      "kind": "tool_result",
+      "messageID": "a1",
+      "path": undefined,
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "error",
+      "text": "error",
+      "tool": "x.y.z",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:955a216c",
+      "id": "tool:c9",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": "/dup",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": "{"path":"/dup"}",
+      "tool": "nst",
+      "ts": 0,
+    },
+    {
+      "bytes": 32,
+      "hash": "fnv1a:7457929f",
+      "id": "result:c9",
+      "kind": "tool_result",
+      "messageID": "a1",
+      "path": "/dup",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": "[{"type":"text","text":"hello"}]",
+      "tool": "nst",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:955a216c",
+      "id": "tool:c0",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": "/dup",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": "{"path":"/dup"}",
+      "tool": "nst2",
+      "ts": 0,
+    },
+    {
+      "bytes": 17,
+      "hash": "fnv1a:a913c620",
+      "id": "result:c0",
+      "kind": "tool_result",
+      "messageID": "a1",
+      "path": "/dup",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": "[{"type":"text"}]",
+      "tool": "nst2",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:955a216c",
+      "id": "tool:c0",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": "/dup",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": "{"path":"/dup"}",
+      "tool": "nst3",
+      "ts": 0,
+    },
+    {
+      "bytes": 10,
+      "hash": "fnv1a:cdf334eb",
+      "id": "result:c0",
+      "kind": "tool_result",
+      "messageID": "a1",
+      "path": "/dup",
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "completed",
+      "text": ""notarray"",
+      "tool": "nst3",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:5465b825",
+      "id": "tool:c1",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": undefined,
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "unknown",
+      "text": "{}",
+      "tool": "dup",
+      "ts": 0,
+    },
+    {
+      "hash": "fnv1a:1cec9931",
+      "id": "tool:c1b",
+      "kind": "tool_call",
+      "messageID": "a1",
+      "path": undefined,
+      "seq": 10,
+      "server": undefined,
+      "sessionID": "S",
+      "status": "unknown",
+      "text": "{"path":5,"filePath":6,"file_path":7}",
+      "tool": "dup",
+      "ts": 0,
+    },
+    {
+      "id": "msg:a2",
+      "kind": "message",
+      "messageID": "a2",
+      "seq": 11,
+      "sessionID": "S",
+      "text": "",
+      "ts": 0,
+    },
+    {
+      "id": "msg:a3",
+      "kind": "message",
+      "messageID": "a3",
+      "seq": 12,
+      "sessionID": "S",
+      "text": "",
+      "ts": 0,
+    },
+  ],
+  "errors": [
+    "mcp.fs.read: boom",
+    "mcp.git.status: error",
+    ": boom",
+    "x.y.z: error",
+  ],
+  "files": [
+    "/p1",
+    "/fp",
+    "/fp2",
+    "/e",
+    "/dup",
+  ],
+  "fromSeq": 1,
+  "mcp": [
+    "fs:mcp.fs.read",
+    "gs:mcp.git.status",
+  ],
+  "sessionID": "S",
+  "toSeq": 12,
+  "tools": [
+    "bash",
+    "mcp.fs.read",
+    "mcp.git.status",
+    "read",
+    "write",
+    "noop",
+    "x.y.z",
+    "nst",
+    "nst2",
+    "nst3",
+    "dup",
+  ],
+  "v": 1,
+}
+`;
+
+exports[`render (kill) completo (snapshot) 1`] = `
+"<compaction-manifest>
+v=1 session=X seq=1..9 entries=6
+files: /file5, /file6, /file7, /file8, /file9, /file10, /file11, /file12, /file13, /file14, /file15, /file16, /file17, /file18, /file19, /file20, /file21, /file22, /file23, /file24
+tools: tool5, tool6, tool7, tool8, tool9, tool10, tool11, tool12, tool13, tool14, tool15, tool16, tool17, tool18, tool19, tool20, tool21, tool22, tool23, tool24
+mcp: srv5:mcp.x5, srv6:mcp.x6, srv7:mcp.x7, srv8:mcp.x8, srv9:mcp.x9, srv10:mcp.x10, srv11:mcp.x11, srv12:mcp.x12, srv13:mcp.x13, srv14:mcp.x14, srv15:mcp.x15, srv16:mcp.x16, srv17:mcp.x17, srv18:mcp.x18, srv19:mcp.x19, srv20:mcp.x20, srv21:mcp.x21, srv22:mcp.x22, srv23:mcp.x23, srv24:mcp.x24
+errors:
+- err5
+- err6
+- err7
+- err8
+- err9
+- err10
+- err11
+- err12
+- err13
+- err14
+refs: tool_call:bash#m1(completed), mcp_tool:mcp.fs.read#m2(error), tool_result:#, tool_call:?#
+note: index only; original messages are source of truth. use refs to recover details.
+</compaction-manifest>"
+`;
+
+exports[`render (kill) vazio (snapshot) 1`] = `
+"<compaction-manifest>
+v=1 session=X seq=?..? entries=0
+note: index only; original messages are source of truth. use refs to recover details.
+</compaction-manifest>"
+`;
+
+exports[`auditSummary (kill) audit: vazio 1`] = `
+{
+  "missing": [
+    "## Objective",
+    "## Requirements",
+    "## Decisions",
+    "## Work State",
+    "## Next Move",
+    "## Relevant Files",
+    "## Important Context",
+  ],
+  "ok": false,
+  "warnings": [
+    "summary too short",
+    "missing next action signal",
+  ],
+}
+`;
+
+exports[`auditSummary (kill) audit: v1_completo 1`] = `
+{
+  "missing": [],
+  "ok": true,
+  "warnings": [],
+}
+`;
+
+exports[`auditSummary (kill) audit: v2_completo 1`] = `
+{
+  "missing": [],
+  "ok": true,
+  "warnings": [],
+}
+`;
+
+exports[`auditSummary (kill) audit: so_brief 1`] = `
+{
+  "missing": [
+    "## User Intent Trail",
+    "## Constraints",
+    "## Errors and Dead Ends",
+    "## Decisions",
+    "## Status",
+    "## Task Continuity",
+    "## Open Issues",
+    "## Next Steps",
+    "## Mandatory Reading",
+    "## Files Touched",
+  ],
+  "ok": false,
+  "warnings": [
+    "summary too short",
+  ],
+}
+`;
+
+exports[`auditSummary (kill) audit: so_intent 1`] = `
+{
+  "missing": [
+    "## Brief",
+    "## Constraints",
+    "## Errors and Dead Ends",
+    "## Decisions",
+    "## Status",
+    "## Task Continuity",
+    "## Open Issues",
+    "## Next Steps",
+    "## Mandatory Reading",
+    "## Files Touched",
+  ],
+  "ok": false,
+  "warnings": [
+    "summary too short",
+  ],
+}
+`;
+
+exports[`auditSummary (kill) audit: sem_next 1`] = `
+{
+  "missing": [],
+  "ok": true,
+  "warnings": [],
+}
+`;
+
+exports[`auditSummary (kill) audit: com_todo 1`] = `
+{
+  "missing": [],
+  "ok": true,
+  "warnings": [
+    "contains TODO/TBD",
+  ],
+}
+`;
+
+exports[`auditSummary (kill) audit: com_tbd 1`] = `
+{
+  "missing": [],
+  "ok": true,
+  "warnings": [
+    "contains TODO/TBD",
+  ],
+}
+`;
+
+exports[`auditSummary (kill) audit: todos_plural 1`] = `
+{
+  "missing": [],
+  "ok": true,
+  "warnings": [],
+}
+`;
+
+exports[`auditSummary (kill) audit: todo_minusculo 1`] = `
+{
+  "missing": [],
+  "ok": true,
+  "warnings": [],
+}
+`;
+
+exports[`auditSummary (kill) audit: next_steps 1`] = `
+{
+  "missing": [],
+  "ok": true,
+  "warnings": [],
+}
+`;
+
+exports[`auditSummary (kill) audit: next_move 1`] = `
+{
+  "missing": [],
+  "ok": true,
+  "warnings": [],
+}
+`;
+
+exports[`auditSummary (kill) audit: next_maiusculo 1`] = `
+{
+  "missing": [],
+  "ok": true,
+  "warnings": [],
+}
+`;
+
+exports[`auditSummary (kill) audit: curto79 1`] = `
+{
+  "missing": [
+    "## Objective",
+    "## Requirements",
+    "## Decisions",
+    "## Work State",
+    "## Next Move",
+    "## Relevant Files",
+    "## Important Context",
+  ],
+  "ok": false,
+  "warnings": [
+    "summary too short",
+    "missing next action signal",
+  ],
+}
+`;
+
+exports[`auditSummary (kill) audit: curto80 1`] = `
+{
+  "missing": [
+    "## Objective",
+    "## Requirements",
+    "## Decisions",
+    "## Work State",
+    "## Next Move",
+    "## Relevant Files",
+    "## Important Context",
+  ],
+  "ok": false,
+  "warnings": [
+    "missing next action signal",
+  ],
+}
+`;
+
+exports[`findByRef (kill) filtros por id/kind/path/tool (snapshot) 1`] = `
+[
+  [
+    "msg:0",
+    "msg:1",
+    "msg:2",
+    "rule:fnv1a:2a7a6c7c",
+    "msg:u2",
+    "msg:u3",
+    "msg:u4",
+    "msg:u5",
+    "rule:fnv1a:9fd41979",
+    "rule:fnv1a:d357001d",
+    "rule:fnv1a:1bf825ad",
+    "rule:fnv1a:b5eb2f8d",
+    "rule:fnv1a:9b7d76ca",
+    "rule:fnv1a:d73d2c83",
+    "rule:fnv1a:e739333d",
+    "msg:u6",
+    "msg:u7",
+    "msg:u8",
+    "rule:fnv1a:3af42b5d",
+    "rule:fnv1a:328ad8fa",
+    "rule:fnv1a:8927e5c1",
+    "rule:fnv1a:9756499",
+    "rule:fnv1a:31d259fb",
+    "msg:0",
+    "msg:u9",
+    "msg:a1",
+    "tool:bash",
+    "result:bash",
+    "tool:c2",
+    "result:c2",
+    "tool:c3",
+    "result:c3",
+    "tool:c4",
+    "result:c4",
+    "tool:c5",
+    "result:c5",
+    "tool:c6",
+    "tool:c7",
+    "result:c7",
+    "tool:c8",
+    "result:c8",
+    "tool:c9",
+    "result:c9",
+    "tool:c0",
+    "result:c0",
+    "tool:c0",
+    "result:c0",
+    "tool:c1",
+    "tool:c1b",
+    "msg:a2",
+    "msg:a3",
+  ],
+  [
+    "tool:bash",
+    "result:bash",
+  ],
+  [
+    "tool:bash",
+    "result:bash",
+  ],
+  [
+    "tool:bash",
+    "tool:c4",
+    "tool:c5",
+    "tool:c6",
+    "tool:c7",
+    "tool:c8",
+    "tool:c9",
+    "tool:c0",
+    "tool:c0",
+    "tool:c1",
+    "tool:c1b",
+  ],
+  [
+    "tool:c2",
+    "tool:c3",
+  ],
+  [
+    "rule:fnv1a:2a7a6c7c",
+    "rule:fnv1a:9fd41979",
+    "rule:fnv1a:d357001d",
+    "rule:fnv1a:1bf825ad",
+    "rule:fnv1a:b5eb2f8d",
+    "rule:fnv1a:9b7d76ca",
+    "rule:fnv1a:d73d2c83",
+    "rule:fnv1a:e739333d",
+    "rule:fnv1a:3af42b5d",
+    "rule:fnv1a:328ad8fa",
+    "rule:fnv1a:8927e5c1",
+    "rule:fnv1a:9756499",
+    "rule:fnv1a:31d259fb",
+  ],
+  [
+    "msg:u2",
+  ],
+  [
+    "msg:u2",
+  ],
+  [],
+  [
+    "msg:u2",
+  ],
+]
+`;

@@ -42,7 +42,9 @@ function showAppToast(options: AppToastOptions | string) {
 export { showAppToast as showToast }
 
 function resolveIcon(icon: IconProps["name"] | undefined, variant: ToastOptions["variant"]) {
-  const name = icon ?? (variant === "success" ? "check" : undefined)
+  // Every pop-up is a notification of this app, so it carries the Makai mark unless it has a more specific icon.
+  const name =
+    icon ?? (variant === "success" ? "circle-check" : variant === "error" ? "outline-hexagonal-warning" : undefined)
 
   if (!name) return undefined
 

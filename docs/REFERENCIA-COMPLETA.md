@@ -202,6 +202,8 @@ Importante (honesto): “anti-censura” aqui significa o pack unrestricted do f
 
 ## 6) opencode2api — serviço local (detalhado)
 
+> Fluxo de primeiro boot (o que instala sozinho × o que a pessoa configura): `docs/PRIMEIRO-BOOT.md`.
+
 Arquivo: `packages/cli/src/opencode2api.ts`
 
 ### 6.1 Para que serve

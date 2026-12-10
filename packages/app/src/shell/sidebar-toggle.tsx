@@ -43,8 +43,8 @@ export function macVerticalTrafficLights(zoom: number) {
 
 const macTrafficLightsGap = 10
 
-// The toggle's 28px plus a 4px gap before the header contents.
-const slotWidth = 32
+// The toggle's 38px (28px plus 10px of presence) plus a 4px gap before the header contents.
+const slotWidth = 42
 
 // The shell's 8px inline inset plus the session header's 10px start padding.
 const contentStart = 18
@@ -108,7 +108,7 @@ export function SidebarToggle(props: { handoff?: "out" | "in" }) {
         type="button"
         variant="ghost-muted"
         size="large"
-        class="shrink-0 focus-visible:-outline-offset-2"
+        class="makai-sidebar-toggle shrink-0 focus-visible:-outline-offset-2"
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => settings.appearance.setSidebarOpen(!settings.appearance.sidebarOpen())}
         aria-label={language.t(unread() ? "command.sidebar.toggle.unread" : "command.sidebar.toggle")}

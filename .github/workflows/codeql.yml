@@ -1,0 +1,55 @@
+name: codeql
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev, beta]
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: "27 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ format('codeql-{0}', github.event.pull_request.number || github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  analyze:
+    name: analyze (javascript-typescript)
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      # Interpreted language: no compilation needed, so CodeQL extracts source directly (build-mode: none).
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          # Skip vendored/derived trees that are not the product source.
+          config: |
+            paths-ignore:
+              - docs/opencode2api/projetos
+              - "**/dist/**"
+              - "**/node_modules/**"
+              - "**/*.min.js"
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"

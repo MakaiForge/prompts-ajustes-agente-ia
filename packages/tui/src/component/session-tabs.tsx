@@ -26,7 +26,7 @@ import { useSessionTabs } from "../context/session-tabs"
 import { useData } from "../context/data"
 import { useClipboard } from "../context/clipboard"
 import { useTheme } from "../context/theme"
-import { panelAccent, panelBackground } from "../theme/panel-background"
+import { panelAccent, panelBackground, overlayBackground } from "../theme/panel-background"
 import {
   adaptiveSessionTabLayout,
   moveSessionTab,
@@ -370,7 +370,7 @@ export function createTabMarquee(animations: () => boolean) {
 function TabContextMenu(props: { state: TabContextMenuState; tabs: SessionTabsController; onClose: () => void }) {
   const dimensions = useTerminalDimensions()
   const theme = useTheme()
-  const background = () => panelBackground("sidebar", theme.background.raised.base)
+  const background = () => overlayBackground("sidebar", theme.background.raised.base, theme.background.raised.base)
   const actionHovered = () => panelAccent("sidebar", theme.background.raised.high)
   const dialog = useDialog()
   const clipboard = useClipboard()

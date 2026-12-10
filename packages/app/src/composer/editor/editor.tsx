@@ -50,6 +50,7 @@ import type {
 } from "../types"
 import type { ComposerEditorModel, ComposerSelectControl } from "./interaction"
 import { isAttachment, promptLength } from "../prompt-parts"
+import { useDictation } from "../dictation"
 import { editorMatchesPrompt, getCursorPosition, isEditorDomBlank, isPromptInlineBlank } from "./dom"
 import {
   INITIAL_EDITOR_SYNC_STATE,
@@ -1596,44 +1597,6 @@ function ComposerEditorSubmitButton(props: {
   )
 }
 
-// Dictation: record the microphone, transcribe with the local whisper engine and type the result into the editor.
-function useDictation() {
-  const platform = usePlatform()
-  const [recording, setRecording] = createSignal(false)
-  let recorder: MediaRecorder | undefined
-
-  const toggle = async () => {
-    if (recording()) {
-      recorder?.stop()
-
-      return
-    }
-
-    if (!platform.transcribeAudio) return
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => undefined)
-    if (!stream) return
-    const chunks: BlobPart[] = []
-    recorder = new MediaRecorder(stream)
-    recorder.ondataavailable = (event) => {
-      if (event.data.size) chunks.push(event.data)
-    }
-    recorder.onstop = async () => {
-      stream.getTracks().forEach((track) => track.stop())
-      setRecording(false)
-      const blob = new Blob(chunks, { type: recorder?.mimeType || "audio/webm" })
-      const text = await platform.transcribeAudio?.(await blob.arrayBuffer(), blob.type).catch(() => null)
-      if (!text) return
-      const target = document.querySelector<HTMLElement>('[contenteditable="true"]')
-      target?.focus()
-      document.execCommand("insertText", false, text)
-    }
-    recorder.start()
-    setRecording(true)
-  }
-
-  return { recording, toggle }
-}
-
 // The dictation control shown on the desktop toolbar; hidden when the platform cannot transcribe audio.
 function ComposerDictateButton() {
   const platform = usePlatform()
@@ -1645,12 +1608,24 @@ function ComposerDictateButton() {
         <IconButton
           data-action="composer-dictate"
           data-recording={dictation.recording() ? "" : undefined}
+          data-transcribing={dictation.transcribing() ? "" : undefined}
           type="button"
           variant="ghost-muted"
           class="relative size-7 rounded-md p-[6px] me-1"
-          icon={<Icon name={dictation.recording() ? "stop" : "microphone"} />}
-          aria-label={dictation.recording() ? "Parar gravação" : "Ditar áudio"}
+          icon={
+            dictation.transcribing() ? (
+              <Loader class="size-4" />
+            ) : (
+              <span class="text-[25px] leading-none" aria-hidden="true">
+                {dictation.recording() ? "⏹️" : "🎤"}
+              </span>
+            )
+          }
+          aria-label={
+            dictation.transcribing() ? "Transcrevendo áudio" : dictation.recording() ? "Parar gravação" : "Ditar áudio"
+          }
           aria-pressed={dictation.recording()}
+          disabled={dictation.transcribing()}
           onClick={() => void dictation.toggle()}
         />
       </Tooltip>
@@ -1767,10 +1742,23 @@ function ComposerEditorTouchBar(props: { controller: ComposerEditorModel; docked
       <Show when={platform.transcribeAudio}>
         <IconButton
           data-action="composer-dictate"
+          data-recording={dictation.recording() ? "" : undefined}
+          data-transcribing={dictation.transcribing() ? "" : undefined}
           variant="ghost-muted"
           class="size-11 rounded-lg"
-          icon={<Icon name={dictation.recording() ? "stop" : "microphone"} />}
-          aria-label="Ditar áudio"
+          icon={
+            dictation.transcribing() ? (
+              <Loader class="size-4" />
+            ) : (
+              <span class="text-[25px] leading-none" aria-hidden="true">
+                {dictation.recording() ? "⏹️" : "🎤"}
+              </span>
+            )
+          }
+          aria-label={
+            dictation.transcribing() ? "Transcrevendo áudio" : dictation.recording() ? "Parar gravação" : "Ditar áudio"
+          }
+          disabled={dictation.transcribing()}
           onMouseDown={keep}
           onClick={() => void dictation.toggle()}
         />

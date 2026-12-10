@@ -3,6 +3,7 @@
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { chmod, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises"
+import { existsSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { build } from "vite"
@@ -19,6 +20,28 @@ import { bundledModelsSnapshot } from "../../core/script/models-snapshot"
 
 const NODE_VERSION = "26.4.0"
 const dir = path.resolve(import.meta.dirname, "..")
+async function hashDir(root: string): Promise<string> {
+  const hash = createHash("sha256")
+  const walk = async (p: string) => {
+    let entries: any[] = []
+    try { entries = await (await import("node:fs/promises")).readdir(p, { withFileTypes: true }) } catch { return }
+    entries.sort((a:any,b:any)=>a.name.localeCompare(b.name))
+    for (const e of entries) {
+      const full = path.join(p, e.name)
+      const rel = path.relative(root, full)
+      if (e.isDirectory()) await walk(full)
+      else if (e.isFile()) {
+        hash.update(rel)
+        const st = await stat(full)
+        hash.update(String(st.size))
+        hash.update(String(Math.trunc(st.mtimeMs)))
+      }
+    }
+  }
+  await walk(root)
+  return hash.digest("hex").slice(0, 16)
+}
+
 const outdir = path.resolve(
   dir,
   process.argv.find((arg) => arg.startsWith("--outdir="))?.slice("--outdir=".length) ?? "dist/node",
@@ -31,6 +54,7 @@ const bundleOnly = process.argv.includes("--bundle-only")
 const single = process.argv.includes("--single")
 const skipInstall = process.argv.includes("--skip-install")
 const appArchiveOnly = process.argv.includes("--app-archive-only")
+const skipMcps = process.argv.includes("--skip-mcps")
 const highlights = Script.preview ? undefined : embed(process.env.OPENCODE_RELEASE_NOTES)
 const requestedArchive = process.env.OPENCODE_APP_ARCHIVE
 const archivePath = requestedArchive ? path.resolve(dir, requestedArchive) : undefined
@@ -94,7 +118,12 @@ for (const target of targets) {
   console.log(`building cli-node-${targetName(target)}`)
   const assets = await collectNodeAssets(target)
   await rm("dist-node", { recursive: true, force: true })
-  const assetHash = await hashNodeAssets(assets)
+  // NOTE (GF-GFX / dev-intel / MCPs embutidos) — NÃO REMOVER: parity com build.ts.
+  // Include bundled MCP payloads (assets/mcps) like build.ts does, so the node/SEA binary
+  // ships dev-intel/gf-gfx/port-tools etc. for bootstrap syncMcps(). Keep parity with build.ts.
+  const mcpsSrc = path.join(dir, "assets", "mcps")
+  const mcpsHash = !skipMcps && existsSync(mcpsSrc) ? await hashDir(mcpsSrc) : "nomcps"
+  const assetHash = (await hashNodeAssets(assets)) + ":" + mcpsHash
   const input = {
     version: Script.version,
     channel: Script.channel,
@@ -104,6 +133,21 @@ for (const target of targets) {
     target,
   }
   await copyNodeAssets(assets)
+  if (skipMcps) {
+    console.log("mcps: omitidos (--skip-mcps)")
+  } else if (existsSync(mcpsSrc)) {
+    const mcpsDst = path.join("dist-node", "assets", "mcps")
+    await rm(mcpsDst, { recursive: true, force: true })
+    await mkdir(path.dirname(mcpsDst), { recursive: true })
+    // hardlink copy with fallback (parity with build.ts)
+    const r = Bun.spawnSync(["cp", "-al", mcpsSrc, mcpsDst])
+    if (r.exitCode !== 0) {
+      await rm(mcpsDst, { recursive: true, force: true })
+      await mkdir(path.dirname(mcpsDst), { recursive: true })
+      const r2 = Bun.spawnSync(["cp", "-a", mcpsSrc, mcpsDst])
+      if (r2.exitCode !== 0) throw new Error("failed to copy assets/mcps for node build")
+    }
+  }
   await writeFile(path.join("dist-node", "assets", appArchiveAsset), appArchive)
   await build(mainConfig(input))
   await assertTextImportsInlined("dist-node/opencode.mjs")

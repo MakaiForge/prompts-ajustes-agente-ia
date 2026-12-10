@@ -9,6 +9,7 @@ import { projectSettingsKey, useSettings } from "@/settings/model"
 import { Persist, persisted, removePersisted } from "@/runtime/persistence/storage"
 import { Persistence } from "@/runtime/persistence/schema"
 import { playSoundById } from "@/shell/notifications/sound"
+import { showToast } from "@/shell/notifications/toast"
 import type { createNotificationCoordinator } from "@/shell/notifications/coordinator"
 import { ServerConnection } from "@/runtime/server/registry"
 import { sessionIDHasOpenTab, useTabs } from "@/shell/tabs/tabs"
@@ -103,6 +104,78 @@ export function createServerNotificationState(input: {
   const tabs = useTabs()
   const disposed = { value: false }
   const connected = createMemo(() => input.sdk.connection.status() === "connected")
+
+  let last2apiRecover = 0
+  const maybeRecover2Api = (reason?: string) => {
+    const p = platform as unknown as { opencode2ApiRecover?: () => Promise<any>; opencode2ApiDiagnose?: () => Promise<any> }
+    if (typeof p.opencode2ApiRecover !== "function") return
+    const now = Date.now()
+    if (now - last2apiRecover < 45_000) return
+    last2apiRecover = now
+    const msg = reason || "Falha de conexão/gateway durante a resposta."
+    const runRecover = () => {
+      void p.opencode2ApiRecover?.().then((r: any) => {
+        if (!r) return
+        if (r.restarted && r.ok) {
+          showToast({ variant: "success", title: "OpenCode2API recuperado", description: `Gateway reiniciado (${r.diagnosis?.listen || r.listen || "127.0.0.1:9090"}). Tente reenviar a mensagem.` })
+          return
+        }
+        if (r.restarted && !r.ok) {
+          showToast({ variant: "error", title: "OpenCode2API ainda indisponível", description: "Reinício tentado, mas gateway não respondeu. Use /2api-status.", actions: [{ label: "Recuperar", onClick: () => { last2apiRecover = 0; runRecover() } }, { label: "Copiar diagnose", onClick: () => { void navigator.clipboard?.writeText("makai opencode2api diagnose") } }] })
+          return
+        }
+        if (r.running === false || r.ok === false) {
+          showToast({ variant: "error", title: "OpenCode2API indisponível", description: "Gateway não está rodando. Use /2api-restart.", actions: [{ label: "Recuperar", onClick: () => { last2apiRecover = 0; runRecover() } }, { label: "Copiar diagnose", onClick: () => { void navigator.clipboard?.writeText("makai opencode2api diagnose") } }] })
+        }
+      }).catch(() => undefined)
+    }
+    showToast({
+      variant: "error",
+      title: "OpenCode2API: problema detectado",
+      description: `${msg} Tentando reiniciar gateway...`,
+      actions: [
+        { label: "Recuperar agora", onClick: () => { last2apiRecover = 0; runRecover() } },
+        { label: "Copiar diagnose", onClick: () => { void navigator.clipboard?.writeText("makai opencode2api diagnose") } },
+      ],
+    })
+    runRecover()
+  }
+
+  {
+    const p = platform as unknown as { opencode2ApiDiagnose?: () => Promise<any>; opencode2ApiRecover?: () => Promise<any>; openLink?: (url: string) => void }
+    const open = (url: string) => {
+      if (typeof p.openLink === "function") return p.openLink(url)
+      const anyPlatform = platform as unknown as { openLink?: (url: string) => void }
+      anyPlatform.openLink?.(url)
+    }
+    if (typeof p.opencode2ApiDiagnose === "function") {
+      void p.opencode2ApiDiagnose().then((d: any) => {
+        if (!d) return
+        if (d.running === false) {
+          showToast({ variant: "error", title: "OpenCode2API parado", description: "Gateway indisponível na abertura. Tentando recuperar..." })
+          void p.opencode2ApiRecover?.().then((r: any) => {
+            if (r?.ok) showToast({ variant: "success", title: "OpenCode2API recuperado", description: `Gateway ativo em ${r.listen || "127.0.0.1:9090"}.` })
+            else showToast({ variant: "error", title: "OpenCode2API não respondeu", description: "Use makai opencode2api status/restart." })
+          }).catch(() => undefined)
+          return
+        }
+        if (d.needsUpstreamCredential) {
+          const webui = typeof d.webui === "string" ? d.webui : "http://127.0.0.1:9091"
+          showToast({
+            variant: "warning",
+            title: "Configurar API do 2API",
+            description: "2API está em modo anônimo (sem chave Zen/Go). Configure uma chave para reduzir 429.",
+            persistent: true,
+            actions: [
+              { label: "Abrir WebUI 2API", onClick: () => open(`${webui}/#access`) },
+              { label: "Abrir Zen", onClick: () => open("https://opencode.ai/zen") },
+              { label: "Abrir Go", onClick: () => open("https://opencode.ai/zen/go") },
+            ],
+          })
+        }
+      }).catch(() => undefined)
+    }
+  }
 
   // Per root session, so a failed report retries on its own whether or not a reactive caller is still viewing it.
   const reports = new Map<string, ViewReportState>()
@@ -472,6 +545,13 @@ export function createServerNotificationState(input: {
     }
 
     if (event.type === "session.execution.failed") {
+      const err = (event as any)?.data?.error
+      const reason =
+        (typeof err?.message === "string" && err.message) ||
+        (typeof err?.name === "string" && err.name) ||
+        (typeof err === "string" && err) ||
+        undefined
+      maybeRecover2Api(reason)
       handleSessionError(event.data.sessionID, event.id)
 
       return

@@ -43,7 +43,26 @@ tsconfig.tsbuildinfo
 /vendor/
 packages/desktop/out/
 packages/desktop/resources/opencode-cli
-packages/cli/assets/mcps/
+packages/cli/assets/mcps/**
+!packages/cli/assets/mcps/gf-gfx/
+!packages/cli/assets/mcps/gf-gfx/**
+packages/cli/assets/mcps/gf-gfx/**/__pycache__
+packages/cli/assets/mcps/gf-gfx/**/__pycache__/
+packages/cli/assets/mcps/gf-gfx/**/__pycache__/**
+!packages/cli/assets/mcps/port-tools/
+!packages/cli/assets/mcps/port-tools/server.json
+!packages/cli/assets/mcps/port-tools/README.md
+
+# dev-intel (Makai Development Intelligence MCP) - source/docs tracked
+!packages/cli/assets/mcps/dev-intel/
+!packages/cli/assets/mcps/dev-intel/**
+
+# eng-tools (Makai Engineering Toolkit MCP) - source/docs tracked
+!packages/cli/assets/mcps/eng-tools/
+!packages/cli/assets/mcps/eng-tools/**
+packages/cli/assets/mcps/dev-intel/**/__pycache__/
+packages/cli/assets/mcps/port-tools/bin/
+packages/cli/assets/mcps/port-tools/bin/**
 /downloads/
 /backup-freebridge/
 /.update-backup-*/
@@ -53,3 +72,14 @@ packages/cli/assets/mcps/
 
 # Legal drafts pending review are kept outside the repository; never copy them in.
 legal-drafts-private/
+
+# desktop sidecar binaries (build artifacts)
+packages/desktop/resources/makai-cli
+packages/desktop/resources/makai-cli.exe
+
+# embedded repos (keep out of monorepo commit)
+docs/opencode2api/projetos/copilot-api/
+docs/opencode2api/projetos/jasonxu-opencode2api/
+docs/opencode2api/projetos/llm-keypool/
+docs/opencode2api/projetos/nvidia-hub/
+docs/opencode2api/projetos/opencode-loophole/

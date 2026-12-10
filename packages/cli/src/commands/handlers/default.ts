@@ -19,6 +19,19 @@ import { errorMessage } from "../../util/error"
 
 export default Runtime.handler(Commands, (input) =>
   Effect.gen(function* () {
+    // Bootstrap/setup 2API: no primeiro uso (ou config incompleta), abre fluxo interativo no terminal
+    // para configurar chave OpenCode + senha WebUI e sincronizar config do Makai.
+    const isTty = !!process.stdin.isTTY && !!process.stdout.isTTY
+    if (isTty) {
+      yield* Effect.promise(async () => {
+        const m = await import("../../opencode2api")
+        const st = m.openCode2ApiSetupState()
+        if (!st.hasUpstream || st.hasDefaultPassword) {
+          await m.setupOpenCode2ApiInteractive()
+        }
+      }).pipe(Effect.ignore)
+    }
+    yield* Effect.promise(() => import("../../opencode2api").then((m) => m.ensureOpenCode2ApiForChat())).pipe(Effect.ignore)
     const requestedDirectory = Option.getOrUndefined(input.directory)
     const requestedServer = Option.getOrUndefined(input.server)
     if (requestedDirectory !== undefined) {

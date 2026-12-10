@@ -4,7 +4,7 @@ import { desktopZoomLevels } from "@opencode/app/desktop-menu"
 import { nativeTheme, systemPreferences, type BrowserWindowConstructorOptions } from "electron"
 import { Predicate } from "effect"
 import oc2ThemeJson from "../../../../ui/src/theme/themes/oc-2.json"
-import { BACKGROUND_COLOR_KEY, ZOOM_LEVEL_KEY } from "../storage/keys"
+import { BACKGROUND_COLOR_KEY, WINDOW_OPACITY_KEY, ZOOM_LEVEL_KEY } from "../storage/keys"
 import { getStore } from "../storage/store"
 
 // Frame defaults shared by the early window (created on ready, before the renderer exists) and the
@@ -37,6 +37,13 @@ export function savedBackgroundColor() {
   const stored = getStore().get(BACKGROUND_COLOR_KEY)
 
   return Predicate.isString(stored) ? stored : undefined
+}
+
+// How opaque the window itself is (0..100), so the desktop wallpaper shows through the app on
+// X11/Windows/macOS. Wayland composites only the surfaces the app paints, so it ignores this.
+export function storedWindowOpacity() {
+  const stored = getStore().get(WINDOW_OPACITY_KEY)
+  return typeof stored === "number" && stored >= 0 && stored <= 100 ? stored : 100
 }
 
 // The zoom level chosen in settings or with Zoom In and Zoom Out, or 100% when none was saved.

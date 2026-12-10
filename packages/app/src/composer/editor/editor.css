@@ -99,6 +99,10 @@
   animation: composer-dictate-pulse 1.4s ease-in-out infinite;
 }
 
+[data-action="composer-dictate"][data-transcribing] {
+  color: var(--v2-text-text-muted);
+}
+
 /* Toolbar controls keep their ring inside. Send sits outside the scroller with room for the default outset ring. */
 [data-component="composer"]
   :is([data-component="button-v2"], [data-component="icon-button-v2"]):not([data-action="composer-submit"]):is(

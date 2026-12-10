@@ -90,7 +90,7 @@ test("shows the parent session's side panel tabs in a subagent", async ({ page }
       tabs: [parentID],
       panes: { [parentID]: { review: true } },
       storage: {
-        "opencode.global.dat:layout": {
+        "makai.global.dat:layout": {
           sessionTabs: {
             [parentStrip]: { all: ["file://README.md", "file://notes.md"], active: "file://notes.md" },
           },

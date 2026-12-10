@@ -8,6 +8,12 @@ import { getCurrentCli, resolveChannel } from "./utils"
 // Packages the built app (out/) for OPENCODE_TARGET into dist/desktop at the repository root, unsigned:
 // macOS: the .app as a tarball. Windows: the unpacked app in app/, or with OPENCODE_DESKTOP_APP, the NSIS
 // installer around that (signed) app. Linux: AppImage, deb, rpm and pacman. The release workflow signs afterwards.
+//
+// LEMBRETE CRÍTICO:
+// - Antes de pack: garantir `resources/makai-cli(.exe)` = CLI COMPLETO (mesmo build dos MCPs/agents/knowledge atuais).
+// - Bug ocorrido: sidecar 282M (incompleto) vs CLI 2.7G (completo). Nunca repetir.
+// - AppImage grande: validar abertura/startup; manter desktop/icon/metadata corretos.
+// - Ver docs/BUILD-RELEASE-RULES.md e docs/BUILD-INVENTORY.md.
 const dir = path.resolve(import.meta.dir, "..")
 
 const out = path.resolve(dir, "../../dist/desktop")

@@ -4,6 +4,7 @@ import { type UiI18n, useI18n } from "@opencode/ui/context/i18n"
 import { Badge } from "@opencode/ui/badge"
 import { TextShimmer } from "@opencode/ui/text-shimmer"
 import { createComputed, createEffect, createMemo, createSignal, on, onCleanup, Show, untrack } from "solid-js"
+import { formatElapsed } from "../../tools/elapsed"
 import { useData } from "../../context"
 import {
   createShellRunState,
@@ -25,6 +26,20 @@ export function ShellTool(props: ToolProps) {
   const i18n = useI18n()
   const run = shellRun(props)
   const outcome = createMemo(() => shellOutcome(props.metadata, i18n))
+  // Tempo decorrido ao vivo enquanto o comando roda.
+  const [now, setNow] = createSignal(Date.now())
+  createEffect(() => {
+    if (!run.view().pending) return
+    setNow(Date.now())
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    onCleanup(() => clearInterval(timer))
+  })
+  const elapsed = createMemo(() => {
+    if (!run.view().pending) return ""
+    const started = props.time?.ran ?? props.time?.created
+    if (started === undefined) return ""
+    return formatElapsed((now() - started) / 1000, i18n)
+  })
   // The row animates the command in only when it mounted while the model was still writing it.
   const animateCommand = untrack(run.state).status === "writing"
 
@@ -61,6 +76,7 @@ export function ShellTool(props: ToolProps) {
                 {(command) => <ShellSubmessage text={command()} animate={animateCommand} />}
               </Show>
             </Show>
+            <Show when={elapsed()}>{(value) => <span data-slot="basic-tool-tool-subtitle">{value()}</span>}</Show>
             <Show when={outcome()}>{(value) => <Badge variant={value().tone}>{value().label}</Badge>}</Show>
           </div>
         </div>

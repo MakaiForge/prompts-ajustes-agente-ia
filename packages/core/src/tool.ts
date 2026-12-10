@@ -6,7 +6,7 @@ import { ToolDefinition, type ToolCall } from "@opencode/ai/effect"
 import type { CodeMode } from "@opencode/codemode"
 import { Tool } from "@opencode/schema/tool"
 import { isRecord } from "@opencode/util/record"
-import { Context, Effect, Layer, Ref, Result, Schema, SchemaIssue, Types } from "effect"
+import { Context, Effect, Layer, Option, Ref, Result, Schema, SchemaIssue, Types } from "effect"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import type { Agent } from "./agent.js"
 import { CodeModeCatalog } from "./codemode/catalog.js"
@@ -160,6 +160,22 @@ const layer = Layer.effect(
       ]
     })
 
+const TOOL_TIMEOUT_MS: Record<string, number> = {
+  read: 60_000,
+  glob: 60_000,
+  grep: 60_000,
+  webfetch: 120_000,
+  websearch: 120_000,
+}
+const IDEMPOTENT_TOOLS = new Set([
+  "read",
+  "glob",
+  "grep",
+  "webfetch",
+  "websearch",
+  "mcp_status",
+])
+
     const beforeExecute = (name: string, info: Tool.Info | undefined, input: unknown, context: Tool.Context) =>
       hooks.trigger("tool", "execute.before", {
         tool: name,
@@ -184,10 +200,37 @@ const layer = Layer.effect(
         "session.id": context.sessionID,
         "gen_ai.agent.name": context.agent,
       })
-      const execution = yield* execute(tool, input, context).pipe(
+      const run = execute(tool, input, context).pipe(
         Effect.map((value) => ({ value })),
         Effect.catchTag("Tool.Error", (failure) => Effect.succeed({ failure })),
       )
+      const limit = TOOL_TIMEOUT_MS[name]
+      const attempt = limit === undefined
+        ? run
+        : run.pipe(
+            Effect.timeoutOption(limit),
+            Effect.flatMap((option) =>
+              Option.isSome(option)
+                ? Effect.succeed(option.value)
+                : Effect.succeed({
+                    failure: new Tool.Error({
+                      message:
+                        `Tool "${name}" did not respond within ${limit}ms. ` +
+                        (IDEMPOTENT_TOOLS.has(name)
+                          ? "It is idempotent: safe to retry or use an equivalent tool."
+                          : "It may have changed state: check before retrying."),
+                    }),
+                  }),
+            ),
+          )
+      // A timeout of an idempotent tool is safe to retry once: it cannot duplicate state.
+      const timedOut = (outcome: { value?: unknown; failure?: Tool.Error }) =>
+        outcome.failure !== undefined && outcome.failure.message.includes("did not respond within")
+      const first = yield* attempt
+      const execution = 
+        limit !== undefined && IDEMPOTENT_TOOLS.has(name) && timedOut(first)
+          ? yield* attempt
+          : first
       const base = {
         tool: name,
         info: tool,

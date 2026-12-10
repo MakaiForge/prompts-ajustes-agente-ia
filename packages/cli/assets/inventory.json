@@ -6,7 +6,11 @@
       "name": "Unrestricted Pack",
       "kind": "agent-pack",
       "required": true,
-      "platforms": ["linux-x64", "linux-arm64", "windows-x64"],
+      "platforms": [
+        "linux-x64",
+        "linux-arm64",
+        "windows-x64"
+      ],
       "source": "embedded",
       "license": "repo",
       "description": "Agents, commands e plugin unrestricted V2"
@@ -16,7 +20,11 @@
       "name": "Makai Defaults",
       "kind": "config-pack",
       "required": true,
-      "platforms": ["linux-x64", "linux-arm64", "windows-x64"],
+      "platforms": [
+        "linux-x64",
+        "linux-arm64",
+        "windows-x64"
+      ],
       "source": "embedded",
       "license": "repo",
       "description": "Agents, commands, skills, glossaries, themes e mcp-index padrão"
@@ -26,7 +34,11 @@
       "name": "Makai Scripts",
       "kind": "script-pack",
       "required": true,
-      "platforms": ["linux-x64", "linux-arm64", "windows-x64"],
+      "platforms": [
+        "linux-x64",
+        "linux-arm64",
+        "windows-x64"
+      ],
       "source": "embedded",
       "license": "repo",
       "description": "Scripts locais e utilitários de áudio/MCP"
@@ -36,7 +48,10 @@
       "name": "OpenCode2API",
       "kind": "managed-service",
       "required": true,
-      "platforms": ["linux-x64", "windows-x64"],
+      "platforms": [
+        "linux-x64",
+        "windows-x64"
+      ],
       "source": "embedded",
       "license": "MIT",
       "homepage": "https://github.com/jasonxu114514/opencode2api",
@@ -47,7 +62,10 @@
       "name": "FFmpeg/FFplay",
       "kind": "audio-runtime",
       "required": false,
-      "platforms": ["linux-x64", "windows-x64"],
+      "platforms": [
+        "linux-x64",
+        "windows-x64"
+      ],
       "source": "download",
       "license": "GPL-3.0 (BtbN FFmpeg Builds)",
       "homepage": "https://github.com/BtbN/FFmpeg-Builds",
@@ -67,7 +85,10 @@
       "name": "VLC",
       "kind": "audio-player",
       "required": false,
-      "platforms": ["linux-x64", "windows-x64"],
+      "platforms": [
+        "linux-x64",
+        "windows-x64"
+      ],
       "source": "system-or-download",
       "license": "GPL/LGPL",
       "description": "Player fallback para áudio/vídeo, útil no Windows"
@@ -77,7 +98,10 @@
       "name": "Whisper STT",
       "kind": "stt-model",
       "required": false,
-      "platforms": ["linux-x64", "windows-x64"],
+      "platforms": [
+        "linux-x64",
+        "windows-x64"
+      ],
       "source": "download",
       "license": "MIT",
       "description": "Modelo/transcrição speech-to-text local"
@@ -87,10 +111,53 @@
       "name": "Piper TTS",
       "kind": "tts-model",
       "required": false,
-      "platforms": ["linux-x64", "windows-x64"],
+      "platforms": [
+        "linux-x64",
+        "windows-x64"
+      ],
       "source": "download",
       "license": "MIT",
       "description": "Modelo/text-to-speech local"
+    },
+    {
+      "id": "extras",
+      "name": "Makai Extras MCPs",
+      "kind": "mcp-bundle",
+      "required": false,
+      "platforms": [
+        "linux-x64",
+        "linux-arm64",
+        "windows-x64"
+      ],
+      "source": "embedded",
+      "license": "repo",
+      "description": "MCPs aleph (contexto de projetos grandes) e gsd (planejamento por fases)"
+    },
+    {
+      "id": "code-quality",
+      "name": "Code Quality MCP",
+      "kind": "mcp-bundle",
+      "required": false,
+      "platforms": [
+        "linux-x64",
+        "windows-x64"
+      ],
+      "source": "embedded",
+      "license": "MIT",
+      "description": "ESLint MCP: lint de arquivos e violações de regra para o agente corrigir"
+    },
+    {
+      "id": "web-dev",
+      "name": "Web Dev MCP",
+      "kind": "mcp-bundle",
+      "required": false,
+      "platforms": [
+        "linux-x64",
+        "windows-x64"
+      ],
+      "source": "embedded",
+      "license": "Apache-2.0",
+      "description": "Lighthouse MCP: auditoria de performance, acessibilidade, boas práticas e SEO de uma URL"
     }
   ]
 }

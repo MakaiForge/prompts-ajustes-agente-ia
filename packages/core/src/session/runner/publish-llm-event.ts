@@ -80,6 +80,8 @@ export interface StepRecord {
     readonly usage: Extract<LLMEvent, { type: "step-finish" }>["usage"]
   }
   readonly needsContinuation: boolean
+  /** Assistant text produced in this step (for leaked-tool-call recovery). */
+  readonly text: string
 }
 
 /** Derives canonical model content from a provider-hosted tool result. */
@@ -271,6 +273,7 @@ export const createLLMEventPublisher = (bus: Pick<Bus.Interface, "publish">, inp
       true,
     )
   const text = contentFragments("text", SessionEvent.Text)
+  let textAcc = ""
   const reasoning = contentFragments("reasoning", SessionEvent.Reasoning)
   const toolInput = fragments("tool input", (id, value) =>
     Effect.gen(function* () {
@@ -448,6 +451,7 @@ export const createLLMEventPublisher = (bus: Pick<Bus.Interface, "publish">, inp
         })
         return
       case "text-delta":
+        textAcc += event.text
         yield* text.append(event.id, event.text, native(event.providerMetadata))
         return
       case "text-end":
@@ -621,6 +625,7 @@ export const createLLMEventPublisher = (bus: Pick<Bus.Interface, "publish">, inp
         tools.values(),
         (tool) => !tool.providerExecuted && (tool.called || tool.settled),
       ),
+      text: textAcc,
     }),
     startAssistant,
     streamed,

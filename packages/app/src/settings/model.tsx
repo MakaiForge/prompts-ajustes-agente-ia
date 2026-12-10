@@ -127,6 +127,7 @@ const generalSchema = Persistence.struct({
   showCustomAgents: Schema.Boolean,
   showTurnDiffs: Schema.Boolean,
   backgroundActivity: Schema.Literals(["off", "left", "center", "right"]),
+  activityEffects: Schema.Boolean,
   timelineWidth: Schema.Literals(["focused", "comfortable", "wide"]),
   foldUserMessages: Schema.Boolean,
   wrapCodeBlocks: Schema.Boolean,
@@ -164,6 +165,10 @@ const appearanceSchema = Persistence.struct({
   tabGrouping: Persistence.optional(Schema.Literals(["none", "project", "server"])),
   sidebarOpen: Persistence.optional(Schema.Boolean),
   reduceMotion: Schema.Literals(["system", "on", "off"]),
+  // How many falling glyphs the Matrix/Sakura themes draw (0 hides them).
+  particleDensity: Persistence.optional(Schema.Number),
+  // How strong the theme's extra effects (neon glow, psychedelic color cycling) read, 0..100.
+  effectIntensity: Persistence.optional(Schema.Number),
 })
 
 const permissionsSchema = Persistence.struct({
@@ -199,6 +204,8 @@ const soundsSchema = Persistence.struct({
   errorsEnabled: Schema.Boolean,
   errors: Schema.String,
   interfaceEnabled: Schema.optional(Schema.Boolean),
+  dictateEnabled: Schema.optional(Schema.Boolean),
+  dictate: Schema.optional(Schema.String),
 })
 
 export const settingsSchema = Persistence.struct({
@@ -314,10 +321,12 @@ export const settingsPersistence = Persistence.migrate(
 
 export const defaultSettings: Settings = {
   general: {
-    timelineDetail: { ...timelinePresets[2].value },
+    // Default to showing the model's reasoning: the operator always wants to see what it is thinking.
+    timelineDetail: { ...timelinePresets[0].value },
     showCustomAgents: true,
     showTurnDiffs: false,
     backgroundActivity: "left",
+    activityEffects: true,
     timelineWidth: "comfortable",
     foldUserMessages: false,
     wrapCodeBlocks: false,
@@ -327,7 +336,16 @@ export const defaultSettings: Settings = {
     followUpBehavior: "steer",
     questionSubmitKey: "enter",
   },
-  appearance: { fontSize: 14, mono: "", sans: "", terminal: "", tabLayout: "horizontal", reduceMotion: "system" },
+  appearance: {
+    fontSize: 14,
+    mono: "",
+    sans: "",
+    terminal: "",
+    tabLayout: "horizontal",
+    reduceMotion: "system",
+    particleDensity: 36,
+    effectIntensity: 100,
+  },
   keybinds: {},
   permissions: { autoApprove: false, autoApproveProjects: {} },
   workspaces: { defaultDestination: "last-used", lastUsed: {} },
@@ -342,6 +360,8 @@ export const defaultSettings: Settings = {
     errorsEnabled: true,
     errors: "nope-03",
     interfaceEnabled: true,
+    dictateEnabled: true,
+    dictate: "bip-bop-01",
   },
 }
 
@@ -447,6 +467,10 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         ),
         setBackgroundActivity(value: BackgroundActivity) {
           setStore("general", "backgroundActivity", value)
+        },
+        activityEffects: withFallback(() => store.general?.activityEffects, defaultSettings.general.activityEffects),
+        setActivityEffects(value: boolean) {
+          setStore("general", "activityEffects", value)
         },
         timelineWidth,
         setTimelineWidth(value: TimelineWidth) {
@@ -565,6 +589,20 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         reduceMotion,
         setReduceMotion(value: ReduceMotion) {
           setStore("appearance", "reduceMotion", value)
+        },
+        particleDensity: withFallback(
+          () => store.appearance?.particleDensity,
+          defaultSettings.appearance.particleDensity ?? 36,
+        ),
+        setParticleDensity(value: number) {
+          setStore("appearance", "particleDensity", value)
+        },
+        effectIntensity: withFallback(
+          () => store.appearance?.effectIntensity,
+          defaultSettings.appearance.effectIntensity ?? 100,
+        ),
+        setEffectIntensity(value: number) {
+          setStore("appearance", "effectIntensity", value)
         },
       },
       keybinds: {
@@ -695,6 +733,14 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         ),
         setInterfaceEnabled(value: boolean) {
           setStore("sounds", "interfaceEnabled", value)
+        },
+        dictateEnabled: withFallback(() => store.sounds?.dictateEnabled, defaultSettings.sounds.dictateEnabled ?? true),
+        setDictateEnabled(value: boolean) {
+          setStore("sounds", "dictateEnabled", value)
+        },
+        dictate: withFallback(() => store.sounds?.dictate, defaultSettings.sounds.dictate ?? "bip-bop-01"),
+        setDictate(value: string) {
+          setStore("sounds", "dictate", value)
         },
       },
     }

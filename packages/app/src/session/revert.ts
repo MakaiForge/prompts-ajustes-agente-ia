@@ -3,7 +3,7 @@ import { toaster } from "@opencode/ui/toast"
 import { createMemo, createSignal, onCleanup, untrack } from "solid-js"
 import { useComposerState } from "@/composer/persistence"
 import { useData } from "@/runtime/server/current"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import { useWorkspaceLocation } from "@/workspaces/location"
 import { useLanguage } from "@/runtime/i18n/language"
 

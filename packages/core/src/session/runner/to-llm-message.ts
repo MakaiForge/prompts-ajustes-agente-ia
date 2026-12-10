@@ -17,6 +17,8 @@ import { SessionCompactionBackground } from "../compaction-background.js"
 import { SessionCompactionSubagents } from "../compaction-subagents.js"
 import { SessionHistory } from "../history.js"
 import { SessionRecentText } from "../recent-text.js"
+import * as MemoryAnchor from "../memory/manifest.js"
+import { CompactionManifest } from "../compaction-manifest.js"
 import type { FileAttachment } from "@opencode/schema/prompt"
 
 const imageMimes = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"])
@@ -300,11 +302,20 @@ function toLLMMessage(message: SessionMessage.Info, model: Model.Ref, providerMe
       // Tags hold only their lists; what they mean is said once, outside them.
       const notes = lists.map((list) => list.note).join(" ")
       const listed = lists.map((list) => list.block).join("\n\n")
+      // A deterministic memory anchor persisted by compaction. Injected beside the summary so recall survives
+      // even when the summary paraphrases; the original messages remain the source of truth.
+      const anchorMeta = message.metadata?.memory_anchor as MemoryAnchor.Manifest | undefined
+      const anchor = anchorMeta && anchorMeta.v === 1 ? MemoryAnchor.render(anchorMeta) : ""
+      const manifestMeta = (message.metadata as any)?.compaction_manifest as any
+      const manifestBlock = manifestMeta && manifestMeta.v === 1 && typeof manifestMeta.sessionID === "string"
+        ? (() => { try { return CompactionManifest.render(manifestMeta) } catch { return "" } })()
+        : ""
       // History selection only keeps native windows the target model can replay.
       if (message.native?.messages !== undefined) {
         const window = decodeNativeWindow(message.native.messages)
-        if (!listed) return [...window]
-        return [...window, Message.make({ id: message.id, role: "user", content: `${notes}\n\n${listed}` })]
+        const extra = [listed ? `${notes}\n\n${listed}` : "", anchor, manifestBlock].filter(Boolean).join("\n\n")
+        if (!extra) return [...window]
+        return [...window, Message.make({ id: message.id, role: "user", content: extra })]
       }
       // A background summary can be older than the checkpoint; the lists are read when it is saved.
       const intro =
@@ -325,6 +336,8 @@ function toLLMMessage(message: SessionMessage.Info, model: Model.Ref, providerMe
             `<summary>\n${message.summary}\n</summary>`,
             ...(kept ? ["", `<recent-context>\n${kept}\n</recent-context>`] : []),
             ...(listed ? ["", listed] : []),
+            ...(anchor ? ["", anchor] : []),
+            ...(manifestBlock ? ["", manifestBlock] : []),
             "</conversation-checkpoint>",
           ].join("\n"),
         }),

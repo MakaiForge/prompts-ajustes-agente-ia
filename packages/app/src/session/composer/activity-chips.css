@@ -1,9 +1,120 @@
 [data-slot="session-activity-summary"] {
-  color: var(--v2-text-text-faint);
+  color: var(--v2-text-text-base);
 
   > .truncate {
-    color: var(--v2-text-text-base);
+    color: var(--v2-text-text-accent);
+    font-weight: 600;
   }
+}
+
+[data-slot="session-activity-bgcount"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #c4b5fd;
+  background: color-mix(in srgb, #7c3aed 22%, transparent);
+  border: 1px solid color-mix(in srgb, #a78bfa 35%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, #7c3aed 22%, transparent);
+  white-space: nowrap;
+}
+
+/* The live-work capsule reads as activity: accent spinner and a faint accent wash on its plate. */
+[data-slot="session-activity-chip"] {
+  color: var(--v2-text-text-accent);
+}
+
+[data-slot="session-activity-chip"] [data-composer-pill-icon] {
+  color: var(--v2-icon-icon-accent);
+}
+
+[data-slot="session-activity-chip"] [data-composer-pill-icon] svg {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--v2-icon-icon-accent) 55%, transparent));
+}
+
+/*
+ * With effects on, the capsule's glyph is an orbit: a faint ring with a dot going around it, so running background
+ * work reads as moving even when the spinner's phases look alike. The capsule gets a soft breathing glow.
+ */
+[data-slot="session-activity-chip"][data-effects] {
+  animation: session-activity-breathe 2.4s ease-in-out infinite;
+}
+
+[data-slot="session-activity-orbit"] {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--v2-icon-icon-accent) 22%, transparent);
+  animation: session-activity-spin 1.6s linear infinite;
+}
+
+[data-slot="session-activity-orbit-dot"] {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 999px;
+  background: var(--v2-icon-icon-accent);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--v2-icon-icon-accent) 80%, transparent);
+}
+
+@keyframes session-activity-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes session-activity-breathe {
+  0%,
+  100% {
+    box-shadow:
+      var(--v2-elevation-raised),
+      0 0 0 0 color-mix(in srgb, var(--v2-icon-icon-accent) 0%, transparent);
+  }
+  50% {
+    box-shadow:
+      var(--v2-elevation-raised),
+      0 0 10px 0 color-mix(in srgb, var(--v2-icon-icon-accent) 38%, transparent);
+  }
+}
+
+/* The time details under a row: start, elapsed, now. Shown on hover/focus instead of the single elapsed label. */
+[data-slot="session-activity-details"] {
+  display: none;
+  grid-column: 2 / -1;
+  gap: 2px 10px;
+  padding-block: 2px 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--v2-text-text-muted);
+
+  > span {
+    unicode-bidi: isolate;
+    white-space: nowrap;
+  }
+
+  b {
+    font-weight: 530;
+    color: var(--v2-text-text-base);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+[data-component="menu-v2-item"]:is(:hover, [data-highlighted], :focus-visible) [data-slot="session-activity-details"] {
+  display: grid;
+}
+
+:root[data-motion="reduce"] [data-slot="session-activity-chip"][data-effects],
+:root[data-motion="reduce"] [data-slot="session-activity-orbit"] {
+  animation: none;
 }
 
 /*

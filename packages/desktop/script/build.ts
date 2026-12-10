@@ -8,6 +8,12 @@ import { verifyBundles } from "./verify-bundles"
 // Prepares resources/ (icons, metainfo, the bundled CLI) for OPENCODE_CHANNEL and builds the app into out/.
 // The CLI comes from ../cli/dist when it holds the target; otherwise dev downloads the published dev CLI,
 // beta the beta CLI, and prod fails.
+//
+// LEMBRETE CRÍTICO (não esquecer):
+// - O sidecar `resources/makai-cli(.exe)` PRECISA ser o CLI COMPLETO (release, sem --skip-mcps).
+// - Nunca empacotar desktop com sidecar antigo/menor (bug já ocorreu: 282M vs 2.7G).
+// - Antes de release: buildar CLI completo -> copiar para packages/desktop/resources/makai-cli -> build desktop -> pack.
+// - Ver docs/BUILD-RELEASE-RULES.md e docs/BUILD-INVENTORY.md.
 const dir = path.resolve(import.meta.dir, "..")
 
 const cli = path.resolve(dir, "../cli/dist")

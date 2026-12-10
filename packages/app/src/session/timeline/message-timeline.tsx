@@ -12,6 +12,7 @@ import { Menu } from "@opencode/ui/menu"
 import { InlineInput } from "@opencode/ui/inline-input"
 import { Keybind } from "@opencode/ui/keybind"
 import { TextShimmer } from "@opencode/ui/text-shimmer"
+import { Spinner } from "@opencode/ui/spinner"
 import type { BackgroundTask, MountedSession, SessionScreen } from "@opencode/plugin/gui"
 import { PluginSlot } from "@/runtime/plugin/render"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -555,7 +556,8 @@ function MessageTimelineView(
         fallback={
           <div class={`flex h-9 items-center gap-2 pt-3 text-[13px] font-[530] leading-text-compact ${turnPadding()}`}>
             <Show when={live() && showWorking()}>
-              <div data-component="session-working" role="status">
+              <div data-component="session-working" role="status" class="flex items-center gap-2 text-[17px] font-semibold" style={{ color: "var(--text-interactive-base, currentColor)" }}>
+                <Spinner width={18} height={18} />
                 <TextShimmer text={language.t("session.timeline.working")} active />
               </div>
             </Show>

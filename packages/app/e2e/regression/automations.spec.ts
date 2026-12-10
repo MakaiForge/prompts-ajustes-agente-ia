@@ -179,7 +179,7 @@ test("manages a watch outside open locations and opens the recipient instead of 
     seed: {
       settings: { general: { automations: true } },
       storage: {
-        "opencode.window.browser.dat:tabs": [
+        "makai.window.browser.dat:tabs": [
           {
             type: "session",
             sessionId: "ses_parent",

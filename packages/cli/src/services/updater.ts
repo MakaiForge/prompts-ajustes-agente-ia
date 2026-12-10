@@ -13,6 +13,18 @@ import { errorMessage } from "../util/error"
 
 export const methods = ["curl", "npm", "pnpm", "bun", "yarn", "vp", "brew", "winget"] as const
 
+// Makai ships its own builds. The upstream OpenCode release channel must NEVER be used to
+// update a Makai install, or the click would replace Makai (and its tools/skills/rules) with
+// plain OpenCode. Updates are delivered as a new Makai build: the user downloads and
+// reinstalls. When we publish our own update endpoint, set MAKAI_UPDATE_URL (e.g.
+// "https://updates.makai.example/update/api") and the same flow targets it instead.
+const updateBase = process.env.MAKAI_UPDATE_URL?.replace(/\/$/, "")
+const updatesBlocked = {
+  type: "unavailable" as const,
+  message:
+    "Makai updates are delivered as a new build. Download and reinstall the latest Makai release to update.",
+}
+
 export type Method = (typeof methods)[number]
 export type RunResult = { readonly type: "available" | "installed"; readonly version: string }
 export type CheckResult = RunResult | { readonly type: "unavailable"; readonly message: string }
@@ -229,7 +241,6 @@ const make = Effect.gen(function* () {
 
   const curlPath = path.resolve(
     global.home,
-    ".makai",
     ".opencode",
     "bin",
     process.platform === "win32" ? "opencode.exe" : "opencode",
@@ -314,6 +325,15 @@ const make = Effect.gen(function* () {
   }
 
   const release = Effect.fnUntraced(function* (method?: Method) {
+    // Guard: never read the upstream OpenCode release channel for a Makai install.
+    if (!updateBase)
+      return yield* Effect.fail(
+        new UpgradeError({
+          title: "Makai updates come as a new build",
+          detail: updatesBlocked.message,
+          retry: "Download the latest Makai release and reinstall it.",
+        }),
+      )
     const distribution = method === "brew" ? "homebrew" : "npm"
     // Homebrew Core builds its formula on its own schedule, so the tap release does not describe it.
     const core = method === "brew" && installedFormula === "opencode"
@@ -322,7 +342,7 @@ const make = Effect.gen(function* () {
         fetch(
           core
             ? "https://formulae.brew.sh/api/formula/opencode.json"
-            : `https://opencode.ai/update/api/${encodeURIComponent(channel)}/${encodeURIComponent(OPENCODE_ARTIFACT)}/${distribution}?current=${encodeURIComponent(OPENCODE_VERSION)}`,
+            : `${updateBase}/${encodeURIComponent(channel)}/${encodeURIComponent(OPENCODE_ARTIFACT)}/${distribution}?current=${encodeURIComponent(OPENCODE_VERSION)}`,
           {
             signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
           },
@@ -540,8 +560,8 @@ const make = Effect.gen(function* () {
           const installer = path.join(directory, "install")
           yield* runUpgrade({
             method,
-            command: ["curl", "-fsSL", "-o", installer, "https://opencode.ai/v2/install"],
-            displayCommand: ["curl", "-fsSL", "https://opencode.ai/v2/install"],
+            command: ["curl", "-fsSL", "-o", installer, updateBase + "/install"],
+            displayCommand: ["curl", "-fsSL", updateBase + "/install"],
             title: "Could not download the Makai installer",
             retry: "Check your network, then run makai upgrade again.",
           })
@@ -661,6 +681,9 @@ const make = Effect.gen(function* () {
   })
 
   const check = Effect.fn("cli.updater.check")(function* () {
+    // No Makai update endpoint configured: never check the upstream channel (it would offer
+    // an update that replaces Makai with OpenCode). Direct the user to a new build instead.
+    if (!updateBase) return updatesBlocked
     if (OPENCODE_LOCAL)
       return {
         type: "unavailable" as const,

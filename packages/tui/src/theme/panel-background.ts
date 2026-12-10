@@ -46,6 +46,17 @@ export function panelBackground(panel: Panel, fallback: RGBA): RGBA {
   return palettes[byId[panelTheme.id()]][panel] ?? fallback
 }
 
+// Dialog overlays sit above arbitrary content. A translucent surface lets the
+// text behind it bleed through the rows, so composite the panel color onto the
+// dialog's base color instead of keeping the panel's alpha.
+export function overlayBackground(panel: Panel, base: RGBA, fallback: RGBA): RGBA {
+  const surface = panelBackground(panel, fallback)
+  const a = surface.a
+  if (a >= 1) return surface
+  const mix = (top: number, bottom: number) => top * a + bottom * (1 - a)
+  return RGBA.fromValues(mix(surface.r, base.r), mix(surface.g, base.g), mix(surface.b, base.b), base.a)
+}
+
 const accents = {
   cyberpunk: {
     sidebar: RGBA.fromHex("#ff39ba"),

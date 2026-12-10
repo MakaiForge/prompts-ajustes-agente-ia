@@ -3927,12 +3927,15 @@ describe("SessionRunnerLLM", () => {
     yield* s.llm.push(checkpoint("second"), TestLLM.textWithUsage("Continued", "continued", 10_000))
     yield* s.runPrompt("Fourth real request")
     expect(s.requests).toHaveLength(7)
-    expect(userTexts(s.requests[6])).toEqual([
+    // The persisted memory anchor rides along as its own user text next to the native window, but the
+    // earlier real requests must still be present in order.
+    expect(userTexts(s.requests[6]).filter((text) => !text.includes("<memory-anchor>"))).toEqual([
       "First real request",
       "Second real request",
       "Third real request",
       "Fourth real request",
     ])
+    expect(userTexts(s.requests[6]).some((text) => text.includes("<memory-anchor>"))).toBe(true)
     expect(JSON.stringify(s.requests[6].messages)).not.toContain('"encrypted":"first"')
     const compaction = yield* SessionCompaction.Service
     yield* compaction.transform((editor) => editor.configure({ auto: false }))

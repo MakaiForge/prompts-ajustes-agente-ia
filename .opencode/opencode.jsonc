@@ -27,11 +27,11 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/rea/bin/rea-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/rea/bin/rea-mcp"
         ],
         "environment": {
-          "MAKAICODE_REA_ROOT": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/opt/rea-mcp",
-          "MAKAICODE_TOOLS_DIR": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools"
+          "MAKAICODE_REA_ROOT": "{env:MAKAICODE_DATA_DIR}/mcps/rea-mcp",
+          "MAKAICODE_TOOLS_DIR": "{env:MAKAICODE_DATA_DIR}"
         },
         "codemode": true,
         "timeout": {
@@ -39,7 +39,7 @@
           "catalog": 120000,
           "execution": 1800000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -47,13 +47,11 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/mcp-bin/aleph-mcp.sh"
+          "{env:MAKAICODE_DATA_DIR}/scripts/local/mcp-bin/aleph-mcp.sh"
         ],
         "environment": {
-          "MAKAICODE_CONFIG_DIR": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/config/makai_coder",
-          "MAKAICODE_TOOLS_DIR": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools",
-          "MAKAICODE_EXTRAS_HOME": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/extras",
-          "MAKAICODE_BIN": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/dist/makai_coder"
+          "MAKAICODE_CONFIG_DIR": "{env:MAKAICODE_CONFIG_DIR}",
+          "MAKAICODE_TOOLS_DIR": "{env:MAKAICODE_DATA_DIR}"
         },
         "codemode": true,
         "timeout": {
@@ -61,7 +59,7 @@
           "catalog": 30000,
           "execution": 3700000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -69,13 +67,11 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/mcp-bin/gsd-mcp.sh"
+          "{env:MAKAICODE_DATA_DIR}/scripts/local/mcp-bin/gsd-mcp.sh"
         ],
         "environment": {
-          "MAKAICODE_CONFIG_DIR": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/config/makai_coder",
-          "MAKAICODE_TOOLS_DIR": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools",
-          "MAKAICODE_EXTRAS_HOME": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/extras",
-          "MAKAICODE_BIN": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/dist/makai_coder"
+          "MAKAICODE_CONFIG_DIR": "{env:MAKAICODE_CONFIG_DIR}",
+          "MAKAICODE_TOOLS_DIR": "{env:MAKAICODE_DATA_DIR}"
         },
         "codemode": true,
         "timeout": {
@@ -83,7 +79,7 @@
           "catalog": 30000,
           "execution": 3700000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -91,17 +87,17 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/opt/makai_coder-openbot/bin/computer-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/computer/bin/computer-mcp"
         ],
         "environment": {
-          "OPENBOT_COMPUTER_DIR": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/opt/makai_coder-openbot/agent-computer"
+          "OPENBOT_COMPUTER_DIR": "{env:MAKAICODE_DATA_DIR}/mcps/computer/agent-computer"
         },
         "timeout": {
           "startup": 300000,
           "catalog": 300000,
           "execution": 300000
         },
-        "disabled": true,
+        "disabled": false,
         "codemode": true,
         "protocol": "auto",
         "pool": true
@@ -110,10 +106,10 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/fork/bin/fork-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/fork-tools/bin/fork-mcp"
         ],
         "environment": {
-          "MAKAICODE_FORK_ROOT": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/fork"
+          "MAKAICODE_FORK_ROOT": "{env:MAKAICODE_DATA_DIR}/mcps/fork-tools"
         },
         "codemode": true,
         "timeout": {
@@ -121,7 +117,7 @@
           "catalog": 120000,
           "execution": 300000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -129,10 +125,11 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/traducao/bin/traducao-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/traducao/bin/traducao-mcp"
         ],
         "environment": {
-          "MAKAICODE_TRADUCAO_ROOT": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/traducao"
+          "MAKAICODE_TRADUCAO_ROOT": "{env:MAKAICODE_DATA_DIR}/mcps/traducao",
+          "MAKAICODE_TRADUACAO_PROJECT": "{env:HOME}/Área de trabalho/GF/data/Translate"
         },
         "codemode": true,
         "timeout": {
@@ -140,7 +137,7 @@
           "catalog": 120000,
           "execution": 300000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -148,10 +145,10 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/mcp-python/bin/gdb-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/mcp-python/bin/gdb-mcp"
         ],
         "environment": {
-          "MAKAICODE_MCP_PYTHON_ROOT": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/mcp-python"
+          "MAKAICODE_MCP_PYTHON_ROOT": "{env:MAKAICODE_DATA_DIR}/mcps/mcp-python"
         },
         "codemode": true,
         "timeout": {
@@ -167,10 +164,10 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/mcp-python/bin/linux-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/mcp-python/bin/linux-mcp"
         ],
         "environment": {
-          "MAKAICODE_MCP_PYTHON_ROOT": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/mcp-python"
+          "MAKAICODE_MCP_PYTHON_ROOT": "{env:MAKAICODE_DATA_DIR}/mcps/mcp-python"
         },
         "codemode": true,
         "timeout": {
@@ -186,10 +183,10 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/mcp-python/bin/ghidra-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/mcp-python/bin/ghidra-mcp"
         ],
         "environment": {
-          "MAKAICODE_MCP_PYTHON_ROOT": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/mcp-python"
+          "MAKAICODE_MCP_PYTHON_ROOT": "{env:MAKAICODE_DATA_DIR}/mcps/mcp-python"
         },
         "codemode": true,
         "timeout": {
@@ -205,12 +202,12 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/web/bin/web-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/web-tools/bin/web-mcp"
         ],
         "environment": {
-          "MAKAICODE_WEB_ROOT": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/web",
-          "MAKAICODE_TOOLS_DIR": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools",
-          "PLAYWRIGHT_BROWSERS_PATH": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/opt/makai_coder-external/browsers"
+          "MAKAICODE_WEB_ROOT": "{env:MAKAICODE_DATA_DIR}/mcps/web-tools",
+          "MAKAICODE_TOOLS_DIR": "{env:MAKAICODE_DATA_DIR}",
+          "PLAYWRIGHT_BROWSERS_PATH": "{env:MAKAICODE_DATA_DIR}/.local/opt/makai_coder-external/browsers"
         },
         "codemode": true,
         "timeout": {
@@ -218,7 +215,7 @@
           "catalog": 120000,
           "execution": 1800000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -226,10 +223,10 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/electron/bin/electron-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/electron-tools/bin/electron-mcp"
         ],
         "environment": {
-          "MAKAICODE_ELECTRON_ROOT": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/electron"
+          "MAKAICODE_ELECTRON_ROOT": "{env:MAKAICODE_DATA_DIR}/mcps/electron-tools"
         },
         "codemode": true,
         "timeout": {
@@ -237,7 +234,7 @@
           "catalog": 120000,
           "execution": 1800000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -245,13 +242,13 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/config/makai_coder/tools/gf-mcp.sh"
+          "{env:MAKAICODE_DATA_DIR}/scripts/local/mcp-bin/gf-mcp.sh"
         ],
         "environment": {
-          "MAKAICODE_CONFIG_DIR": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/config/makai_coder",
-          "MAKAICODE_TOOLS_DIR": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools",
-          "GF_TOOLS": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/share/makai_coder/grandfantasia/tools",
-          "GF_DOCS": "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/share/makai_coder/grandfantasia/docs"
+          "MAKAICODE_CONFIG_DIR": "{env:MAKAICODE_CONFIG_DIR}",
+          "MAKAICODE_TOOLS_DIR": "{env:MAKAICODE_DATA_DIR}",
+          "GF_TOOLS": "{env:MAKAICODE_DATA_DIR}/mcps/grandfantasia/tools",
+          "GF_DOCS": "{env:MAKAICODE_DATA_DIR}/mcps/grandfantasia/docs"
         },
         "codemode": true,
         "timeout": {
@@ -267,7 +264,7 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/makaicode-tools/bin/makaicode-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/makaicode-tools/bin/makaicode-mcp"
         ],
         "codemode": true,
         "timeout": {
@@ -275,7 +272,7 @@
           "catalog": 30000,
           "execution": 60000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -283,7 +280,7 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/system-tools/bin/system-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/system-tools/bin/system-mcp"
         ],
         "codemode": true,
         "timeout": {
@@ -291,7 +288,7 @@
           "catalog": 30000,
           "execution": 30000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -299,7 +296,7 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/wine-tools/bin/wine-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/wine-tools/bin/wine-mcp"
         ],
         "codemode": true,
         "timeout": {
@@ -307,7 +304,7 @@
           "catalog": 30000,
           "execution": 600000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -315,7 +312,7 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/makai-forger-system/bin/forge-system-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/makai-forger-system/bin/forge-system-mcp"
         ],
         "codemode": true,
         "timeout": {
@@ -323,7 +320,7 @@
           "catalog": 30000,
           "execution": 600000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -331,7 +328,7 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/makai-forger-proton/bin/forge-proton-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/makai-forger-proton/bin/forge-proton-mcp"
         ],
         "codemode": true,
         "timeout": {
@@ -339,7 +336,7 @@
           "catalog": 30000,
           "execution": 600000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -347,7 +344,7 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/makai-forger-download/bin/forge-download-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/makai-forger-download/bin/forge-download-mcp"
         ],
         "codemode": true,
         "timeout": {
@@ -355,7 +352,7 @@
           "catalog": 30000,
           "execution": 600000
         },
-        "disabled": true,
+        "disabled": false,
         "protocol": "auto",
         "pool": true
       },
@@ -363,13 +360,29 @@
         "type": "local",
         "command": [
           "bash",
-          "/run/media/cas/2a44842e-9b01-4278-9533-0cc8f2c5fd2a/Makai_coder/runtime/tools/.local/share/makai_coder/forge-tools/bin/forge-mcp"
+          "{env:MAKAICODE_DATA_DIR}/mcps/forge-tools/bin/forge-mcp"
         ],
         "codemode": true,
         "timeout": {
           "startup": 30000,
           "catalog": 30000,
           "execution": 600000
+        },
+        "disabled": false,
+        "protocol": "auto",
+        "pool": true
+      },
+      "hex": {
+        "type": "local",
+        "command": [
+          "hex",
+          "mcp"
+        ],
+        "codemode": true,
+        "timeout": {
+          "startup": 30000,
+          "catalog": 30000,
+          "execution": 60000
         },
         "disabled": true,
         "protocol": "auto",

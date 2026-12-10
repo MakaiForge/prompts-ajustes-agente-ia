@@ -116,8 +116,8 @@ export function NavigationStory(props: { preset: Preset; width: number }) {
   }
 
   const storage = createMemoryStorage()
-  storage("opencode.window.navigation.dat").setItem("tabs", JSON.stringify(tabs))
-  storage("opencode.global.dat").setItem("sidebar.view", JSON.stringify(view))
+  storage("makai.window.navigation.dat").setItem("tabs", JSON.stringify(tabs))
+  storage("makai.global.dat").setItem("sidebar.view", JSON.stringify(view))
 
   const platform: Platform = {
     platform: "desktop",

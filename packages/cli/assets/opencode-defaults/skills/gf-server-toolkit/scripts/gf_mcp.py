@@ -218,6 +218,32 @@ HANDLERS = {
     "gf_verify": call_gf_verify,
 }
 
+# Tools de dados do jogo (gf_data.py): leitura do servidor/banco e escrita
+# com dry_run + confirm. Se o modulo faltar, o MCP continua so com as 5 base.
+def _wrap_data_handler(handler):
+    """Converte o dict de gf_data no resultado MCP (content de texto JSON)."""
+
+    def wrapped(arguments: dict) -> dict:
+        try:
+            out = handler(arguments)
+        except SystemExit as exc:
+            return text_result(f"erro: {exc}", True)
+        except Exception as exc:  # noqa: BLE001
+            return text_result(f"erro: {exc}", True)
+        ok = not isinstance(out, dict) or out.get("ok", True)
+        return text_result(json.dumps(out, ensure_ascii=False, indent=2), not ok)
+
+    return wrapped
+
+
+try:
+    import gf_data as _gf_data
+
+    TOOLS = TOOLS + _gf_data.TOOLS
+    HANDLERS = {**HANDLERS, **{name: _wrap_data_handler(fn) for name, fn in _gf_data.HANDLERS.items()}}
+except Exception as _exc:  # noqa: BLE001
+    log(f"gf_data indisponivel: {_exc}")
+
 
 def send(payload: dict) -> None:
     sys.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Makai Matrix",
+  "id": "makai-matrix",
+  "light": {
+    "palette": {
+      "neutral": "#eef7ee",
+      "ink": "#0b2413",
+      "primary": "#16a34a",
+      "accent": "#22c55e",
+      "success": "#16a34a",
+      "warning": "#eab308",
+      "error": "#ef4444",
+      "info": "#06b6d4",
+      "diffAdd": "#22c55e",
+      "diffDelete": "#ef4444"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#020a03",
+      "ink": "#c8ffd4",
+      "primary": "#22ff70",
+      "accent": "#39ff88",
+      "success": "#22ff70",
+      "warning": "#d4ff39",
+      "error": "#ff4d4d",
+      "info": "#39f0ff",
+      "diffAdd": "#22ff70",
+      "diffDelete": "#ff4d4d"
+    }
+  }
+}

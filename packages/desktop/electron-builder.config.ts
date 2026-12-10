@@ -83,7 +83,7 @@ const getBase = (appId: string): Configuration => {
     files: [
       "out/**/*",
       "resources/**/*",
-      "!resources/opencode-cli*",
+      "!resources/makai-cli*",
       `!**/node_modules/@yuuang/ffi-rs-!(${binding}){,/**/*}`,
       // Keep only the target platform's node-pty prebuild when cross-packaging with --cpu=*.
       ...CLI_BINARIES.filter((item) => item.os !== target.os || item.cpu !== target.cpu).map(
@@ -109,7 +109,14 @@ const getBase = (appId: string): Configuration => {
       {
         from: "resources/",
         to: "",
-        filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"],
+        filter: ["makai-cli", "makai-cli.exe", "makai-cli.version"],
+      },
+      // The window, taskbar and tray icons are read from process.resourcesPath at runtime, so they
+      // ship beside the app on every platform (not only as installed hicolor icons on Linux).
+      {
+        from: "resources/icons",
+        to: "icons",
+        filter: ["**/*"],
       },
     ],
     // Electron stores cookies in plain text by default. The browser pane keeps sign-ins, so encrypt them with the OS
@@ -138,13 +145,13 @@ const getBase = (appId: string): Configuration => {
       if (arch !== target.cpu) throw new Error(`Packaging ${arch} Electron with the ${target.target} CLI`)
       const resources = context.packager.getResourcesDir(context.appOutDir)
       await verifyPreviewBinding(resources, context.electronPlatformName, arch)
-      const cli = path.join(resources, context.electronPlatformName === "win32" ? "opencode-cli.exe" : "opencode-cli")
+      const cli = path.join(resources, context.electronPlatformName === "win32" ? "makai-cli.exe" : "makai-cli")
 
       const file = await stat(cli)
 
       if (!file.isFile() || file.size === 0) throw new Error(`Bundled CLI must be a non-empty file: ${cli}`)
       await NativeArch.verify(cli, arch)
-      const version = path.join(path.dirname(cli), "opencode-cli.version")
+      const version = path.join(path.dirname(cli), "makai-cli.version")
 
       if ((await stat(version)).size === 0) throw new Error(`Bundled CLI version must be a non-empty file: ${version}`)
 
@@ -233,7 +240,16 @@ const getBase = (appId: string): Configuration => {
 }
 
 export function getConfig() {
-  const channel = resolveChannel()
+  /**
+ * Makai desktop (Electron) build/pack — resumo
+ * - build: electron-vite; pack: electron-builder (config aqui).
+ * - CLI embutido: resources/makai-cli(.exe) + makai-cli.version (extraResources).
+ * - Cross-pack Windows no Linux: setar OPENCODE_TARGET=windows-x64 para selecionar CLI/node-pty corretos.
+ * - Wine (Linux): prefixo único ~/.local/share/makai-build-lab/wine-win64; debug em Makai-Build-Lab/tools/wine/.
+ * - Antes de release: rodar Makai Build Lab externo (preflight+validate-features+audit) e gerar relatório.
+ * - Não embutir Build Lab/ferramentas internas no app.
+ */
+const channel = resolveChannel()
   const appId = APP_IDS[channel]
   const base = getBase(appId)
 

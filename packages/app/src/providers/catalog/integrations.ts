@@ -1,4 +1,4 @@
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import { useData } from "@/runtime/server/current"
 import { createEffect, type Accessor } from "solid-js"
 

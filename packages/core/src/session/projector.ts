@@ -987,7 +987,13 @@ const layer = Layer.effectDiscard(
     yield* bus.project(SessionEvent.ModelSelected, (event) =>
       Effect.gen(function* () {
         yield* run(db, event)
-        yield* setSession(db, event.data.sessionID, { model: event.data.model, time_updated: event.created })
+        const row = yield* db.select({ metadata: SessionTable.metadata }).from(SessionTable).where(eq(SessionTable.id, event.data.sessionID)).get().pipe(Effect.orDie)
+        const prev = (row?.metadata ?? {}) as Record<string, unknown>
+        const lock = (prev.model_lock ?? {}) as Record<string, unknown>
+        const history = Array.isArray(lock.history) ? (lock.history as unknown[]).slice(-20) : []
+        history.push({ from: event.data.previous ?? null, to: event.data.model, at: Date.now() })
+        const metadata = { ...prev, model_lock: { original: lock.original ?? event.data.previous ?? event.data.model, current: event.data.model, history } }
+        yield* setSession(db, event.data.sessionID, { model: event.data.model, metadata: metadata as any, time_updated: event.created })
       }),
     )
     yield* bus.project(SessionEvent.Renamed, (event) =>

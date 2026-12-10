@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Makai Vaporwave",
+  "id": "makai-vaporwave",
+  "light": {
+    "palette": {
+      "neutral": "#ffeaf6",
+      "ink": "#3a0f4a",
+      "primary": "#ff71ce",
+      "accent": "#01cdfe",
+      "success": "#05ffa1",
+      "warning": "#fffb96",
+      "error": "#ff3c6e",
+      "info": "#b967ff",
+      "diffAdd": "#05ffa1",
+      "diffDelete": "#ff3c6e"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#14002b",
+      "ink": "#ffe6fb",
+      "primary": "#ff71ce",
+      "accent": "#01cdfe",
+      "success": "#05ffa1",
+      "warning": "#fffb96",
+      "error": "#ff3c6e",
+      "info": "#b967ff",
+      "diffAdd": "#05ffa1",
+      "diffDelete": "#ff3c6e"
+    }
+  }
+}

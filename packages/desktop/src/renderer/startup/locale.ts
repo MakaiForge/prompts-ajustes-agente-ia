@@ -5,19 +5,22 @@ import { storedLocaleValue } from "./locale-value"
 // last answer in localStorage lets the shell mount without waiting for the port; the store is still
 // asked every launch and the copy refreshed, and the language provider hydrates from the store
 // itself, so a stale copy costs one visible switch, not a wrong language.
-const cacheKey = "opencode.desktop.language"
+const cacheKey = "makai.desktop.language"
+
+const legacyCacheKey = "opencode.desktop.language"
 
 export async function preloadStoredLocale(platform: Platform) {
   const fresh = Promise.resolve(platform.storage?.("opencode.global.dat").getItem("language")).then(
     (raw) => {
       localStorage.setItem(cacheKey, raw ?? "")
+      localStorage.removeItem(legacyCacheKey)
 
       return raw
     },
     () => undefined,
   )
 
-  const cached = localStorage.getItem(cacheKey)
+  const cached = localStorage.getItem(cacheKey) ?? localStorage.getItem(legacyCacheKey)
   const locale = storedLocale(cached ?? (await fresh))
 
   if (!locale) return

@@ -112,6 +112,7 @@ if [[ -f "$PANEL_THEME_FILE" ]]; then
 fi
 
 # Áudio: prefere o diretório portátil (XDG data); só usa o legado se o novo não existir.
+export MAKAICODE_DATA_DIR="${MAKAICODE_DATA_DIR:-$XDG_DATA_HOME/makai}"
 TTS_PORTABLE="$XDG_DATA_HOME/makai/tts"
 STT_PORTABLE="$XDG_DATA_HOME/makai/stt"
 if [[ -d "$TTS_PORTABLE" ]]; then

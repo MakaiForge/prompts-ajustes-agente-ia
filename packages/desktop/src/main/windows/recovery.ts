@@ -76,6 +76,12 @@ export const windowRecovery = Effect.gen(function* () {
         ),
       isDevToolsOpen,
       isDestroyed: () => win.isDestroyed(),
+      reload: () => {
+        if (win.isDestroyed() || win.webContents.isDestroyed()) return false
+
+        win.webContents.reload()
+        return true
+      },
       relaunch: options.relaunch,
       quit: () => app.quit(),
     })

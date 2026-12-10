@@ -96,6 +96,9 @@ const layer = Layer.effect(
       if (session.model) {
         const info = yield* find(session.model)
         if (info) return { info, variant: session.model.variant }
+        // session model missing/unavailable: fall back to an available model instead of bricking the chat
+        const fallback = yield* resolver.fallback()
+        if (fallback) return { info: fallback, variant: undefined }
         return yield* new ModelUnavailableError({ providerID: session.model.providerID, modelID: session.model.id })
       }
       const agent = (yield* agents.select(session.agent)).info?.model

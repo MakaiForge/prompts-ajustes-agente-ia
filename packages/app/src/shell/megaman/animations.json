@@ -1,0 +1,13 @@
+{
+  "idle": { "frames": [30, 31, 32], "fps": 4 },
+  "walk": { "frames": [66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79], "fps": 14 },
+  "jump": { "frames": [80, 81, 82, 83], "fps": 10 },
+  "fall": { "frames": [84, 85, 86, 87], "fps": 10 },
+  "dash": { "frames": [88, 89, 90, 91], "fps": 14 },
+  "airdash": { "frames": [163, 164, 165], "fps": 12 },
+  "wallslide": { "frames": [84, 85, 86, 87], "fps": 8 },
+  "walljump": { "frames": [124, 125, 126, 127, 128], "fps": 14 },
+  "charge": { "frames": [100, 101, 102], "fps": 14 },
+  "shoot": { "frames": [98, 99], "fps": 16 },
+  "shootCharged": { "frames": [100, 101, 102], "fps": 16 }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "dev-intel",
+  "version": "1.0.0",
+  "description": "Makai Development Intelligence: code/repo analysis, diagnostics, persistent memory, learning records, tool registry (read-only system access; writes only under MAKAICODE_DATA_DIR/dev-intel).",
+  "type": "stdio",
+  "command": "bun",
+  "args": [
+    "run",
+    "dev-intel-mcp.ts"
+  ],
+  "env": {
+    "MAKAICODE_DATA_DIR": "",
+    "MAKAICODE_CONFIG_DIR": ""
+  },
+  "tools": [
+    "dev_audit_project",
+    "dev_repo_map",
+    "dev_search_code",
+    "dev_search_symbols",
+    "dev_diagnostics",
+    "dev_fix_preview",
+    "dev_memory_put",
+    "dev_memory_get",
+    "dev_memory_list",
+    "dev_memory_search",
+    "dev_learning_record",
+    "dev_learning_list",
+    "dev_tool_registry",
+    "dev_tool_status"
+  ]
+}

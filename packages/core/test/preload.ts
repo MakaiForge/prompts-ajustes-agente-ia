@@ -14,14 +14,20 @@ if (!process.env.OPENCODE_TEST_HOME) {
 
   process.env.HOME = home
   process.env.OPENCODE_TEST_HOME = home
+  // Bun reads the passwd entry for os.homedir() and caches it at startup, so a later HOME change is
+  // invisible to it. Point it at the isolated home so tests that compare shell expansion of "~"
+  // against os.homedir() agree with the HOME every spawned shell inherits.
+  Object.defineProperty(os, "homedir", { value: () => home, configurable: true, writable: true })
   process.env.XDG_CONFIG_HOME = path.join(home, ".config")
   process.env.XDG_DATA_HOME = path.join(home, ".local", "share")
   process.env.XDG_CACHE_HOME = path.join(home, ".cache")
   process.env.XDG_STATE_HOME = path.join(home, ".local", "state")
-  process.env.OPENCODE_CONFIG_DIR = path.join(home, ".config", "opencode")
+  process.env.OPENCODE_CONFIG_DIR = path.join(home, ".config", "makai")
   delete process.env.OPENCODE_CONFIG
   delete process.env.OPENCODE_CONFIG_CONTENT
   process.env.TMPDIR = temporary
+  process.env.LC_ALL = "C"
+  process.env.LANG = "C"
   if (process.platform === "win32") {
     process.env.USERPROFILE = home
     process.env.TMP = temporary

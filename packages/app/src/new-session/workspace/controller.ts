@@ -1,7 +1,7 @@
 import { createEffect, createMemo, createResource, onCleanup } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useWorkspaceLocation } from "@/workspaces/location"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import { useData } from "@/runtime/server/current"
 import { useSettings } from "@/settings/model"
 import { useTabs } from "@/shell/tabs/tabs"

@@ -269,6 +269,7 @@ function normalizeSkills(input: Record<string, unknown>, encoded: Record<string,
 function normalizeMcp(input: Record<string, unknown>, encoded: Record<string, unknown>, diagnostics: Diagnostic[]) {
   const legacyServers: Record<string, unknown> = {}
   const nativeServers: Record<string, unknown> = {}
+  const mcpExtra: Record<string, unknown> = {}
   const timeout: Record<string, unknown> = {}
   if (isRecord(input.experimental) && own(input.experimental, "mcp_timeout")) {
     const value = decodeEncoded(
@@ -288,6 +289,13 @@ function normalizeMcp(input: Record<string, unknown>, encoded: Record<string, un
     if (isRecord(input.mcp)) {
       Object.entries(input.mcp).forEach(([name, value]) => {
         const path = ["mcp", name]
+        if (name === "lazy" || name === "autoBudget" || name === "router") {
+          const leaf = decodeValue(ConfigMCP.Info.fields[name], value, path, diagnostics)
+          if (leaf === undefined) return
+          if (isRecord(leaf) && !Object.keys(leaf).length) return
+          setOwn(mcpExtra, name, leaf)
+          return
+        }
         if (isEnabledOnlyMcp(value)) {
           diagnostics.push({ kind: "unsupported", path, message: "omitted enabled-only legacy MCP entry" })
           return
@@ -314,13 +322,14 @@ function normalizeMcp(input: Record<string, unknown>, encoded: Record<string, un
     }
   }
   const servers = mergeMaps(legacyServers, nativeServers, ["mcp", "servers"], diagnostics)
-  if (!Object.keys(servers).length && !Object.keys(timeout).length) {
+  if (!Object.keys(servers).length && !Object.keys(timeout).length && !Object.keys(mcpExtra).length) {
     if (isRecord(input.mcp) && !Object.keys(input.mcp).length) encoded.mcp = {}
     return
   }
   encoded.mcp = {
     ...(Object.keys(timeout).length ? { timeout } : {}),
     ...(Object.keys(servers).length ? { servers } : {}),
+    ...mcpExtra,
   }
 }
 

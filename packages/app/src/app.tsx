@@ -1,4 +1,5 @@
 import "@/index.css"
+import "@/shell/makai-theme.css"
 import { VoiceProvider } from "@/voice/context"
 import { VoiceOverlay } from "@/voice/composer"
 import { DialogProvider } from "@opencode/ui/context/dialog"
@@ -89,7 +90,7 @@ export function AppBaseProviders(
     <MetaProvider>
       <Title>Makai Coder</Title>
       <Font />
-      <ThemeProvider defaultTheme="mytheme" onThemeApplied={(mode, scheme) => props.onThemeApplied?.(mode, scheme)}>
+      <ThemeProvider defaultTheme="oc-2" onThemeApplied={(mode, scheme) => props.onThemeApplied?.(mode, scheme)}>
         <LanguageProvider locale={props.locale} onNativeTranslations={props.onNativeTranslations}>
           <UiI18nBridge>
             <ErrorBoundary

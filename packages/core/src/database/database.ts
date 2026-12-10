@@ -45,6 +45,15 @@ const databaseLayer = (lock: Effect.Effect<Semaphore.Semaphore>, legacyCredentia
         yield* db.run("PRAGMA synchronous = NORMAL")
         yield* db.run("PRAGMA busy_timeout = 5000")
         yield* db.run("PRAGMA cache_size = -64000")
+        // Checkpoint every ~1 MiB instead of SQLite's 1000-page (~4 MiB) default, and let the
+        // WAL file shrink back after a checkpoint instead of staying at its high-water mark.
+        // Long readers can still delay a passive checkpoint, so the WAL is bounded, not unbounded.
+        yield* db.run("PRAGMA wal_autocheckpoint = 256")
+        yield* db.run("PRAGMA journal_size_limit = 4194304")
+        // Keep the write-ahead log bounded: checkpoint every 256 pages (~1 MB) and let extra WAL pages from long
+        // reader snapshots be truncated back to this size, so a busy server never accumulates a multi-MB -wal file.
+        yield* db.run("PRAGMA wal_autocheckpoint = 256")
+        yield* db.run("PRAGMA journal_size_limit = 4194304")
       }
       // Durable Object SQLite always enforces foreign keys and rejects the pragma.
       if (supportsForeignKeyToggle && !durableObject) yield* db.run("PRAGMA foreign_keys = ON")

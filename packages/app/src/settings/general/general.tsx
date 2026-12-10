@@ -179,22 +179,36 @@ const BackgroundActivitySetting = () => {
   ])
 
   return (
-    <SettingsRow
-      title={language.t("settings.timeline.row.backgroundActivity.title")}
-      description={language.t("settings.timeline.row.backgroundActivity.description")}
-    >
-      <Select
-        data-action="settings-background-activity"
-        aria-label={language.t("settings.timeline.row.backgroundActivity.title")}
-        options={options()}
-        current={options().find((option) => option.value === settings.general.backgroundActivity())}
-        value={(option) => option.value}
-        label={(option) => option.label}
-        placement="bottom-end"
-        gutter={6}
-        onSelect={(option) => option && settings.general.setBackgroundActivity(option.value)}
-      />
-    </SettingsRow>
+    <>
+      <SettingsRow
+        title={language.t("settings.timeline.row.backgroundActivity.title")}
+        description={language.t("settings.timeline.row.backgroundActivity.description")}
+      >
+        <Select
+          data-action="settings-background-activity"
+          aria-label={language.t("settings.timeline.row.backgroundActivity.title")}
+          options={options()}
+          current={options().find((option) => option.value === settings.general.backgroundActivity())}
+          value={(option) => option.value}
+          label={(option) => option.label}
+          placement="bottom-end"
+          gutter={6}
+          onSelect={(option) => option && settings.general.setBackgroundActivity(option.value)}
+        />
+      </SettingsRow>
+      <SettingsRow
+        title={language.t("settings.timeline.row.activityEffects.title")}
+        description={language.t("settings.timeline.row.activityEffects.description")}
+      >
+        <Switch
+          checked={settings.general.activityEffects()}
+          onChange={(checked) => settings.general.setActivityEffects(checked)}
+          hideLabel
+        >
+          {language.t("settings.timeline.row.activityEffects.title")}
+        </Switch>
+      </SettingsRow>
+    </>
   )
 }
 

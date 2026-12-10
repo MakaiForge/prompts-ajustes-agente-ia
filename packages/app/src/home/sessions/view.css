@@ -25,6 +25,30 @@
   }
 }
 
+/* A running session's row gets a soft accent glow and a breathing ring, so the chats doing work in the
+   background stand out in the list instead of looking idle. */
+[data-component="home-session-row-container"]:has([data-component="activity-ring"][data-running="true"]) {
+  background: color-mix(in srgb, var(--v2-icon-icon-accent) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-icon-icon-accent) 22%, transparent);
+}
+
+[data-component="activity-ring"][data-running="true"] {
+  color: var(--v2-icon-icon-accent);
+  animation: makai-row-ring 1.4s ease-in-out infinite;
+}
+
+@keyframes makai-row-ring {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-component="activity-ring"][data-running="true"] {
+    animation: none;
+  }
+}
+
 /* The highlight sweeps in reading direction. */
 [data-component="home-session-skeleton"] {
   opacity: 0;

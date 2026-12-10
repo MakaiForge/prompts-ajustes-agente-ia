@@ -54,9 +54,12 @@ let active: ReturnType<typeof fixture>
 
 mock.module("@solidjs/router", () => ({ useParams: () => active.state.route }))
 
-mock.module("@/runtime/server/current", () => ({ useData: () => active.data }))
+mock.module("@/runtime/server/current", () => ({
+  useData: () => active.data,
+  useServer: () => ({ conn: {}, key: "selection-test", isLocal: true, ctx: { data: active.data, sdk: active.sdk }, health: undefined }),
+}))
 
-mock.module("@/runtime/server/client", () => ({ useServerSDK: () => active.sdk }))
+mock.module("@/runtime/server/server-sdk", () => ({ useServerSDK: () => active.sdk }))
 
 mock.module("@/runtime/server/runtime", () => ({ useGlobal: () => ({ models: active.preferences }) }))
 

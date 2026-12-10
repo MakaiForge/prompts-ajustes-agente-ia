@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 
 import { $ } from "bun"
+import { spawnSync } from "node:child_process"
 import { rm } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -8,6 +9,10 @@ import { bundledModelsSnapshot, modelsSnapshotPlugin } from "./models-snapshot"
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)))
 
+
+
+const guard = spawnSync(process.execPath, ["script/compaction-guard.ts"], { stdio: "inherit" })
+if (guard.status !== 0) process.exit(guard.status ?? 1)
 await rm("dist", { recursive: true, force: true })
 await $`bun tsc -p tsconfig.build.json`
 

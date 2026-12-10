@@ -278,6 +278,14 @@ export const clientSettings: Entry<SettingsRootTab>[] = [
   },
   {
     tab: "notifications",
+    label: "settings.general.sounds.dictate.title",
+    target: "settings-sounds-dictate",
+    section: "settings.general.section.sounds",
+    description: "settings.general.sounds.dictate.description",
+    keywords: "sound audio dictate microphone recording",
+  },
+  {
+    tab: "notifications",
     label: "settings.general.sounds.interface.title",
     target: "settings-sounds-interface",
     section: "settings.general.section.sounds",

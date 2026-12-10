@@ -12,6 +12,7 @@ import opencode from "./assets/v2/makai.json" with { type: "json" }
 import makaicode from "./assets/v2/makaicode.json" with { type: "json" }
 import makaicode2 from "./assets/v2/makaicode2.json" with { type: "json" }
 import mytheme from "./assets/mytheme.json" with { type: "json" }
+import opencodeOriginal from "./assets/opencode.json" with { type: "json" }
 
 export { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 
@@ -58,6 +59,9 @@ function listThemes(): Record<string, ThemeDocumentSource> {
   const themes: Record<string, ThemeDocumentSource> = {
     ...DEFAULT_THEMES,
     makai: mytheme,
+    "makai-v2": getMakaiTheme(),
+    opencode: opencodeOriginal,
+    "opencode-classic": getMakaiClassicTheme(),
     "makai-classic": getMakaiClassicTheme(),
     makaicode: getMakaicodeTheme(),
     mytheme,
@@ -65,7 +69,7 @@ function listThemes(): Record<string, ThemeDocumentSource> {
   }
   return {
     ...themes,
-    system: systemTheme ?? themes.system ?? themes.makai,
+    system: systemTheme ?? themes.system ?? themes.opencode,
   }
 }
 

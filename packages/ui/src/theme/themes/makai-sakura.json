@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Makai Sakura",
+  "id": "makai-sakura",
+  "light": {
+    "palette": {
+      "neutral": "#fff5f7",
+      "ink": "#4a1d2c",
+      "primary": "#ff8fab",
+      "accent": "#c084fc",
+      "success": "#86efac",
+      "warning": "#fcd34d",
+      "error": "#fb7185",
+      "info": "#a5b4fc",
+      "diffAdd": "#86efac",
+      "diffDelete": "#fb7185"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#1f0d14",
+      "ink": "#ffe4ec",
+      "primary": "#ff8fab",
+      "accent": "#c084fc",
+      "success": "#86efac",
+      "warning": "#fcd34d",
+      "error": "#fb7185",
+      "info": "#a5b4fc",
+      "diffAdd": "#86efac",
+      "diffDelete": "#fb7185"
+    }
+  }
+}

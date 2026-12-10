@@ -264,7 +264,7 @@ export async function mockHome(page: Page, input: { server: string; count: numbe
 export function installProjects(page: Page, projects: string[]) {
   return page.addInitScript((projects) => {
     localStorage.setItem(
-      "opencode.global.dat:server",
+      "makai.global.dat:server",
       JSON.stringify({
         projects: { local: projects.map((worktree, index) => ({ worktree, expanded: index === 0 })) },
         lastProject: { local: projects[0] },

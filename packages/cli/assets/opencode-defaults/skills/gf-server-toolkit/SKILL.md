@@ -71,6 +71,9 @@ pessoal seguem com caminho fixo.
 3. **Encoding ISO-8859-1.** Os `.ini`/DB do GF não são UTF-8. Use as ferramentas
    (`colunas_ini.py`, `light_tool.py`, `preencher_src_itens.py`,
    `montar_db_pt_761.py`); não edite com `sed`/editor UTF-8.
+   **Collection (C_/S_Collection) é Big5 na leitura**: nome PT só em ASCII sem
+   acento, nunca split por byte cru (`|` pode ser 2º byte de ideograma), e troque só
+   o trecho exato sem mudar a contagem de tokens. Ver `docs/01-fundamentos/98-*`.
 4. **Não misture 750/750v/761.** O `gf761_tool.py` recusa por md5; não force.
    Para o EXE, siga a skill `gf-761-toolkit`.
 5. **Escrita exige confirmação.** O dispatcher bloqueia `write`, `build` e

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Makai Cyberpunk",
+  "id": "makai-cyberpunk",
+  "light": {
+    "palette": {
+      "neutral": "#eef7ff",
+      "ink": "#0a1a2f",
+      "primary": "#00f0ff",
+      "accent": "#ff2bd6",
+      "success": "#39ff14",
+      "warning": "#ffd400",
+      "error": "#ff2b5e",
+      "info": "#00b3ff",
+      "diffAdd": "#39ff14",
+      "diffDelete": "#ff2b5e"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#05060f",
+      "ink": "#d8f6ff",
+      "primary": "#00f0ff",
+      "accent": "#ff2bd6",
+      "success": "#39ff14",
+      "warning": "#ffd400",
+      "error": "#ff2b5e",
+      "info": "#00b3ff",
+      "diffAdd": "#39ff14",
+      "diffDelete": "#ff2b5e"
+    }
+  }
+}

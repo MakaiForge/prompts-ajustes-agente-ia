@@ -178,7 +178,8 @@ describe("DatabaseMigration", () => {
         .nothrow()
       expect(result.exitCode, result.stderr.toString()).toBe(0)
       expect(result.stdout.toString()).toContain("No schema changes, nothing to migrate")
-    }, 30_000)
+      // The check bootstraps two drizzle configs; on slower disks it takes ~24s even warm, so 30s flakes.
+    }, 120_000)
   }
 
   test("bootstraps the current schema and records the migration registry", async () => {

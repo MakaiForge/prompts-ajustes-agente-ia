@@ -1,6 +1,6 @@
 import type { Accessor } from "solid-js"
 import { useServer } from "@/runtime/server/current"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import { createApiForServer } from "@/runtime/server/api"
 import { uuid } from "@opencode/util/uuid"
 import { useWorkspaceLocation } from "@/workspaces/location"

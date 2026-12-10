@@ -35,7 +35,7 @@ export function restoredActivity(saved: Stored) {
 
 /** Tab URLs and focus per `${server}\n${session}`, imported once from the desktop's own `opencode.browser.dat` rows. */
 export function createBrowserRestoreStore(storage: BuiltinMainStorage) {
-  const from = (key: string): MainStoreFrom => ({ state: ["opencode.browser.dat", key] })
+  const from = (key: string): MainStoreFrom => ({ state: ["makai.browser.dat", key] })
   const open = (key: string) => storage.store(`restore:${key}`, { schema: Stored, initial: empty, from: from(key) })
 
   const stores = new Map<string, ReturnType<typeof open>>()

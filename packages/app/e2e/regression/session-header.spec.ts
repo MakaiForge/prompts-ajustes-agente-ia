@@ -604,7 +604,7 @@ test.describe("location", () => {
         seed: {
           storage: {
             ...reviewTabs(worktree, "ses_location"),
-            "opencode.global.dat:plugin.file.app": { app: app.id },
+            "makai.global.dat:plugin.file.app": { app: app.id },
           },
         },
       })
@@ -646,7 +646,7 @@ test.describe("location", () => {
     const mock = await mockWorkspace(page, {
       ...workspace,
       seed: {
-        storage: { ...reviewTabs(worktree, "ses_location"), "opencode.global.dat:plugin.file.app": { app: "vscode" } },
+        storage: { ...reviewTabs(worktree, "ses_location"), "makai.global.dat:plugin.file.app": { app: "vscode" } },
       },
     })
 

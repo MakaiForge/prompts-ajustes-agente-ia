@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@opencode/evals",
+  "version": "2.4.2",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./runner": "./src/runner.ts",
+    "./scenario": "./src/scenario.ts",
+    "./report": "./src/report.ts",
+    "./senders/local": "./src/senders/local.ts",
+    "./senders/openai-compatible": "./src/senders/openai-compatible.ts"
+  },
+  "scripts": {
+    "test": "bun test --only-failures",
+    "typecheck": "tsc --noEmit",
+    "eval:example": "bun run src/cli.ts scenarios/example.eval.ts",
+    "eval:local": "bun run src/cli.ts scenarios/local-model.eval.ts"
+  },
+  "devDependencies": {
+    "@tsconfig/bun": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:"
+  }
+}

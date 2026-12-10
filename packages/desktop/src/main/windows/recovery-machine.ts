@@ -7,6 +7,18 @@ export const SAMPLE_PERIOD_MS = 15_000
 /** Bounds a debug-log export, so a hung export never leaves the window without a recovery prompt. */
 export const EXPORT_TIMEOUT_MS = 30_000
 
+/** Base delay before a soft reload of a crashed renderer; it doubles per attempt, capped at the max. */
+export const RESURRECT_BASE_MS = 2_000
+
+/** Longest wait between soft-reload attempts. */
+export const RESURRECT_MAX_MS = 30_000
+
+/** Soft reloads tried before falling back to a full app relaunch. */
+export const RESURRECT_RELOADS = 3
+
+/** Delay before the full relaunch that follows the last soft reload. */
+export const RELAUNCH_DELAY_MS = 5_000
+
 export type RecoveryAction = "relaunch" | "export-logs" | "keep-waiting" | "quit"
 
 /** What went wrong with the renderer. A higher-priority incident replaces a lower one: terminated > load-failed > unresponsive. */
@@ -77,6 +89,8 @@ export type RecoveryEvent =
   | { readonly type: "sample.collected"; readonly attempt: number; readonly stack: string | undefined }
   | { readonly type: "sample.failed"; readonly attempt: number; readonly error: unknown }
   | { readonly type: "sample.window-elapsed"; readonly attempt: number }
+  | { readonly type: "resurrect.reload"; readonly attempt: number }
+  | { readonly type: "resurrect.relaunch"; readonly attempt: number }
   | { readonly type: "window.closed" }
 
 export type RecoveryErrorKind = "dialog" | "export" | "export-timeout" | "sample" | "command"
@@ -96,6 +110,9 @@ export type RecoveryCommand =
   | { readonly type: "collect-sample"; readonly attempt: number }
   | { readonly type: "flush-samples"; readonly samples: ReadonlyMap<string, number> }
   | ({ readonly type: "log-error" } & RecoveryFailure)
+  | { readonly type: "start-resurrect"; readonly attempt: number; readonly delay: number; readonly relaunch: boolean }
+  | { readonly type: "cancel-resurrect" }
+  | { readonly type: "reload" }
   | { readonly type: "relaunch" }
   | { readonly type: "quit" }
 
@@ -170,6 +187,10 @@ export function transitionRecovery(state: RecoveryState, event: RecoveryEvent): 
     case "sample.failed":
     case "sample.window-elapsed":
       return sample(state, event)
+
+    case "resurrect.reload":
+    case "resurrect.relaunch":
+      return resurrect(state, event)
   }
 }
 
@@ -206,7 +227,10 @@ function close(state: Exclude<RecoveryState, { status: "closed" }>): RecoveryTra
 
   if (state.status === "exporting") return { state: CLOSED, commands: [{ type: "cancel-export-timeout" }] }
 
-  return { state: CLOSED, commands: [...stopSample(state.sample), { type: "close-dialog", attempt: state.attempt }] }
+  return {
+    state: CLOSED,
+    commands: [...stopSample(state.sample), { type: "cancel-resurrect" }, { type: "close-dialog", attempt: state.attempt }],
+  }
 }
 
 // A new incident opens its dialog unless an incident of the same or higher priority is already being handled.
@@ -392,6 +416,7 @@ function open(
     },
     commands: [
       ...commands,
+      ...resurrectCommand(incident, dialog),
       ...(sampling
         ? [
             { type: "start-sample-tick", attempt: attempt + 1 } as const,
@@ -401,6 +426,33 @@ function open(
       { type: "reveal" },
       { type: "open-dialog", attempt: dialog },
     ],
+  }
+}
+
+// A dead renderer (crash or failed load) schedules a soft reload, then a full relaunch after the last attempt.
+// A hang is not scheduled: the sampler and the Keep Waiting dialog handle it.
+function resurrectCommand(incident: RecoveryIncident, attempt: number): RecoveryCommand[] {
+  if (incident.kind === "unresponsive") return []
+
+  const reloads = Math.min(attempt - 1, RESURRECT_RELOADS)
+  const delay = reloads < RESURRECT_RELOADS ? RESURRECT_BASE_MS * 2 ** reloads : RELAUNCH_DELAY_MS
+
+  return [{ type: "start-resurrect", attempt, delay, relaunch: reloads >= RESURRECT_RELOADS }]
+}
+
+function resurrect(
+  state: Exclude<RecoveryState, { status: "closed" }>,
+  event: Extract<RecoveryEvent, { type: "resurrect.reload" | "resurrect.relaunch" }>,
+): RecoveryTransition {
+  if (state.status !== "dialog" || state.attempt !== event.attempt) return unchanged(state)
+
+  if (event.type === "resurrect.relaunch") return { state: CLOSED, commands: [...stopSample(state.sample), { type: "relaunch" }] }
+
+  // Close the dialog and go idle: a crash after the reload opens a fresh dialog one attempt later, so the
+  // backoff doubles each cycle instead of being ignored as a same-priority incident.
+  return {
+    state: idle(state.attempt),
+    commands: [...stopSample(state.sample), { type: "close-dialog", attempt: state.attempt }, { type: "reload" }],
   }
 }
 
@@ -424,7 +476,7 @@ function unchanged(state: RecoveryState): RecoveryTransition {
   return { state, commands: [] }
 }
 
-type RecoveryTimer = "tick" | "window" | "export"
+type RecoveryTimer = "tick" | "window" | "export" | "resurrect"
 
 type RecoveryDriverHandles = {
   timers: Record<RecoveryTimer, ReturnType<typeof setTimeout> | undefined>
@@ -443,13 +495,15 @@ export function createRecoveryDriver(input: {
   readonly logError: (failure: RecoveryFailure) => void
   readonly isDevToolsOpen: () => boolean
   readonly isDestroyed: () => boolean
+  /** Soft-recovers the window without restarting the app; false when the window cannot be reloaded. */
+  readonly reload: () => boolean
   readonly relaunch: () => void
   readonly quit: () => void
 }) {
   const current = { state: initialRecoveryState() }
 
   const handles: RecoveryDriverHandles = {
-    timers: { tick: undefined, window: undefined, export: undefined },
+    timers: { tick: undefined, window: undefined, export: undefined, resurrect: undefined },
     dialog: undefined,
   }
 
@@ -556,6 +610,22 @@ export function createRecoveryDriver(input: {
 
       case "log-error":
         return input.logError(command)
+
+      case "start-resurrect":
+        return arm("resurrect", command.delay, () =>
+          command.relaunch
+            ? { type: "resurrect.relaunch", attempt: command.attempt }
+            : { type: "resurrect.reload", attempt: command.attempt },
+        )
+
+      case "cancel-resurrect":
+        return disarm("resurrect")
+
+      case "reload":
+        // A window that cannot reload falls back to the full relaunch the countdown was heading to.
+        if (!input.reload()) input.relaunch()
+
+        return
 
       case "relaunch":
         return input.relaunch()

@@ -1,5 +1,6 @@
 import { useI18n } from "@opencode/ui/context/i18n"
-import { createMemo, Match, Show, Switch, type Component } from "solid-js"
+import { createEffect, createMemo, createSignal, Match, onCleanup, Show, Switch, type Component } from "solid-js"
+import { formatElapsed } from "../../tools/elapsed"
 import { Dynamic } from "solid-js/web"
 import { GenericTool } from "../../components/basic-tool"
 import { useData } from "../../context"
@@ -45,6 +46,20 @@ export function ToolDisplay(
 ) {
   const data = useData()
   const i18n = useI18n()
+  const pending = () => props.status === "streaming" || props.status === "running"
+  const [now, setNow] = createSignal(Date.now())
+  createEffect(() => {
+    if (!pending()) return
+    setNow(Date.now())
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    onCleanup(() => clearInterval(timer))
+  })
+  const elapsed = createMemo(() => {
+    if (props.tool === "shell" || !pending()) return ""
+    const started = props.time?.ran ?? props.time?.created
+    if (started === undefined) return ""
+    return formatElapsed((now() - started) / 1000, i18n)
+  })
 
   if (props.tool === "todowrite") return null
   const hideQuestion = () => props.tool === "question" && (props.status === "streaming" || props.status === "running")
@@ -71,6 +86,9 @@ export function ToolDisplay(
   return (
     <Show when={!hideQuestion()}>
       <div data-component="tool-part-wrapper" data-timeline-part-id={props.id}>
+        <Show when={elapsed()}>
+          {(value) => <div data-slot="tool-elapsed">{value()}</div>}
+        </Show>
         <Switch>
           <Match when={stopped()}>
             {(stopped) => <Dynamic component={render()} {...props} output={stopped().output} />}

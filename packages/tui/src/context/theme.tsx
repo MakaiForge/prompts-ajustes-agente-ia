@@ -121,7 +121,7 @@ type ThemeContextValue = {
 const [store, setStore] = createStore<State>({
   mode: "dark",
   lock: undefined,
-  active: "makai",
+  active: "opencode",
   ready: false,
 })
 const [themeSources, setThemeSources] = createSignal(allThemes())
@@ -144,7 +144,7 @@ const themeContext = createSimpleContext({
         const mode = lock ?? renderer.themeMode ?? props.mode
         draft.mode = mode
         draft.lock = lock
-        draft.active = config.theme?.name || "makai"
+        draft.active = config.theme?.name || "opencode"
         draft.ready = false
       }),
     )
@@ -153,7 +153,7 @@ const themeContext = createSimpleContext({
       on(
         () => config.theme?.name,
         (name) => {
-          const theme = name || "makai"
+          const theme = name || "opencode"
           if (store.active === theme) return
           setStore("active", theme)
           if (theme === "system") refreshPalette()
@@ -177,7 +177,7 @@ const themeContext = createSimpleContext({
         .then((themes) => {
           setCustomThemes(themes)
         })
-        .catch(() => setStore("active", "makai"))
+        .catch(() => setStore("active", "opencode"))
     }
 
     onMount(() => {
@@ -307,22 +307,22 @@ const themeContext = createSimpleContext({
     })
 
     const available = themeSources
-    // "makai2" was the new theme's name before it became "makai".
-    const alias = (name: string) => (name === "makai" ? "makai" : name)
+    // "makai2" was the new theme's name before it became "opencode".
+    const alias = (name: string) => (name === "makai2" && !available().makai2 ? "opencode" : name)
     const has = (name: string) => Boolean(name) && available()[alias(name)] !== undefined
 
     const initStarted = performance.now()
     const selected = createMemo(() => {
       const sources = available()
       const active = alias(store.active)
-      const name = sources[active] ? active : "makai"
+      const name = sources[active] ? active : "opencode"
       try {
         return loadTheme(sources[name], name, store.mode, newDesigns())
       } catch (error) {
-        if (name === "makai") throw error
+        if (name === "opencode") throw error
         themeErrors.emit(name, error)
-        setStore("active", "makai")
-        return loadTheme(sources.makai, "makai", store.mode, newDesigns())
+        setStore("active", "opencode")
+        return loadTheme(sources.opencode, "opencode", store.mode, newDesigns())
       }
     })
     const modes = () => selected().modes

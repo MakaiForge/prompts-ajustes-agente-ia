@@ -36,13 +36,13 @@ export function useSessionTabAvatarState(
   )
 
   const loading = createMemo(() => {
-    const data = serverCtx()?.data
+    const ctx = serverCtx()
 
-    if (!data) return false
+    if (!ctx) return false
 
     if (needsAttention()) return false
 
-    return running(data, sessionId(), !!root?.())
+    return running(ctx.data, sessionId(), !!root?.()) || backgroundRunning(ctx.data, sessionId(), !!root?.())
   })
 
   return { unread, loading, attention: needsAttention }
@@ -92,6 +92,14 @@ function attention(ctx: ServerCtx, sessionId: string, root: boolean, autoApprove
   const requests = sessionRequests(ctx, sessionId, root, autoApprove)
 
   return !!requests.permission || !!requests.form
+}
+
+// A session also shows activity while a shell it started runs in the background: the session itself may be idle
+// between turns, but the work is still going (a background script, a long command, a subagent job).
+function backgroundRunning(data: ServerData, sessionId: string, root: boolean) {
+  const ids = root ? new Set([sessionId, ...data.session.family(sessionId)]) : new Set([sessionId])
+
+  return data.shell.list().some((shell) => shell.status === "running" && ids.has(shell.metadata.sessionID))
 }
 
 // A root runs while any session in its family is busy.

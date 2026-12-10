@@ -27,7 +27,7 @@ import {
   type FileContentState,
 } from "./content-machine"
 import { createFileViewCache } from "./view-cache"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import { useData, useServer } from "@/runtime/server/current"
 import { formatServerError } from "@/runtime/server/errors"
 import { createFileTreeStore } from "./tree-store"

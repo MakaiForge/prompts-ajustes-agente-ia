@@ -1,6 +1,6 @@
 import { createSimpleContext } from "@opencode/ui/context"
 import { useLocation, useNavigate } from "@solidjs/router"
-import { createMemo, createSignal, onCleanup, untrack } from "solid-js"
+import { createMemo, createSignal, onCleanup, untrack, useContext } from "solid-js"
 import type { SessionInfo } from "@opencode/client/promise"
 import { usePlatform } from "@/runtime/platform/platform"
 import type { ServerCtx } from "@/runtime/server/runtime"
@@ -17,7 +17,7 @@ import {
   type VoiceCallEvent,
 } from "./call-machine"
 
-export const { provider: VoiceProvider, use: useVoice } = createSimpleContext({
+const voiceContext = createSimpleContext({
   name: "Voice",
   init: () => {
     const platform = usePlatform()
@@ -150,3 +150,13 @@ export const { provider: VoiceProvider, use: useVoice } = createSimpleContext({
     }
   },
 })
+
+export const VoiceProvider = voiceContext.provider
+
+export const useVoice = voiceContext.use
+
+/**
+ * The voice context when a provider is above, undefined otherwise. The composer and the overlay use this so a
+ * hot-reload that re-renders them outside the provider degrades to no call UI instead of crashing the app.
+ */
+export const useVoiceOptional = () => useContext(voiceContext.context)

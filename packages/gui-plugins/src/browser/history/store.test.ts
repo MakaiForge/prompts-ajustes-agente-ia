@@ -169,9 +169,9 @@ test("the pages a window kept before the store existed come over once, web pages
 })
 
 test.each([
-  ["opencode.global.dat\nplugin.browser.history"],
+  ["makai.global.dat\nplugin.browser.history"],
   // Where builds before the plugin rename kept the list.
-  ["opencode.global.dat\nextension.browser.history"],
+  ["makai.global.dat\nextension.browser.history"],
 ])("the windows' list is read from %p, where every window stores it, and stays theirs", (home) => {
   const listed = { visits: [{ url: "https://kept.test/", title: "Kept", icon: "data:image/png;base64,AAAA" }] }
   const removed: [string, boolean][] = []

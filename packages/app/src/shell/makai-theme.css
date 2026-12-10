@@ -1,0 +1,364 @@
+/* Per-theme character layered on the UI chrome only: menus, panels and focus rings get the neon
+   edge. Nothing here paints over the wallpaper background, so the photo behind the app is never
+   dimmed or obscured, in any theme. */
+
+:root[data-theme^="makai-"] {
+  --makai-neon: var(--v2-text-text-accent);
+  --makai-neon-soft: color-mix(in srgb, var(--v2-text-text-accent) 40%, transparent);
+}
+
+/* Neon focus ring for every Makai theme. */
+/* Pop-ups read as this app's notifications: a thin accent edge on the toast plate. */
+/* SAFETY: the app renders the toast plate as ".toast-v2", the class the ui toast sets. */
+:root[data-theme^="makai-"] .toast-v2 {
+  box-shadow:
+    var(--v2-elevation-floating),
+    0 0 0 1px color-mix(in srgb, var(--v2-icon-icon-accent) 45%, transparent);
+}
+
+:root[data-theme^="makai-"] *:focus-visible {
+  outline-color: var(--makai-neon);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 1px var(--makai-neon-soft),
+    0 0 12px var(--makai-neon-soft);
+}
+
+/* Menus and popovers carry the theme's neon edge, not the background. */
+:root[data-theme^="makai-"] [data-component="menu-v2-content"] {
+  border-color: var(--makai-neon-soft);
+  box-shadow:
+    var(--shadow-md),
+    0 0 18px var(--makai-neon-soft);
+}
+
+/* The home panel gets a glow border per theme, still fully transparent behind. */
+:root[data-theme="makai-vaporwave"] [data-slot="home-panel"] {
+  box-shadow:
+    var(--v2-elevation-raised),
+    0 0 0 1px color-mix(in srgb, #ff6ec7 45%, transparent),
+    0 0 32px color-mix(in srgb, #ff6ec7 22%, transparent);
+}
+
+:root[data-theme="makai-synthwave"] [data-slot="home-panel"] {
+  box-shadow:
+    var(--v2-elevation-raised),
+    0 0 0 1px color-mix(in srgb, #ff2a6d 45%, transparent),
+    0 0 32px color-mix(in srgb, #05d9e8 22%, transparent);
+}
+
+:root[data-theme="makai-sakura"] [data-slot="home-panel"] {
+  box-shadow:
+    var(--v2-elevation-raised),
+    0 0 0 1px color-mix(in srgb, #ff8fab 45%, transparent),
+    0 0 32px color-mix(in srgb, #c084fc 20%, transparent);
+}
+
+:root[data-theme="makai-neon"] [data-slot="home-panel"] {
+  box-shadow:
+    var(--v2-elevation-raised),
+    0 0 0 1px color-mix(in srgb, #22c55e 45%, transparent),
+    0 0 32px color-mix(in srgb, #a3e635 22%, transparent);
+}
+
+:root[data-theme="makai-void"] [data-slot="home-panel"] {
+  box-shadow:
+    var(--v2-elevation-raised),
+    0 0 0 1px color-mix(in srgb, #8b5cf6 45%, transparent),
+    0 0 32px color-mix(in srgb, #ec4899 20%, transparent);
+}
+
+:root[data-theme="makai-matrix"] [data-slot="home-panel"] {
+  box-shadow:
+    var(--v2-elevation-raised),
+    0 0 0 1px color-mix(in srgb, #22ff70 40%, transparent),
+    0 0 32px color-mix(in srgb, #22ff70 22%, transparent);
+}
+
+/* The sidebar toggle and header actions get 10px more presence and pick up the theme accent.
+   The icon-button's own size stays the base; this only grows this one control. */
+/* The toggle carries the accent at rest, with a soft tinted plate, so it reads as a control and not as a stray glyph. */
+.makai-sidebar-toggle[data-component="icon-button-v2"] {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 8px;
+  color: var(--v2-icon-icon-accent);
+  background-color: color-mix(in srgb, var(--v2-icon-icon-accent) 12%, transparent);
+}
+
+.makai-sidebar-toggle[data-component="icon-button-v2"]:hover {
+  color: var(--v2-icon-icon-accent-hover);
+  background-color: color-mix(in srgb, var(--v2-icon-icon-accent) 24%, transparent);
+}
+
+.makai-sidebar-toggle[data-component="icon-button-v2"]:hover svg {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--v2-icon-icon-accent) 60%, transparent));
+}
+
+/* Falling particles: only a few absolutely-positioned spans, painted on a transparent layer.
+   No background is drawn, so the wallpaper is never dimmed. */
+.makai-particles {
+  position: fixed;
+  inset: 0;
+  /* Behind the interface: it sits above the wallpaper canvas (z-[-1]) and below every panel, so the
+     rain and petals show on the margins while text stays on top. At z-index 0 it painted OVER the
+     whole app and the theme looked like it was not applied. */
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.makai-petal {
+  position: absolute;
+  top: -1.5em;
+  font-family: monospace;
+  line-height: 1;
+  will-change: transform;
+  animation: makai-fall linear infinite;
+}
+
+/* Matrix: packed columns of falling glyphs with a bright head that cycles glyphs by itself. */
+.makai-matrix-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Night-sky scenes (stars, moon, shooting stars, clouds): one transparent canvas, like the rain. */
+.makai-sky-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+:root[data-theme="makai-sakura"] .makai-petal {
+  color: #ffb3c6;
+  font-size: 16px;
+  opacity: 0.72;
+  text-shadow: 0 0 6px color-mix(in srgb, #ffb3c6 45%, transparent);
+}
+
+/* Sakura night sky: a soft moon, twinkling stars and a light rain behind the petals. */
+.makai-moon,
+.makai-stars,
+.makai-rain {
+  display: none;
+}
+
+:root[data-theme="makai-sakura"] .makai-moon {
+  display: block;
+  position: absolute;
+  top: 8%;
+  right: 10%;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7ef 0%, #ffe9d6 45%, #ffd6c2 70%, transparent 72%);
+  box-shadow: 0 0 60px 18px color-mix(in srgb, #ffe9d6 30%, transparent);
+  opacity: 0.8;
+}
+
+:root[data-theme="makai-sakura"] .makai-stars {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 42%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 44% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 61% 33%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 76% 21%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 47%, #fff 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 18% 63%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 71%, #fff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 70% 58%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 36% 86%, #fff 50%, transparent 51%);
+  opacity: 0.5;
+  animation: makai-twinkle 4s ease-in-out infinite alternate;
+}
+
+:root[data-theme="makai-sakura"] .makai-rain {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    100deg,
+    transparent 0 14px,
+    color-mix(in srgb, #cfe8ff 14%, transparent) 14px 15px,
+    transparent 15px 30px
+  );
+  background-size: 30px 60px;
+  opacity: 0.18;
+  animation: makai-drizzle 0.6s linear infinite;
+}
+
+@keyframes makai-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.65;
+  }
+}
+
+@keyframes makai-drizzle {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -6px 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="makai-sakura"] .makai-stars,
+  :root[data-theme="makai-sakura"] .makai-rain {
+    animation: none;
+  }
+}
+
+@keyframes makai-fall {
+  from {
+    transform: translateY(-2em) rotate(0deg);
+  }
+  to {
+    transform: translateY(105vh) rotate(220deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .makai-petal {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Text opacity, as an appearance option: it dims the message text and the reasoning, not the UI chrome. */
+:root[data-theme^="makai-"] [data-component="text-part"] [data-component="markdown"],
+:root[data-theme^="makai-"] [data-component="reasoning-part"] [data-component="markdown"] {
+  opacity: var(--makai-text-opacity, 1);
+}
+
+/* Chat-only transparency: the user's message bubble and the model's reasoning have their own sliders,
+   independent of the wallpaper, because they are not surfaces the wallpaper remap covers. */
+[data-slot="user-message-text"] {
+  background: color-mix(
+    in srgb,
+    var(--v2-background-bg-layer-02) var(--makai-message-opacity, 100%),
+    transparent
+  );
+}
+
+[data-component="reasoning-part"] [data-component="markdown"] {
+  opacity: calc(var(--makai-text-opacity, 1) * var(--makai-thinking-opacity, 1));
+}
+
+/* The model's reasoning is tinted with the theme accent, so it reads as part of the answer instead of faint gray. */
+:root[data-theme^="makai-"] [data-component="reasoning-part"],
+:root[data-theme^="makai-"] [data-component="reasoning-part"] [data-component="markdown"] {
+  color: color-mix(in srgb, var(--v2-text-text-accent) 30%, var(--v2-text-text-muted));
+}
+
+
+/* Psychedelic cyberpunk/vaporwave: a slow hue-shifting wash over the chrome, hard neon edges and a
+   chromatic glow. Everything scales with --makai-effects (0..1) from the appearance slider, so 0
+   turns it off and 100 is full intensity. */
+:root[data-theme="makai-cyberpunk"],
+:root[data-theme="makai-vaporwave"] {
+  --makai-psy: var(--makai-effects, 1);
+}
+
+@keyframes makai-hue {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+/* Harsh neon rim on panels and cards: a saturated double edge that cycles color. */
+:root[data-theme="makai-cyberpunk"] [data-slot="home-panel"],
+:root[data-theme="makai-vaporwave"] [data-slot="home-panel"] {
+  box-shadow:
+    var(--v2-elevation-raised),
+    0 0 0 1px color-mix(in srgb, var(--v2-text-text-accent) calc(var(--makai-psy) * 70%), transparent),
+    0 0 calc(var(--makai-psy) * 40px) color-mix(in srgb, var(--v2-icon-icon-accent) calc(var(--makai-psy) * 45%), transparent);
+  animation: makai-hue calc(18s - var(--makai-psy) * 10s) linear infinite;
+}
+
+/* The accent-carrying text and icons get a chromatic glow that breathes with the intensity. */
+:root[data-theme="makai-cyberpunk"] [data-component="menu-v2-content"],
+:root[data-theme="makai-vaporwave"] [data-component="menu-v2-content"] {
+  text-shadow: 0 0 calc(var(--makai-psy) * 8px) color-mix(in srgb, var(--v2-text-text-accent) calc(var(--makai-psy) * 60%), transparent);
+}
+
+/* A scanline veil over the whole chrome, denser as the effect rises; pointer-events none so it never blocks. */
+:root[data-theme="makai-cyberpunk"] .makai-particles::before,
+:root[data-theme="makai-vaporwave"] .makai-particles::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--v2-text-text-accent) 12%, transparent) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: calc(var(--makai-psy) * 0.5);
+  mix-blend-mode: screen;
+  animation: makai-scan 8s linear infinite;
+}
+
+@keyframes makai-scan {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="makai-cyberpunk"] [data-slot="home-panel"],
+  :root[data-theme="makai-vaporwave"] [data-slot="home-panel"],
+  :root[data-theme="makai-cyberpunk"] .makai-particles::before,
+  :root[data-theme="makai-vaporwave"] .makai-particles::before {
+    animation: none;
+  }
+}
+
+/* Makai Glass UI surfaces */
+:root[data-theme^="makai-"] [data-slot="home-panel"].home-panel {
+  background-color: color-mix(in srgb, var(--v2-background-bg-base) 72%, transparent) !important;
+  backdrop-filter: blur(14px) saturate(115%);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  border: 1px solid color-mix(in srgb, var(--v2-text-text-accent) 18%, rgba(255,255,255,0.06));
+}
+
+:root[data-theme^="makai-"] [data-component="menu-v2-content"],
+:root[data-theme^="makai-"] [data-component="popover-content"],
+:root[data-theme^="makai-"] [data-radix-popper-content-wrapper] > * {
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+}
+
+:root[data-theme^="makai-"] .toast-v2 {
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  background-color: color-mix(in srgb, var(--v2-background-bg-surface) 78%, transparent);
+}
+
+/* makai glass status/activity accents */
+.makai-glass-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(167,139,250,0.22);
+  background: linear-gradient(180deg, rgba(124,108,255,0.14), rgba(34,211,238,0.06));
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 8px 24px rgba(0,0,0,0.18);
+  backdrop-filter: blur(10px);
+}

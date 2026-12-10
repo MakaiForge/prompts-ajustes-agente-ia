@@ -13,6 +13,7 @@ export const pageIcons = {
   models: "models",
   extensions: "extensions",
   servers: "server",
+  gateway: "outline-globe",
   experimental: "flask",
   about: "info",
 } as const satisfies Record<SettingsRootTab, IconProps["name"]>
@@ -28,6 +29,7 @@ export const pageLabels = {
   models: "settings.models.title",
   extensions: "settings.tab.extensions",
   servers: "settings.section.server",
+  gateway: "settings.gateway.title",
   experimental: "settings.tab.experimental",
   about: "settings.tab.about",
 } as const satisfies Record<SettingsRootTab, Parameters<ReturnType<typeof useLanguage>["t"]>[0]>

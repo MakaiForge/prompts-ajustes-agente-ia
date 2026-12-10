@@ -33,6 +33,8 @@ import {
   line,
   rankMcpSuggestions,
 } from "./mcp-router-format.js"
+import { McpIntelligence } from "../../mcp/intelligence.js"
+import * as McpIntelStore from "../../mcp/intelligence-store.js"
 
 interface RouterServices {
   readonly sessions: Session.Interface
@@ -551,6 +553,161 @@ export const Plugin = {
                 ],
               }
             }),
+        })
+
+        editor.add({
+          name: "mcp_search_tools",
+          options: { permission: "mcp_router", codemode: true },
+          description:
+            "Progressive discovery (catalog layer): search MCP tools by intent/context without loading all schemas. Returns compact matches (name, server, short description, score, reason). Use before mcp_get_tool_details.",
+          input: Schema.Struct({
+            query: Schema.String.annotate({ description: "What you need to do (natural language, any language)." }),
+            limit: Schema.optional(Schema.Number.annotate({ description: "Max results (default 8)." })),
+          }),
+          execute: (input, tool) =>
+            asTool(
+              Effect.gen(function* () {
+                yield* mcp.awaitStartup()
+                const loaded = yield* context(tool)
+                const servers: McpIntelligence.ServerMeta[] = loaded.catalog.map((entry) => {
+                  const tools = loaded.tools.filter((t) => t.server === entry.server).map((t) => ({
+                    name: t.name,
+                    server: t.server,
+                    description: t.description,
+                    schema: undefined, // catalog layer: no full schema
+                    keywords: [t.name],
+                    categories: MCP_CONTEXT[entry.server]?.contextKeywords ?? [],
+                    costTokens: estimateTool(t),
+                  }))
+                  const hash = String(tools.length) + ":" + tools.map(t=>t.name).sort().join(",")
+                  return {
+                    id: entry.server,
+                    name: entry.server,
+                    description: entry.summary,
+                    capabilities: (MCP_CONTEXT[entry.server]?.contextKeywords ?? []).slice(0, 8),
+                    tags: MCP_CONTEXT[entry.server]?.contextKeywords ?? [],
+                    status: "connected",
+                    hash,
+                    tools,
+                  }
+                })
+                yield* Effect.promise(() => McpIntelStore.recordServers(servers).catch(() => undefined))
+                const res = McpIntelligence.searchTools(servers, { text: input.query }, { limit: input.limit ?? 8 })
+                const lines = res.results.map((r, i) =>
+                  `${i + 1}. ${r.tool.server}/${r.tool.name} (score=${r.score.toFixed(2)}, ~${cost(r.tool.costTokens ?? 0)} tok) - ${(r.tool.description ?? "").slice(0, 140)}
+   reason: ${r.reason}`
+                )
+                const text = [
+                  `MCP search (intent=${res.context.intent}, caps=${res.context.required_capabilities.join(",") || "none"})`,
+                  lines.length ? lines.join("\n") : "No matches.",
+                  "Next: mcp_get_tool_details for schema, then activate/call.",
+                ].join("\n")
+                return { content: [{ type: "text" as const, text }] }
+              }),
+            ),
+        })
+
+        editor.add({
+          name: "mcp_get_tool_details",
+          options: { permission: "mcp_router", codemode: true },
+          description:
+            "Progressive discovery (inspect layer): load full schema/details for one MCP tool on demand. Use after mcp_search_tools; does not dump all server schemas.",
+          input: Schema.Struct({
+            server: Schema.String.annotate({ description: "Server name from mcp_search_tools/mcp_status." }),
+            tool: Schema.String.annotate({ description: "Tool name." }),
+          }),
+          execute: (input, tool) =>
+            asTool(
+              Effect.gen(function* () {
+                yield* mcp.awaitStartup()
+                const loaded = yield* context(tool)
+                const found = loaded.tools.find((t) => t.server === input.server && t.name === input.tool)
+                if (!found) return yield* Effect.fail(new ToolFailure({ message: `Tool not found: ${input.server}/${input.tool}. Use mcp_search_tools or mcp_status.` }))
+                const active = isActive(found.server, loaded.tools, loaded.session.permissions ?? [], loaded.canExecute)
+                const text = [
+                  `tool: ${found.server}/${found.name}`,
+                  `active: ${active}`,
+                  `description: ${found.description ?? "(none)"}`,
+                  `estimated_tokens: ~${cost(estimateTool(found))}`,
+                  `input_schema: ${JSON.stringify(found.inputSchema ?? {}, null, 2)}`,
+                ].join("\n")
+                return { content: [{ type: "text" as const, text }] }
+              }),
+            ),
+        })
+
+        editor.add({
+          name: "mcp_list_active_tools",
+          options: { permission: "mcp_router", codemode: true },
+          description:
+            "List MCP tools currently active/exposed in this session (progressive discovery status). Shows per-session active set and token estimate.",
+          input: Schema.Struct({}),
+          execute: (_input, tool) =>
+            asTool(
+              Effect.gen(function* () {
+                const loaded = yield* context(tool)
+                const activeRules = loaded.session.permissions ?? []
+                const activeTools = loaded.tools.filter((t) => isActive(t.server, loaded.tools, activeRules, loaded.canExecute))
+                const byServer = new Map<string, typeof activeTools>()
+                for (const t of activeTools) {
+                  const arr = byServer.get(t.server) ?? []
+                  arr.push(t); byServer.set(t.server, arr)
+                }
+                const total = activeTools.reduce((s, t) => s + estimateTool(t), 0)
+                const lines = [...byServer.entries()].map(([server, tools]) => `- ${server}: ${tools.length} tools (~${cost(tools.reduce((s,t)=>s+estimateTool(t),0))} tok)`)
+                const text = [
+                  `Active MCP tools (session): ${activeTools.length} tools across ${byServer.size} servers, ~${cost(total)} tokens.`,
+                  ...(lines.length ? lines : ["- (none)"]),
+                ].join("\n")
+                return { content: [{ type: "text" as const, text }] }
+              }),
+            ),
+        })
+
+        editor.add({
+          name: "mcp_call_tool",
+          options: { permission: "mcp_router", codemode: true },
+          description:
+            "Progressive discovery (execute layer): call an MCP tool by server+name through the router. Validates target exists, enforces session activation (activates server for session when needed), and returns tool result. Use after mcp_get_tool_details.",
+          input: Schema.Struct({
+            server: Schema.String.annotate({ description: "Server name." }),
+            tool: Schema.String.annotate({ description: "Tool name on that server." }),
+            arguments: Schema.optional(Schema.Record(Schema.String, Schema.Unknown).annotate({ description: "Tool arguments object." })),
+          }),
+          execute: (input, tool) =>
+            asTool(
+              Effect.gen(function* () {
+                yield* mcp.awaitStartup()
+                const loaded = yield* context(tool)
+                const found = loaded.tools.find((t) => t.server === input.server && t.name === input.tool)
+                if (!found) return yield* Effect.fail(new ToolFailure({ message: `Tool not found: ${input.server}/${input.tool}. Use mcp_search_tools or mcp_status.` }))
+
+                // ensure session can use this server (activate allow for session) - respects existing permission model
+                const active = isActive(found.server, loaded.tools, loaded.session.permissions ?? [], loaded.canExecute)
+                if (!active) {
+                  const next = (loaded.session.permissions ?? []).filter((rule) => !McpFocus.isRouterDeny(rule, new Set([found.server])))
+                  yield* sessions.setPermissions({ sessionID: loaded.session.id, permissions: next })
+                }
+
+                const t0 = Date.now()
+                const result = yield* mcp.callTool({
+                  server: found.server,
+                  name: found.name,
+                  args: (input.arguments ?? {}) as Record<string, unknown>,
+                  sessionID: loaded.session.id,
+                }).pipe(
+                  Effect.tapError(() => Effect.promise(() => McpIntelStore.recordToolResult({ server: found.server, tool: found.name, ok: false, ms: Date.now() - t0 }).catch(() => undefined))),
+                  Effect.mapError((err) => new ToolFailure({ message: err.message })),
+                )
+                yield* Effect.promise(() => McpIntelStore.recordToolResult({ server: found.server, tool: found.name, ok: true, ms: Date.now() - t0 }).catch(() => undefined))
+
+                const textParts = (result.content ?? [])
+                  .filter((c: any) => c?.type === "text" && typeof c.text === "string")
+                  .map((c: any) => c.text)
+                const text = textParts.length ? textParts.join("\n") : JSON.stringify(result.content ?? result, null, 2)
+                return { content: [{ type: "text" as const, text }] }
+              }),
+            ),
         })
       })
       .pipe(Effect.orDie)

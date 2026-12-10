@@ -46,7 +46,7 @@ test("new tab selection and closing stay in the focused pane", async ({ page }) 
     seed: {
       panes: { ses_panenewtabs: { review: true } },
       storage: {
-        "opencode.global.dat:layout": {
+        "makai.global.dat:layout": {
           sessionTabs: {
             [key]: {
               all: ["file://README.md", "file://notes.md"],
@@ -109,7 +109,7 @@ test("closing another pane's tab keeps the side pane's New tab", async ({ page }
     seed: {
       panes: { ses_otherpaneclose: { review: true } },
       storage: {
-        "opencode.global.dat:layout": {
+        "makai.global.dat:layout": {
           sessionTabs: {
             // The side pane selects nothing of its own, so it shows its fallback tab while the split pane is active.
             [key]: {
@@ -237,7 +237,7 @@ test("tabs in a narrow side strip shrink to keep their close buttons, and a tab'
     seed: {
       panes: { ses_narrowstrip: { review: true, sessionWidth: 640 } },
       storage: {
-        "opencode.global.dat:layout": {
+        "makai.global.dat:layout": {
           sessionTabs: { [key]: { all: files.map((file) => `file://${file}`), active: `file://${files[1]}` } },
         },
       },
@@ -288,7 +288,7 @@ test("a reopened side tab returns to where it closed", async ({ page }) => {
     seed: {
       panes: { ses_reopenplace: { review: true } },
       storage: {
-        "opencode.global.dat:layout": {
+        "makai.global.dat:layout": {
           sessionTabs: { [key]: { all: files.map((file) => `file://${file}`), active: "file://b.md" } },
         },
       },
@@ -331,7 +331,7 @@ test("a session open in a shell tab keeps its side tabs when the layout forgets 
     seed: {
       panes: { ses_background: { review: true } },
       storage: {
-        "opencode.global.dat:layout": {
+        "makai.global.dat:layout": {
           sessionTabs: Object.fromEntries([...closed.map((item) => [item, strip]), [key("ses_background"), strip]]),
         },
       },
@@ -398,7 +398,7 @@ test("the new tab view lists recently closed tabs, expands to the rest, and keep
     seed: {
       panes: { ses_recentlyclosed: { review: true } },
       storage: {
-        "opencode.global.dat:layout": {
+        "makai.global.dat:layout": {
           sessionTabs: { [key]: { all: ["file://README.md"], active: "file://README.md" } },
           sessionView: { [key]: { scroll: {}, closed } },
         },
@@ -463,7 +463,7 @@ test("Mod+F finds in Markdown and HTML previews with the code view's find bar", 
     seed: {
       panes: { ses_previewfind: { review: true } },
       storage: {
-        "opencode.global.dat:layout": {
+        "makai.global.dat:layout": {
           sessionTabs: {
             [key]: { all: ["file://notes.md", "file://diagram.mmd", "file://page.html"], active: "file://notes.md" },
           },

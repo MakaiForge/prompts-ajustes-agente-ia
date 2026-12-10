@@ -23,6 +23,60 @@ import { finishFirstLaunchOnboarding, isFirstLaunchOnboardingPending } from "../
 import { BackgroundService } from "../service/background-service"
 import { SidecarCredentials } from "../service/sidecar-credentials"
 import { getWindowID, setBackgroundColor } from "../windows"
+import { getStore } from "../storage/store"
+import { WINDOW_OPACITY_KEY } from "../storage/keys"
+import { storedWindowOpacity } from "../windows/defaults"
+import {
+  collectWallpapers,
+  decodeWallpaperCache,
+  encodeWallpaperCache,
+  pickWallpaper,
+  type WallpaperCache,
+  type WallpaperCursor,
+} from "./wallpaper-order"
+
+// The rotation keeps its place between picks, so "name"/"animated-first" walk the list instead of
+// returning the first file forever. Reset when the folders change.
+let wallpaperCursor: WallpaperCursor = { index: 0 }
+
+// The last scan, kept in memory and saved to disk: a folder with hundreds of thousands of photos is
+// walked ONCE, when the folders are chosen, not on every swap.
+const wallpaperCache: { current?: WallpaperCache; scanning?: Promise<WallpaperCache> } = {}
+
+function wallpaperCacheFile() {
+  return join(configHome(), "wallpaper-cache.json")
+}
+
+async function readWallpaperCache(folders: readonly string[]): Promise<WallpaperCache | undefined> {
+  if (wallpaperCache.current) return wallpaperCache.current
+
+  try {
+    const cache = decodeWallpaperCache(await readFile(wallpaperCacheFile(), "utf8"))
+    // A cached scan for different folders is stale: the user chose another set.
+    if (cache && cache.folders.join("\0") === folders.join("\0")) return (wallpaperCache.current = cache)
+  } catch {}
+
+  return undefined
+}
+
+// One scan at a time: the interval and Ctrl+Alt+W can ask while the first walk is still running.
+function scanWallpapers(folders: readonly string[]): Promise<WallpaperCache> {
+  if (wallpaperCache.scanning) return wallpaperCache.scanning
+
+  wallpaperCache.scanning = (async () => {
+    const entries = await collectWallpapers(folders, (directory) => readdir(directory, { withFileTypes: true }))
+    const cache = { folders: [...folders], entries }
+    wallpaperCache.current = cache
+    await mkdir(configHome(), { recursive: true })
+    await writeFile(wallpaperCacheFile(), encodeWallpaperCache(folders, entries), "utf8")
+
+    return cache
+  })().finally(() => {
+    wallpaperCache.scanning = undefined
+  })
+
+  return wallpaperCache.scanning
+}
 import { sender } from "./context"
 
 export const appHandlers = AppRpcs.toLayer(
@@ -82,7 +136,7 @@ export const appHandlers = AppRpcs.toLayer(
           try {
             const info = JSON.parse(await readFile(join(dataHome(), "opencode2api", "connection.json"), "utf8"))
             return {
-              webui: typeof info.webui === "string" ? info.webui : "http://127.0.0.1:8081",
+              webui: typeof info.webui === "string" ? info.webui : "http://127.0.0.1:9091",
               username: typeof info.webui_user === "string" ? info.webui_user : "admin",
               password: typeof info.webui_password === "string" ? info.webui_password : undefined,
             }
@@ -90,10 +144,64 @@ export const appHandlers = AppRpcs.toLayer(
             return null
           }
         }).pipe(Effect.orDie),
+      AppOpenCode2ApiDiagnose: () =>
+        desktopCli.run(["opencode2api", "diagnose"]).pipe(
+          Effect.map((out) => {
+            try {
+              const d = JSON.parse(out)
+              return {
+                running: d.running === true,
+                api: typeof d.api === "string" ? d.api : "",
+                listen: typeof d.listen === "string" ? d.listen : "",
+                webui: typeof d.webui === "string" ? d.webui : undefined,
+                webuiRunning: d.webuiRunning === true,
+                auth: typeof d.auth === "string" ? d.auth : "unknown",
+                models: typeof d.models === "number" ? d.models : 0,
+                config: typeof d.config === "string" ? d.config : "",
+                anonymous: d.anonymous === true,
+                hasZenKey: d.hasZenKey === true,
+                hasGoKey: d.hasGoKey === true,
+              }
+            } catch {
+              return null
+            }
+          }),
+          Effect.catch(() => Effect.succeed(null)),
+        ),
+      AppOpenCode2ApiRecover: () =>
+        desktopCli.run(["opencode2api", "recover"]).pipe(
+          Effect.map((out) => {
+            try {
+              const r = JSON.parse(out)
+              const d = r?.diagnosis ?? {}
+              return {
+                running: d.running === true,
+                api: typeof d.api === "string" ? d.api : "",
+                listen: typeof d.listen === "string" ? d.listen : "",
+                webui: typeof d.webui === "string" ? d.webui : undefined,
+                webuiRunning: d.webuiRunning === true,
+                auth: typeof d.auth === "string" ? d.auth : "unknown",
+                models: typeof d.models === "number" ? d.models : 0,
+                config: typeof d.config === "string" ? d.config : "",
+                anonymous: d.anonymous === true,
+                hasZenKey: d.hasZenKey === true,
+                hasGoKey: d.hasGoKey === true,
+                ok: r?.ok === true,
+                restarted: r?.restarted === true,
+              }
+            } catch {
+              return null
+            }
+          }),
+          Effect.catch(() => Effect.succeed(null)),
+        ),
       AppBootstrapStatus: () =>
         Effect.tryPromise(async () => {
           const data = dataHome()
           const state = await readFile(join(data, "state", "bootstrap.json"), "utf8")
+            .then((raw) => JSON.parse(raw))
+            .catch(() => undefined)
+          const progress = await readFile(join(data, "state", "bootstrap-progress.json"), "utf8")
             .then((raw) => JSON.parse(raw))
             .catch(() => undefined)
           const raw = (state?.components ?? {}) as Record<string, { ok?: boolean; detail?: string }>
@@ -109,7 +217,7 @@ export const appHandlers = AppRpcs.toLayer(
             opencode2apiConnection: await exists(join(data, "opencode2api", "connection.json")),
           }
           const gatewayRunning = await new Promise<boolean>((resolve) => {
-            const socket = createConnection({ host: "127.0.0.1", port: 8080 })
+            const socket = createConnection({ host: "127.0.0.1", port: 9090 })
             const done = (value: boolean) => {
               socket.destroy()
               resolve(value)
@@ -130,25 +238,57 @@ export const appHandlers = AppRpcs.toLayer(
               files.opencode2apiConfig &&
               files.opencode2apiConnection &&
               gatewayRunning,
+            progress: progress && typeof progress === "object" ? {
+              type: typeof progress.type === "string" ? progress.type : undefined,
+              phase: typeof progress.phase === "string" ? progress.phase : undefined,
+              component: typeof progress.component === "string" ? progress.component : undefined,
+              status: typeof progress.status === "string" ? progress.status : undefined,
+              message: typeof progress.message === "string" ? progress.message : undefined,
+              current: typeof progress.current === "number" ? progress.current : undefined,
+              total: typeof progress.total === "number" ? progress.total : undefined,
+              percent: typeof progress.percent === "number" ? progress.percent : undefined,
+              at: typeof progress.at === "string" ? progress.at : undefined,
+            } : undefined,
           }
         }).pipe(Effect.orDie),
       AppSetOpenCode2ApiPassword: ({ password }) =>
         desktopCli.run(["opencode2api", "password", "--set", password]).pipe(Effect.orDie, Effect.asVoid),
+      AppOpenCode2ApiSnapshot: () =>
+        Effect.tryPromise(async () => {
+          const dir = join(dataHome(), "opencode2api")
+          const config = await readFile(join(dir, "config.json"), "utf8")
+            .then((raw) => JSON.parse(raw) as unknown)
+            .catch(() => null)
+          const logs = await readFile(join(dir, "opencode2api.out.log"), "utf8")
+            .then((raw) => raw.split("\n").filter(Boolean).slice(-200))
+            .catch(() => [] as string[])
+          return { config, logs }
+        }).pipe(Effect.orDie),
       AppWallpaperSettings: () => Effect.tryPromise(readWallpaperSettings).pipe(Effect.orDie),
-      AppSetWallpaperSettings: ({ folder, intervalMinutes }) =>
+      AppSetWallpaperSettings: ({ folder, folders, intervalMinutes, order }) =>
         Effect.tryPromise(async () => {
           const current = await readWallpaperSettings()
           const next = {
             ...current,
             ...(folder === undefined ? {} : { folder }),
+            ...(folders === undefined ? {} : { folders }),
             ...(intervalMinutes === undefined ? {} : { intervalMinutes }),
+            ...(order === undefined ? {} : { order }),
           }
           await mkdir(configHome(), { recursive: true })
           await writeFile(join(configHome(), "wallpaper.json"), JSON.stringify(next, null, 2) + "\n", "utf8")
+          // A different folder set starts the rotation from the top and rescans once.
+          const changed = folders !== undefined && folders.join("\0") !== current.folders?.join("\0")
+          if (changed) {
+            wallpaperCursor = { index: 0 }
+            wallpaperCache.current = undefined
+          }
+          if (changed && folders && folders.length > 0) void scanWallpapers(folders)
         }).pipe(Effect.orDie),
       AppSpeak: ({ text, voice }) =>
         Effect.tryPromise(async () => {
           stopSpeaking()
+          // An empty text is the renderer's "stop": kill the current playback and start nothing.
           if (!text.trim()) return null
           const chosen = voice ?? (await readTtsVoice())
           if (voice) await writeTtsVoice(voice)
@@ -167,11 +307,16 @@ export const appHandlers = AppRpcs.toLayer(
           const player = audioPlayer()
           if (!player) return "Nenhum reprodutor de áudio encontrado"
           const args = player === "ffplay" ? ["-nodisp", "-autoexit", "-loglevel", "quiet", wav] : [wav]
-          const playback = execFile(player, args, { windowsHide: true }, () => {
-            rm(directory, { recursive: true, force: true }).catch(() => undefined)
+          // Resolve only when playback ends (or is stopped): the renderer keeps the stop button while
+          // this promise is pending, so resolving early hid it while the audio was still playing.
+          return await new Promise<string | null>((resolve) => {
+            const playback = execFile(player, args, { windowsHide: true }, () => {
+              rm(directory, { recursive: true, force: true }).catch(() => undefined)
+              if (speaking === playback) speaking = undefined
+              resolve(null)
+            })
+            speaking = playback
           })
-          speaking = playback
-          return null
         }).pipe(Effect.orDie),
       AppVoiceOptions: () =>
         Effect.tryPromise(async () => ({ voices: availableVoices(ttsDirectory()), selected: await readTtsVoice() })).pipe(
@@ -214,14 +359,21 @@ export const appHandlers = AppRpcs.toLayer(
         }).pipe(Effect.orDie),
       AppNextWallpaper: () =>
         Effect.tryPromise(async () => {
-          const { folder } = await readWallpaperSettings()
-          if (!folder) return null
-          const entries = (await readdir(folder)).filter((name) => WALLPAPER_EXTENSIONS.test(name))
-          if (entries.length === 0) return null
-          const name = entries[Math.floor(Math.random() * entries.length)]
-          const data = await readFile(join(folder, name))
-          return { name, data: new Uint8Array(data) }
+          const settings = await readWallpaperSettings()
+          const folders = settings.folders?.length ? settings.folders : settings.folder ? [settings.folder] : []
+          // Scan once (saved to disk), then pick from the saved list: no re-walk on every swap.
+          const cache = (await readWallpaperCache(folders)) ?? (await scanWallpapers(folders))
+          if (cache.entries.length === 0) return null
+          const picked = pickWallpaper(cache.entries, settings.order ?? "random", wallpaperCursor)
+          const data = await readFile(join(picked.folder, picked.name))
+          return { name: picked.name, data: new Uint8Array(data) }
         }).pipe(Effect.orDie),
+      AppWindowOpacity: () => Effect.sync(() => storedWindowOpacity()),
+      AppSetWindowOpacity: ({ value }) =>
+        Effect.sync(() => {
+          const next = Math.max(0, Math.min(100, Math.round(value)))
+          getStore().set(WINDOW_OPACITY_KEY, next)
+        }),
       AppRelaunch: () => Effect.sync(lifecycle.relaunch),
     })
   }),
@@ -239,7 +391,6 @@ function configHome() {
   )
 }
 
-const WALLPAPER_EXTENSIONS = /\.(png|jpe?g|webp|gif|bmp)$/i
 const execFileAsync = promisify(execFile)
 
 let speaking: { kill: () => void } | undefined
@@ -380,12 +531,15 @@ async function readWallpaperSettings() {
     const raw = JSON.parse(await readFile(join(configHome(), "wallpaper.json"), "utf8"))
     return {
       folder: typeof raw.folder === "string" ? raw.folder : undefined,
+      folders: Array.isArray(raw.folders) ? raw.folders.filter((v: unknown): v is string => typeof v === "string") : undefined,
       intervalMinutes: typeof raw.intervalMinutes === "number" ? raw.intervalMinutes : undefined,
+      order: raw.order === "name" || raw.order === "animated-first" || raw.order === "random" ? raw.order : undefined,
     }
   } catch {
     return {}
   }
 }
+
 
 function promise<A>(evaluate: () => A | Promise<A>) {
   return Effect.tryPromise(async () => evaluate()).pipe(Effect.orDie)

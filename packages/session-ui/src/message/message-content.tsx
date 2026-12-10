@@ -167,6 +167,9 @@ function MessageSpeakButton(props: { text: string }) {
 
   const stop = () => {
     window.speechSynthesis?.cancel()
+    // Silence the local piper playback: its button flips back to "Ouvir" immediately, but the
+    // audio keeps playing in the main process unless the renderer tells it to stop.
+    void data.speak?.("").catch(() => undefined)
     setSpeaking(false)
   }
 
@@ -204,7 +207,11 @@ function MessageSpeakButton(props: { text: string }) {
         gutter={4}
       >
         <IconButton
-          icon={<Icon name={speaking() ? "stop" : "speaker"} />}
+          icon={
+            <span class="text-[25px] leading-none" aria-hidden="true">
+              {speaking() ? "⏹️" : "🔊"}
+            </span>
+          }
           size="small"
           variant="ghost-muted"
           class={voices.length > 1 ? "rounded-e-none" : undefined}

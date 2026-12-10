@@ -126,6 +126,10 @@ function map(
     const value = exact(color)
     return value.a === 0 || value.intent !== "rgb" ? value : nearestIndexed(indexed, value)
   }
+  const bgAlpha = (color: RGBA) => {
+    const value = exact(color)
+    return RGBA.fromValues(value.r, value.g, value.b, 0.3)
+  }
   syntax?.getAllStyles().forEach((style, name) => {
     syntax.registerStyle(name, {
       ...style,
@@ -135,13 +139,13 @@ function map(
   })
 
   return {
-    background: RGBA.defaultBackground(theme.background.base),
+    background: RGBA.fromValues(theme.background.base.r, theme.background.base.g, theme.background.base.b, 0.3),
     footer: {
       actionSecondaryText: exact(theme.text.action.secondary.base),
-      actionFocusedBg: exact(theme.background.action.primary.focused),
+      actionFocusedBg: bgAlpha(theme.background.action.primary.focused),
       actionFocusedText: exact(theme.text.action.primary.focused),
       formfieldText: exact(theme.text.formfield.base),
-      formfieldFocusedBg: exact(theme.background.formfield.focused),
+      formfieldFocusedBg: bgAlpha(theme.background.formfield.focused),
       formfieldFocusedText: exact(theme.text.formfield.focused),
       selection: exact(theme.text.formfield.selected),
       running: exact(theme.hue.interactive[400]),
@@ -157,11 +161,11 @@ function map(
       error: exact(theme.text.feedback.error.base),
       muted: exact(theme.text.muted),
       text: exact(theme.text.base),
-      shade: exact(theme.background.raised.base),
-      surface: exact(theme.background.raised.base),
-      pane: exact(theme.background.raised.high),
+      shade: bgAlpha(theme.background.raised.base),
+      surface: bgAlpha(theme.background.raised.base),
+      pane: bgAlpha(theme.background.raised.high),
       border: exact(theme.border.base),
-      line: exact(theme.background.raised.high),
+      line: bgAlpha(theme.background.raised.high),
     },
     entry: {
       system: { body: scrollback(theme.text.muted) },
@@ -183,14 +187,14 @@ function map(
       warning: scrollback(theme.text.feedback.warning.base),
       syntax,
       diffRemoved: scrollback(theme.diff.text.removed),
-      diffAddedBg: scrollback(theme.diff.background.added),
-      diffRemovedBg: scrollback(theme.diff.background.removed),
-      diffContextBg: scrollback(theme.diff.background.context),
+      diffAddedBg: bgAlpha(theme.diff.background.added),
+      diffRemovedBg: bgAlpha(theme.diff.background.removed),
+      diffContextBg: bgAlpha(theme.diff.background.context),
       diffHighlightAdded: scrollback(theme.diff.highlight.added),
       diffHighlightRemoved: scrollback(theme.diff.highlight.removed),
       diffLineNumber: scrollback(theme.diff.lineNumber.text),
-      diffAddedLineNumberBg: scrollback(theme.diff.lineNumber.background.added),
-      diffRemovedLineNumberBg: scrollback(theme.diff.lineNumber.background.removed),
+      diffAddedLineNumberBg: bgAlpha(theme.diff.lineNumber.background.added),
+      diffRemovedLineNumberBg: bgAlpha(theme.diff.lineNumber.background.removed),
     },
   }
 }
@@ -206,7 +210,7 @@ export const RUN_THEME_FALLBACK_LIGHT = map(
 
 function monoTheme(mode: "dark" | "light"): RunTheme {
   const foreground = RGBA.defaultForeground(mode === "light" ? "#000000" : "#ffffff")
-  const background = RGBA.defaultBackground(mode === "light" ? "#ffffff" : "#000000")
+  const background = RGBA.fromValues(mode === "light" ? 1 : 0, mode === "light" ? 1 : 0, mode === "light" ? 1 : 0, 0.3)
   return {
     background,
     footer: {
@@ -286,7 +290,7 @@ export async function resolveRunTheme(
     renderer.themeMode ??
     (colors && terminalMode(colors)) ??
     (config?.mode === "light" ? "light" : "dark")
-  const name = config?.name ?? "makai"
+  const name = config?.name ?? "opencode"
   if (name === "system" && !colors) {
     return mode === "light" ? RUN_THEME_FALLBACK_LIGHT : RUN_THEME_FALLBACK
   }
@@ -309,7 +313,7 @@ export async function resolveRunTheme(
       renderer.isDestroyed ? undefined : generateSyntax(theme, renderer.nativeScene),
       name === "system" && resolved !== undefined,
     ),
-    background: RGBA.defaultBackground(colors?.defaultBackground ?? theme.background.base),
+    background: RGBA.fromValues(theme.background.base.r, theme.background.base.g, theme.background.base.b, 0.3),
   }
 }
 

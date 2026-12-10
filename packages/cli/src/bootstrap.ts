@@ -1,9 +1,18 @@
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { chmodSync, cpSync, existsSync, linkSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
+/**
+ * Makai Bootstrap (resumo de funcionamento)
+ * - Roda no startup do CLI/TUI (bootstrapMakai) e instala/verifica assets gerenciados.
+ * - Manifesto: packages/cli/assets/manifest.json (copiado no build). Estado: ~/.local/share/makai/state/bootstrap.json.
+ * - Fluxo por abertura: SCAN (verifica binários/arquivos/deps do SO; sem popup) -> INSTALL/REPAIR (só o que falta/quebrou) -> VERIFY.
+ * - Progresso: ~/.local/share/makai/state/bootstrap-progress.json (phase scan/install/verify, current/total, percent 0-100).
+ * - Deps do sistema (kind=system-deps, optional): Linux usa apt/dnf/pacman/zypper com autorização popup (pkexec/kdesu/gksudo/terminal+sudo); Windows usa winget elevado (UAC). Retry limitado para evitar spam.
+ * - Nunca embute segredos; não sobrescreve config do usuário sem merge seguro. Build Lab externo audita antes de release.
+ */
 type ManifestComponent = {
   enabled?: boolean
   kind?: string
@@ -39,17 +48,21 @@ type State = {
 type ProgressEvent = {
   type: "start" | "component" | "done" | "error"
   at: string
+  phase?: "scan" | "install" | "verify"
   component?: string
   status?: "pending" | "installing" | "ok" | "failed" | "skipped"
   message?: string
   current?: number
   total?: number
+  percent?: number
 }
 
 type BootstrapOpts = {
   onProgress?: (e: ProgressEvent) => void
   force?: boolean
   only?: string[]
+  // Routine progress (start/skip/ok/done) stays quiet unless the caller renders it or asks for it; errors always print.
+  quiet?: boolean
 }
 
 function dataHome() {
@@ -81,15 +94,68 @@ function writeJson(file: string, value: unknown) {
   renameSync(tmp, file)
 }
 
+const ANSI = {
+  reset: "\x1b[0m",
+  bold: "\x1b[1m",
+  dim: "\x1b[2m",
+  purple: "\x1b[38;2;167;139;250m",
+  blue: "\x1b[38;2;96;165;250m",
+  cyan: "\x1b[38;2;34;211;238m",
+  green: "\x1b[38;2;52;211;153m",
+  amber: "\x1b[38;2;251;191;36m",
+  red: "\x1b[38;2;251;113;133m",
+  gray: "\x1b[38;2;148;163;184m",
+  bg: "\x1b[48;2;20;16;40m",
+}
+
+function bar(pct: number, width = 28) {
+  const p = Math.max(0, Math.min(100, pct))
+  const filled = Math.round((p / 100) * width)
+  const empty = width - filled
+  return `${ANSI.blue}${"█".repeat(filled)}${ANSI.dim}${"░".repeat(empty)}${ANSI.reset}`
+}
+
+let bootHeaderPrinted = false
 function emit(opts: BootstrapOpts | undefined, e: ProgressEvent) {
-  try { writeJson(progressFile(), e) } catch {}
-  try { opts?.onProgress?.(e) } catch {}
-  const pct = e.total && e.total > 0 && e.current ? Math.round((e.current / e.total) * 100) : e.type === "done" ? 100 : undefined
-  const prefix = pct !== undefined ? `[${e.current ?? e.total ?? 0}/${e.total ?? 0} ${pct}%] ` : ""
-  const status = e.status === "installing" ? "instalando" : e.status === "ok" ? "ok" : e.status === "failed" ? "falhou" : e.status === "skipped" ? "pulado" : e.type === "start" ? "iniciando" : e.type === "done" ? "concluído" : e.type === "error" ? "erro" : (e.status ?? e.type)
-  const msg = e.component
-    ? `[makai] ${prefix}${status}: ${e.component}${e.message ? ` - ${e.message}` : ""}`
-    : `[makai] ${prefix}${status}${e.message ? `: ${e.message}` : ""}`
+  const pct = typeof e.percent === "number" ? e.percent : e.total && e.total > 0 && e.current ? Math.round((e.current / e.total) * 100) : e.type === "done" ? 100 : undefined
+  const ev = pct !== undefined ? { ...e, percent: pct } : e
+  try { writeJson(progressFile(), ev) } catch {}
+  try { opts?.onProgress?.(ev) } catch {}
+  const st = ev.status as ProgressEvent["status"]
+  const interesting = ev.type === "error" || ev.type === "start" || ev.type === "done" || st === "failed" || (ev.phase === "install" && (st === "installing" || st === "ok")) || (ev.phase === "scan" && (st as string) === "failed")
+  if (opts?.quiet && !opts.onProgress && !interesting) return
+  const tty = !!process.stderr.isTTY && !opts?.quiet
+  const phase = ev.phase === "scan" ? "scan" : ev.phase === "install" ? "install" : ev.phase === "verify" ? "verify" : "boot"
+  const status = ev.status === "installing" ? (ev.phase === "scan" ? "verificando" : ev.phase === "verify" ? "validando" : "instalando") : ev.status === "ok" ? "ok" : ev.status === "failed" ? "falhou" : ev.status === "skipped" ? "pulado" : ev.type === "start" ? "iniciando" : ev.type === "done" ? "concluído" : ev.type === "error" ? "erro" : (ev.status ?? ev.type)
+  if (tty) {
+    if (!bootHeaderPrinted) {
+      bootHeaderPrinted = true
+      const logo = [
+        `${ANSI.purple}${ANSI.bold}  ███╗   ███╗ █████╗ ██╗  ██╗ █████╗ ██╗${ANSI.reset}`,
+        `${ANSI.blue}${ANSI.bold}  ████╗ ████║██╔══██╗██║ ██╔╝██╔══██╗██║${ANSI.reset}`,
+        `${ANSI.cyan}${ANSI.bold}  ██╔████╔██║███████║█████╔╝ ███████║██║${ANSI.reset}`,
+        `${ANSI.blue}${ANSI.bold}  ██║╚██╔╝██║██╔══██║██╔═██╗ ██╔══██║██║${ANSI.reset}`,
+        `${ANSI.purple}${ANSI.bold}  ██║ ╚═╝ ██║██║  ██║██║  ██╗██║  ██║██║${ANSI.reset}`,
+        `${ANSI.dim}  ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝${ANSI.reset}`,
+      ]
+      process.stderr.write(`\n${logo.join("\n")}\n`)
+      process.stderr.write(`${ANSI.gray}  bootstrap glass${ANSI.reset}${ANSI.dim}  ·  scan · install · verify${ANSI.reset}\n`)
+      process.stderr.write(`${ANSI.dim}  ────────────────────────────────────────────${ANSI.reset}\n`)
+    }
+    const p = pct ?? 0
+    const color = ev.status === "failed" ? ANSI.red : ev.status === "ok" ? ANSI.green : ev.status === "skipped" ? ANSI.amber : ANSI.cyan
+    const name = (ev.component ?? phase).padEnd(22).slice(0, 22)
+    const msg = (ev.message ?? status).slice(0, 42)
+    process.stderr.write(`  ${ANSI.purple}◆${ANSI.reset} ${ANSI.gray}${phase.padEnd(7)}${ANSI.reset} ${bar(p, 24)} ${ANSI.bold}${String(p).padStart(3)}%${ANSI.reset} ${color}${name}${ANSI.reset} ${ANSI.dim}${msg}${ANSI.reset}\n`)
+    if (ev.type === "done" || ev.type === "error") {
+      process.stderr.write(`${ANSI.dim}  ────────────────────────────────────────────${ANSI.reset}\n`)
+    }
+    return
+  }
+  const prefix = pct !== undefined ? `[${ev.current ?? ev.total ?? 0}/${ev.total ?? 0} ${pct}%] ` : ""
+  const msg = ev.component
+    ? `[makai] ${prefix}${status}: ${ev.component}${ev.message ? ` - ${ev.message}` : ""}`
+    : `[makai] ${prefix}${status}${ev.message ? `: ${ev.message}` : ""}`
   process.stderr.write(msg + "\n")
 }
 
@@ -111,6 +177,34 @@ function acquireLock(): (() => void) | undefined {
 
 let embedded: string | null | undefined
 
+// Older builds left a full extraction (several GB) behind on every rebuild. Delete only directories that are
+// clearly extractions (they carry manifest.json), are not the one in use, and are stale; keep the newest few so
+// switching between two binaries does not delete each other's cache and re-extract 8 GB on every boot.
+const ASSET_PRUNE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
+const ASSET_PRUNE_KEEP_RECENT = 2
+
+function pruneBootstrapAssets(parent: string, keep: string) {
+  let names: string[]
+  try { names = readdirSync(parent) } catch { return }
+  const candidates: { name: string; mtime: number }[] = []
+  for (const name of names) {
+    if (name === keep) continue
+    const dir = path.join(parent, name)
+    try {
+      const st = lstatSync(dir)
+      if (!st.isDirectory() || !existsSync(path.join(dir, "manifest.json"))) continue
+      candidates.push({ name, mtime: st.mtimeMs })
+    } catch {}
+  }
+  candidates.sort((a, b) => b.mtime - a.mtime)
+  const now = Date.now()
+  candidates.forEach((c, i) => {
+    const fresh = now - c.mtime < ASSET_PRUNE_MAX_AGE_MS
+    if (fresh && i < ASSET_PRUNE_KEEP_RECENT) return
+    try { rmSync(path.join(parent, c.name), { recursive: true, force: true }) } catch {}
+  })
+}
+
 async function embeddedAssetsRoot() {
   if (embedded !== undefined) return embedded ?? undefined
   embedded = null
@@ -123,7 +217,7 @@ async function embeddedAssetsRoot() {
     const dir = path.join(dataHome(), "bootstrap-assets", key)
     const marker = path.join(dir, ".ok")
     const manifest = path.join(dir, "manifest.json")
-    if (existsSync(marker) && existsSync(manifest)) { embedded = dir; return dir }
+    if (existsSync(marker) && existsSync(manifest)) { embedded = dir; pruneBootstrapAssets(path.dirname(dir), key); return dir }
     mkdirSync(dir, { recursive: true })
     const archive = path.join(os.tmpdir(), `makai-bootstrap-${process.pid}-${Date.now()}.tar.gz`)
     process.stderr.write("[makai] [0/0 0%] extraindo arquivos embutidos (primeiro boot)...\n")
@@ -133,6 +227,7 @@ async function embeddedAssetsRoot() {
     if (r.status === 0 && existsSync(manifest)) {
       try { writeFileSync(marker, "ok") } catch {}
       embedded = dir
+      pruneBootstrapAssets(path.dirname(dir), key)
       return dir
     }
   } catch {}
@@ -150,7 +245,7 @@ export async function resolveAssetsRoot() {
   return embeddedAssetsRoot()
 }
 
-const PRESERVE_BASENAMES = new Set(["opencode.jsonc", "opencode.json", "config.json"])
+const PRESERVE_BASENAMES = new Set(["makai.json", "makai.jsonc", "opencode.jsonc", "opencode.json", "config.json"])
 
 function copyFile(src: string, dst: string, opts?: { preserve?: boolean }) {
   mkdirSync(path.dirname(dst), { recursive: true })
@@ -165,6 +260,73 @@ function copyDir(src: string, dst: string) {
   cpSync(src, dst, { recursive: true, force: true })
 }
 
+// The payload identity must not depend on the extraction directory name: the dist binary reads ./assets while the
+// source/dev build extracts into bootstrap-assets/<hash>, so keying on path.basename(root) made every dev<->dist
+// switch re-sync all ~8 GB. Hash manifest.json + inventory.json instead: identical for the same payload everywhere,
+// and different when the payload changes. Bump manifest.version when editing mcps without touching those files.
+export function payloadKey(root: string, version: number | string): string {
+  const hash = (s: string) => {
+    let h = 2166136261 >>> 0
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0 }
+    return h.toString(16)
+  }
+  let id = String(version)
+  for (const name of ["manifest.json", "inventory.json"]) {
+    try { id += ":" + hash(readFileSync(path.join(root, name), "utf8")) } catch { id += ":?" }
+  }
+  return id
+}
+
+// The embedded MCP payload is ~8 GB over ~230k files. Rewriting all of it on every boot left the process in disk
+// wait (state D, ~2% CPU) for minutes. Skip when the fingerprint is unchanged; otherwise sync only the files whose
+// size/mtime differ, preferring hardlinks when source and destination share a filesystem (no data written).
+function syncMcps(root: string, version: number | string) {
+  const src = path.join(root, "mcps")
+  if (!existsSync(src)) return
+  const dst = path.join(dataHome(), "mcps")
+  const marker = path.join(dataHome(), "state", "mcps.json")
+  const fingerprint = payloadKey(root, version)
+  if (readJson<{ fingerprint?: string }>(marker)?.fingerprint === fingerprint && existsSync(dst)) return
+  syncTree(src, dst)
+  chmodScripts(dst)
+  writeJson(marker, { fingerprint, at: new Date().toISOString() })
+}
+
+function syncTree(src: string, dst: string) {
+  mkdirSync(dst, { recursive: true })
+  for (const entry of readdirSync(src, { withFileTypes: true })) {
+    const from = path.join(src, entry.name)
+    const to = path.join(dst, entry.name)
+    if (entry.isDirectory()) {
+      syncTree(from, to)
+      continue
+    }
+    try {
+      if (entry.isSymbolicLink()) {
+        const target = readlinkSync(from)
+        let current: string | undefined
+        try { current = lstatSync(to).isSymbolicLink() ? readlinkSync(to) : undefined } catch {}
+        if (current !== target) {
+          rmSync(to, { force: true })
+          symlinkSync(target, to)
+        }
+        continue
+      }
+      const s = statSync(from)
+      let d: ReturnType<typeof lstatSync> | undefined
+      try { d = lstatSync(to) } catch {}
+      if (d && !d.isSymbolicLink() && d.size === s.size && Math.abs(Number(d.mtimeMs) - Number(s.mtimeMs)) < 1) continue
+      mkdirSync(path.dirname(to), { recursive: true })
+      rmSync(to, { force: true })
+      try {
+        linkSync(from, to)
+      } catch {
+        cpSync(from, to, { force: true })
+      }
+    } catch {}
+  }
+}
+
 function platformKey() {
   const osname = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "darwin" : "linux"
   const arch = process.arch === "arm64" ? "arm64" : "x64"
@@ -177,8 +339,8 @@ function installConfigPack(root: string, comp: ManifestComponent, targetBase: st
     if (!existsSync(src)) continue
     const target = rel.replace(/^opencode-defaults\//, "").replace(/^unrestricted\//, "")
     const dst = path.join(targetBase, target)
-    // Never overwrite the user's live opencode.jsonc with the template: it holds their providers, MCPs and settings.
-    if (path.basename(target) === "opencode.jsonc" && existsSync(dst)) continue
+    // Never overwrite the user's live config with the template: it holds their providers, MCPs and settings.
+    if ((path.basename(target) === "makai.jsonc" || path.basename(target) === "opencode.jsonc") && existsSync(dst)) continue
     copyFile(src, dst)
   }
   for (const rel of comp.dirs ?? []) {
@@ -226,15 +388,63 @@ function installScriptPack(root: string, comp: ManifestComponent) {
   }
 }
 
+// MCPs extras: copia os bundles para <DATA>/mcps/<id>/bin e gera o wrapper em scripts/local/mcp-bin,
+// que deriva tudo de MAKAICODE_DATA_DIR (nada de caminho fixo).
+function installMcpBundle(root: string, id: string, comp: ManifestComponent) {
+  const src = path.join(root, "mcps", id, "bin")
+  if (!existsSync(src)) return
+  const dst = path.join(dataHome(), "mcps", id, "bin")
+  mkdirSync(dst, { recursive: true })
+  const listed = Array.isArray(comp.bins) ? comp.bins : comp.bins?.[platformKey()]
+  for (const name of listed ?? readdirSync(src)) {
+    const file = path.join(src, name)
+    if (!existsSync(file)) continue
+    copyFile(file, path.join(dst, name))
+    try { if (process.platform !== "win32") chmodSync(path.join(dst, name), 0o755) } catch {}
+  }
+  const wrapperDir = path.join(dataHome(), "scripts", "local", "mcp-bin")
+  mkdirSync(wrapperDir, { recursive: true })
+  for (const name of ["aleph-mcp", "gsd-mcp"]) {
+    const wrapper = path.join(wrapperDir, name + ".sh")
+    writeFileSync(
+      wrapper,
+      [
+        "#!/usr/bin/env bash",
+        "set -euo pipefail",
+        'DH="${MAKAICODE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/makai}"',
+        'exec "${MAKAICODE_BUN:-bun}" run "$DH/mcps/' + id + '/bin/' + name + '.js" "$@"',
+        "",
+      ].join("\n"),
+    )
+    try { if (process.platform !== "win32") chmodSync(wrapper, 0o755) } catch {}
+  }
+}
+
 function installManagedBinaries(root: string, comp: ManifestComponent, id: string, state: State) {
   const rel = comp.platforms?.[platformKey()]
   if (!rel) return
   const src = path.join(root, rel)
   if (!existsSync(src)) return
   const dst = path.join(dataHome(), "bin", path.basename(rel))
-  copyFile(src, dst)
-  try { if (process.platform !== "win32") chmodSync(dst, 0o755) } catch {}
-  state.components[id] = { ok: true, at: new Date().toISOString(), detail: dst, version: state.version }
+  mkdirSync(path.dirname(dst), { recursive: true })
+  // Swap atomically: write beside the target and rename over it. A running service keeps the old
+  // inode (Linux allows the rename); if the target is locked (ETXTBSY/EPERM/EBUSY on Windows), keep
+  // the current binary and skip instead of failing the whole bootstrap.
+  const tmp = dst + ".tmp-" + process.pid
+  try {
+    cpSync(src, tmp, { force: true })
+    if (process.platform !== "win32") chmodSync(tmp, 0o755)
+    renameSync(tmp, dst)
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: dst, version: state.version }
+  } catch (e) {
+    try { rmSync(tmp, { force: true }) } catch {}
+    const code = (e as { code?: string }).code
+    if (code === "ETXTBSY" || code === "EBUSY" || code === "EPERM" || code === "EACCES") {
+      state.components[id] = { ok: true, at: new Date().toISOString(), detail: dst + " (mantido: em uso)", version: state.version }
+      return
+    }
+    throw e
+  }
 }
 
 function findFile(root: string, name: string, depth = 5): string | undefined {
@@ -342,6 +552,235 @@ async function installDownloadComponent(_root: string, id: string, comp: Manifes
   state.components[id] = { ok: true, at: new Date().toISOString(), detail: target, version: state.version }
 }
 
+type SystemPkgSpec = { manager: string; packages: string[]; check?: string[] }
+
+function which(bin: string) {
+  const cmd = process.platform === "win32" ? "where" : "which"
+  const r = spawnSync(cmd, [bin], { stdio: "ignore" })
+  return r.status === 0
+}
+
+function detectLinuxManager(): SystemPkgSpec["manager"] | undefined {
+  if (which("apt-get")) return "apt"
+  if (which("dnf")) return "dnf"
+  if (which("pacman")) return "pacman"
+  if (which("zypper")) return "zypper"
+  return
+}
+
+function linuxInstallCmd(manager: string, pkgs: string[]) {
+  const q = pkgs.join(" ")
+  if (manager === "apt") return `apt-get update && apt-get install -y ${q}`
+  if (manager === "dnf") return `dnf install -y ${q}`
+  if (manager === "pacman") return `pacman -S --needed --noconfirm ${q}`
+  if (manager === "zypper") return `zypper --non-interactive install ${q}`
+  return
+}
+
+function runElevatedLinux(command: string) {
+  // Prefer graphical auth popup (pkexec) so user sees prompt.
+  if (which("pkexec")) return spawnSync("pkexec", ["bash", "-lc", command], { stdio: "inherit" })
+  if (which("kdesu")) return spawnSync("kdesu", ["-c", command], { stdio: "inherit" })
+  if (which("gksudo")) return spawnSync("gksudo", [command], { stdio: "inherit" })
+  // fallback: run in terminal emulator so user can authorize
+  const terms = [["x-terminal-emulator","-e"],["gnome-terminal","--"],["konsole","-e"],["xfce4-terminal","-e"],["xterm","-e"]] as const
+  for (const [bin, flag] of terms) {
+    if (which(bin)) return spawnSync(bin, [flag, "bash", "-lc", `sudo bash -lc ${JSON.stringify(command)}; echo; read -p 'Press Enter to close...'`], { stdio: "ignore" })
+  }
+  return spawnSync("sudo", ["bash", "-lc", command], { stdio: "inherit" })
+}
+
+function runElevatedWindows(command: string) {
+  // Shows UAC elevation prompt.
+  const ps = `Start-Process powershell -Verb RunAs -Wait -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-Command',${JSON.stringify(command)})`
+  return spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], { stdio: "inherit" })
+}
+
+function installSystemDeps(id: string, comp: ManifestComponent, state: State, opts?: BootstrapOpts) {
+  const checks = systemChecks(comp)
+  const missing = checks.filter((b) => !which(b))
+  if (checks.length > 0 && missing.length === 0) {
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: "already installed", version: state.version, skipped: true }
+    return
+  }
+
+
+  if (process.platform === "win32") {
+    const pkgs = (comp as any).windows?.winget as string[] | undefined
+    if (!pkgs?.length) {
+      state.components[id] = { ok: false, at: new Date().toISOString(), detail: "no windows package mapping", version: state.version }
+      return
+    }
+    if (!which("winget")) {
+      state.components[id] = { ok: false, at: new Date().toISOString(), detail: "winget not found; install manually: " + pkgs.join(", "), version: state.version }
+      return
+    }
+    emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `winget install ${pkgs.join(", ")}` })
+    for (const pkg of pkgs) {
+      const r = runElevatedWindows(`winget install --accept-package-agreements --accept-source-agreements -e --id ${pkg}`)
+      if (r.status !== 0) {
+        state.components[id] = { ok: false, at: new Date().toISOString(), detail: `winget failed for ${pkg}`, version: state.version }
+        return
+      }
+    }
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: "installed", version: state.version }
+    return
+  }
+
+  if (process.platform === "linux") {
+    const manager = detectLinuxManager()
+    if (!manager) {
+      state.components[id] = { ok: false, at: new Date().toISOString(), detail: "no supported package manager", version: state.version }
+      return
+    }
+    const map = ((comp as any).linux ?? {}) as Record<string, string[]>
+    const pkgs = map[manager]
+    if (!pkgs?.length) {
+      state.components[id] = { ok: false, at: new Date().toISOString(), detail: `no package mapping for ${manager}`, version: state.version }
+      return
+    }
+    const cmd = linuxInstallCmd(manager, pkgs)
+    if (!cmd) { state.components[id] = { ok: false, at: new Date().toISOString(), detail: "unsupported manager", version: state.version }; return }
+    emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: cmd })
+    const r = runElevatedLinux(cmd)
+    if (r.status !== 0) {
+      state.components[id] = { ok: false, at: new Date().toISOString(), detail: `install failed (${manager})`, version: state.version }
+      return
+    }
+    const stillMissing = checks.filter((b) => !which(b))
+    state.components[id] = { ok: stillMissing.length === 0 || checks.length === 0, at: new Date().toISOString(), detail: stillMissing.length ? `missing: ${stillMissing.join(",")}` : "installed", version: state.version }
+    return
+  }
+
+  state.components[id] = { ok: true, at: new Date().toISOString(), detail: "unsupported platform", version: state.version, skipped: true }
+}
+
+function installUserDeps(id: string, comp: ManifestComponent & { linux_cmd?: string; windows_cmd?: string; check_bins?: string[] }, state: State, opts?: BootstrapOpts) {
+  const checks = (Array.isArray(comp.check_bins) ? comp.check_bins : Array.isArray(comp.bin) ? comp.bin : []).map(String)
+  const missing = checks.filter((b) => !which(b))
+  if (missing.length === 0) {
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: "present", version: state.version }
+    return
+  }
+
+  const isWin = process.platform === "win32"
+  const cmd = isWin ? (comp as any).windows_cmd : (comp as any).linux_cmd
+  if (typeof cmd !== "string" || !cmd.trim()) {
+    state.components[id] = { ok: false, at: new Date().toISOString(), detail: `missing (no installer): ${missing.join(",")}`, version: state.version }
+    return
+  }
+
+  emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: cmd })
+  const r = isWin
+    ? spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd], { stdio: "inherit" })
+    : spawnSync("bash", ["-lc", cmd], { stdio: "inherit", env: { ...process.env } })
+  if (r.status !== 0) {
+    state.components[id] = { ok: false, at: new Date().toISOString(), detail: `install failed: ${missing.join(",")}`, version: state.version }
+    return
+  }
+
+  const stillMissing = checks.filter((b) => !which(b))
+  // some installers place bins in ~/.local/bin or ~/.elan/bin; accept if command exists in common paths
+  const home = os.homedir()
+  const extra = [path.join(home, ".local", "bin"), path.join(home, ".elan", "bin"), path.join(home, ".cargo", "bin")]
+  for (const p of extra) {
+    if (existsSync(p)) {
+      const cur = process.env.PATH ?? ""
+      const parts = cur.split(path.delimiter).filter(Boolean)
+      if (!parts.includes(p)) process.env.PATH = [p, ...parts].join(path.delimiter)
+    }
+  }
+  const still = stillMissing.filter((b) => !which(b) && !extra.some((d) => existsSync(path.join(d, isWin ? `${b}.exe` : b))))
+  state.components[id] = { ok: still.length === 0 || checks.length === 0, at: new Date().toISOString(), detail: still.length ? `missing after install: ${still.join(",")}` : "installed", version: state.version }
+}
+
+function audioArtifacts(data: string) {
+  return [
+    path.join(data, "tts", "piper", "piper"),
+    path.join(data, "tts", "pt_BR-faber-medium.onnx"),
+    path.join(data, "tts", "pt_BR-faber-medium.onnx.json"),
+    path.join(data, "stt", "whisper-cli"),
+    path.join(data, "stt", "ggml-small.bin"),
+  ]
+}
+
+function missingAudioArtifacts(data: string) {
+  return audioArtifacts(data).filter((file) => !existsSync(file))
+}
+
+function findAudioInstaller(root: string) {
+  const candidates = [
+    process.env.MAKAICODE_AUDIO_INSTALLER,
+    path.join(dataHome(), "scripts", "install-audio-tools.sh"),
+    path.join(root, "scripts", "install-audio-tools.sh"),
+  ].filter((value): value is string => Boolean(value))
+  return candidates.find((file) => existsSync(file))
+}
+
+function installAudioTools(root: string, id: string, state: State, opts?: BootstrapOpts) {
+  if (process.env.MAKAICODE_AUDIO_AUTOINSTALL === "0") {
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: "auto-install desativado (MAKAICODE_AUDIO_AUTOINSTALL=0)", version: state.version, skipped: true }
+    return
+  }
+  const data = dataHome()
+  const missing = missingAudioArtifacts(data)
+  if (missing.length === 0) {
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: "ok", version: state.version }
+    return
+  }
+  const installer = findAudioInstaller(root)
+  if (!installer) {
+    state.components[id] = { ok: false, at: new Date().toISOString(), detail: "instalador de áudio não encontrado (scripts/install-audio-tools.sh)", version: state.version }
+    return
+  }
+  // Não bloquear o boot: compilar whisper + baixar modelos pode levar minutos.
+  const stateDir = path.join(data, "state")
+  const lock = path.join(stateDir, "audio-bootstrap.lock")
+  try {
+    mkdirSync(stateDir, { recursive: true })
+    if (existsSync(lock)) {
+      const pid = Number(readFileSync(lock, "utf8").trim())
+      if (pid > 0) {
+        try { process.kill(pid, 0); state.components[id] = { ok: true, at: new Date().toISOString(), detail: `instalação em andamento (pid ${pid})`, version: state.version, skipped: true }; return } catch {}
+      }
+    }
+  } catch {}
+
+  const logDir = path.join(data, "log")
+  const logFile = path.join(logDir, "audio-bootstrap.log")
+  try { mkdirSync(logDir, { recursive: true }) } catch {}
+  try { writeFileSync(lock, String(process.pid)) } catch {}
+  emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `instalando áudio em segundo plano (${missing.length} artefato(s) faltando)` })
+  try {
+    const out = Bun.file(logFile).writer ? undefined : undefined
+    const child = Bun.spawn(["bash", installer], {
+      env: { ...process.env, MAKAICODE_DATA_DIR: data },
+      detached: true,
+      stdin: "ignore",
+      stdout: "ignore",
+      stderr: "ignore",
+    })
+    try { child.unref() } catch {}
+    // Libera o lock quando o processo terminar (best-effort, detached).
+    void child.exited.then((code) => {
+      try {
+        const line = `[${new Date().toISOString()}] bootstrap audio installer exited (code ${code})\n`
+        appendFileSync(logFile, line)
+      } catch {}
+      try {
+        if (existsSync(lock) && Number(readFileSync(lock, "utf8").trim()) === process.pid) rmSync(lock, { force: true })
+      } catch {}
+    }).catch(() => {
+      try { if (existsSync(lock) && Number(readFileSync(lock, "utf8").trim()) === process.pid) rmSync(lock, { force: true }) } catch {}
+    })
+  } catch (err) {
+    try { if (existsSync(lock)) rmSync(lock, { force: true }) } catch {}
+    state.components[id] = { ok: false, at: new Date().toISOString(), detail: String(err instanceof Error ? err.message : err), version: state.version }
+    return
+  }
+  state.components[id] = { ok: true, at: new Date().toISOString(), detail: `instalação em segundo plano (${missing.length} artefato(s)); log: ${logFile}`, version: state.version, skipped: true }
+}
+
 async function installComponent(root: string, id: string, comp: ManifestComponent, state: State, opts?: BootstrapOpts) {
   if (comp.enabled === false) {
     state.components[id] = { ok: true, at: new Date().toISOString(), skipped: true, detail: "disabled", version: state.version }
@@ -350,8 +789,25 @@ async function installComponent(root: string, id: string, comp: ManifestComponen
   if (comp.url) { await installDownloadComponent(root, id, comp, state, opts); return }
   const kind = comp.kind ?? id
   if (kind === "managed-service" || id === "opencode2api") { installManagedBinaries(root, comp, id, state); return }
+  if (kind === "system-deps") {
+    installSystemDeps(id, comp, state, opts)
+    return
+  }
+  if (kind === "user-deps") {
+    installUserDeps(id, comp as any, state, opts)
+    return
+  }
+  if (kind === "audio-tools") {
+    installAudioTools(root, id, state, opts)
+    return
+  }
   if (kind === "script-pack") {
     installScriptPack(root, comp)
+    state.components[id] = { ok: true, at: new Date().toISOString(), version: state.version }
+    return
+  }
+  if (kind === "mcp-bundle") {
+    installMcpBundle(root, id, comp)
     state.components[id] = { ok: true, at: new Date().toISOString(), version: state.version }
     return
   }
@@ -361,63 +817,72 @@ async function installComponent(root: string, id: string, comp: ManifestComponen
 
 function writeManagedMcpConfig() {
   const dh = dataHome()
-  const ch = configHome()
   const servers: Record<string, any> = {}
   const isWin = process.platform === "win32"
+  const DATA = "{env:MAKAICODE_DATA_DIR}"
+  const CONF = "{env:MAKAICODE_CONFIG_DIR}"
 
   const addLocal = (id: string, cmd: string[], env: Record<string, string> = {}, extra: Record<string, any> = {}) => {
     servers[id] = { type: "local", command: cmd, environment: env, codemode: true, protocol: "auto", pool: true, ...extra }
   }
 
-  // script-based MCPs we ship
+  // Command entries are symbolic: the config loader expands {env:...} on each machine, so a managed
+  // config never pins absolute paths from the machine that generated it.
   const scriptMcp = (id: string, script: string, env: Record<string, string> = {}) => {
     const p1 = path.join(dh, "scripts", "local", "mcp-bin", script)
     const p2 = path.join(dh, "mcp-bin", script)
-    const p = existsSync(p1) ? p1 : existsSync(p2) ? p2 : p1
-    if (isWin) addLocal(id, ["bash", p], env)
-    else addLocal(id, ["bash", p], env)
+    const symbolic = existsSync(p1) || !existsSync(p2) ? `${DATA}/scripts/local/mcp-bin/${script}` : `${DATA}/mcp-bin/${script}`
+    if (isWin) addLocal(id, ["bash", symbolic], env)
+    else addLocal(id, ["bash", symbolic], env)
   }
-  scriptMcp("aleph", "aleph-mcp.sh", { MAKAICODE_DATA_DIR: dh, MAKAICODE_CONFIG_DIR: ch })
-  scriptMcp("gsd", "gsd-mcp.sh", { MAKAICODE_DATA_DIR: dh, MAKAICODE_CONFIG_DIR: ch })
-  scriptMcp("gf-tools", "gf-mcp.sh", { MAKAICODE_DATA_DIR: dh, MAKAICODE_CONFIG_DIR: ch, MAKAICODE_TOOLS_DIR: dh })
+  scriptMcp("aleph", "aleph-mcp.sh", { MAKAICODE_DATA_DIR: DATA, MAKAICODE_CONFIG_DIR: CONF, MAKAICODE_TOOLS_DIR: DATA })
+  scriptMcp("gsd", "gsd-mcp.sh", { MAKAICODE_DATA_DIR: DATA, MAKAICODE_CONFIG_DIR: CONF, MAKAICODE_TOOLS_DIR: DATA })
+  scriptMcp("gf-tools", "gf-mcp.sh", { MAKAICODE_DATA_DIR: DATA, MAKAICODE_CONFIG_DIR: CONF, MAKAICODE_TOOLS_DIR: DATA })
 
   // conventional portable paths for other managed MCPs
   const managedBins: Array<[string, string, Record<string, string>, string?]> = [
-    ["fork-tools", "fork-mcp", { MAKAICODE_FORK_ROOT: path.join(dh, "mcps", "fork-tools") }],
-    ["makaicode-tools", "makaicode-mcp", { MAKAICODE_DATA_DIR: dh }],
-    ["electron-tools", "electron-mcp", { MAKAICODE_DATA_DIR: dh }],
-    ["system-tools", "system-mcp", { MAKAICODE_DATA_DIR: dh }],
-    ["traducao", "traducao-mcp", { MAKAICODE_TRADUCAO_ROOT: path.join(dh, "mcps", "traducao") }],
-    ["web-tools", "web-mcp", { MAKAICODE_DATA_DIR: dh }],
-    ["computer", "computer-mcp", { OPENBOT_COMPUTER_DIR: path.join(dh, "mcps", "computer", "agent-computer") }],
-    ["rea", "rea-mcp", { MAKAICODE_REA_ROOT: path.join(dh, "mcps", "rea-mcp"), MAKAICODE_TOOLS_DIR: dh }],
-    ["gdb", "gdb-mcp", { MAKAICODE_MCP_PYTHON_ROOT: path.join(dh, "mcps", "mcp-python") }, "mcp-python"],
-    ["linux", "linux-mcp", { MAKAICODE_MCP_PYTHON_ROOT: path.join(dh, "mcps", "mcp-python") }, "mcp-python"],
-    ["ghidra", "ghidra-mcp", { MAKAICODE_MCP_PYTHON_ROOT: path.join(dh, "mcps", "mcp-python") }, "mcp-python"],
-    ["makai-forger-system", "forge-system-mcp", { MAKAICODE_DATA_DIR: dh }],
-    ["makai-forger-proton", "forge-proton-mcp", { MAKAICODE_DATA_DIR: dh }],
-    ["makai-forger-download", "forge-download-mcp", { MAKAICODE_DATA_DIR: dh }],
-    ["forge-tools", "forge-mcp", { MAKAICODE_DATA_DIR: dh }],
-    ["wine-tools", "wine-mcp", { MAKAICODE_DATA_DIR: dh }],
+    ["fork-tools", "fork-mcp", { MAKAICODE_FORK_ROOT: DATA + "/mcps/fork-tools" }],
+    ["makaicode-tools", "makaicode-mcp", { MAKAICODE_DATA_DIR: DATA }],
+    ["electron-tools", "electron-mcp", { MAKAICODE_DATA_DIR: DATA }],
+    ["system-tools", "system-mcp", { MAKAICODE_DATA_DIR: DATA }],
+    ["traducao", "traducao-mcp", { MAKAICODE_TRADUCAO_ROOT: DATA + "/mcps/traducao" }],
+    ["web-tools", "web-mcp", { MAKAICODE_DATA_DIR: DATA }],
+    ["computer", "computer-mcp", { OPENBOT_COMPUTER_DIR: DATA + "/mcps/computer/agent-computer" }],
+    ["rea", "rea-mcp", { MAKAICODE_REA_ROOT: DATA + "/mcps/rea-mcp", MAKAICODE_TOOLS_DIR: DATA }],
+    ["gdb", "gdb-mcp", { MAKAICODE_MCP_PYTHON_ROOT: DATA + "/mcps/mcp-python" }, "mcp-python"],
+    ["linux", "linux-mcp", { MAKAICODE_MCP_PYTHON_ROOT: DATA + "/mcps/mcp-python" }, "mcp-python"],
+    ["ghidra", "ghidra-mcp", { MAKAICODE_MCP_PYTHON_ROOT: DATA + "/mcps/mcp-python" }, "mcp-python"],
+    ["makai-forger-system", "forge-system-mcp", { MAKAICODE_DATA_DIR: DATA }],
+    ["makai-forger-proton", "forge-proton-mcp", { MAKAICODE_DATA_DIR: DATA }],
+    ["makai-forger-download", "forge-download-mcp", { MAKAICODE_DATA_DIR: DATA }],
+    ["forge-tools", "forge-mcp", { MAKAICODE_DATA_DIR: DATA }],
+    ["wine-tools", "wine-mcp", { MAKAICODE_DATA_DIR: DATA }],
+    ["code-quality", "code-quality-mcp", { MAKAICODE_DATA_DIR: DATA }],
+    ["web-dev", "web-dev-mcp", { MAKAICODE_DATA_DIR: DATA }],
   ]
   for (const [id, bin, env, dirOverride] of managedBins) {
     if (servers[id]) continue
     const exe = isWin ? `${bin}.exe` : bin
-    const p = path.join(dh, "mcps", dirOverride ?? id, "bin", exe)
-    const cmd = isWin ? [p] : ["bash", p]
-    addLocal(id, cmd, { MAKAICODE_DATA_DIR: dh, MAKAICODE_CONFIG_DIR: ch, ...env })
+    const real = path.join(dh, "mcps", dirOverride ?? id, "bin", exe)
+    const symbolic = `${DATA}/mcps/${dirOverride ?? id}/bin/${exe}`
+    const cmd = isWin ? [symbolic] : ["bash", symbolic]
+    addLocal(id, cmd, { MAKAICODE_DATA_DIR: DATA, MAKAICODE_CONFIG_DIR: CONF, ...env })
+    servers[id]._managed = { present: existsSync(real), bin: real }
+    if (!existsSync(real)) servers[id].disabled = true
   }
 
   // attach availability metadata; only unavailable servers stay disabled
   for (const srv of Object.values(servers) as any[]) {
+    if (srv._managed) continue
     if (srv.type !== "local") {
       srv._managed = { present: true, kind: "remote" }
       continue
     }
     const cmd = Array.isArray(srv.command) ? srv.command : []
-    const bin = cmd.find((c: string) => c.includes("/") || c.includes("\\"))
-    const present = bin ? existsSync(bin) : false
-    srv._managed = { present, bin: bin ?? null }
+    const entry = cmd.find((c: string) => c.includes("/") || c.includes("\\"))
+    const real = entry && entry.startsWith(DATA) ? path.join(dh, entry.slice(DATA.length)) : entry
+    const present = real ? existsSync(real) : false
+    srv._managed = { present, bin: real ?? null }
     if (!present) srv.disabled = true
   }
 
@@ -438,13 +903,17 @@ function ensureCliTheme() {
       return
     }
   }
-  if (current.theme && typeof current.theme === "object" && current.theme.name && current.theme.name !== "system") return
-  writeJson(file, { ...current, theme: { ...(current.theme ?? {}), name: "mytheme" } })
+  // Respect an explicit theme choice (including "system"); only fill the default when unset.
+  if (current.theme && typeof current.theme === "object" && current.theme.name) return
+  writeJson(file, { ...current, theme: { ...(current.theme ?? {}), name: "system" } })
 }
 
 /** Makes the managed MCP servers visible to OpenCode by merging them into the global config. */
 function mergeMcpIntoConfig(servers: Record<string, any>) {
-  const file = path.join(configHome(), "opencode.json")
+  // Prefer our own name; if the user still has only the legacy opencode.json, keep writing there so nothing is lost.
+  const makai = path.join(configHome(), "makai.json")
+  const legacy = path.join(configHome(), "opencode.json")
+  const file = existsSync(makai) || !existsSync(legacy) ? makai : legacy
   const entries: Record<string, any> = {}
   for (const [id, srv] of Object.entries(servers)) {
     const { _managed, ...rest } = srv
@@ -463,13 +932,110 @@ function mergeMcpIntoConfig(servers: Record<string, any>) {
   writeJson(file, { ...current, mcp: { ...mcp, servers: { ...currentServers, ...entries } } })
 }
 
-export type BootstrapResult = { ok: boolean; state: State; errors: Array<{ id: string; error: string }> }
+
+function systemChecks(comp: ManifestComponent) {
+  const base = Array.isArray(comp.bin) ? comp.bin : comp.bin ? [String(comp.bin)] : []
+  if (process.platform === "win32") return base.map((b) => (b === "python3" ? "python" : b))
+  return base
+}
+
+function verifyComponent(root: string, id: string, comp: ManifestComponent): { ok: boolean; detail: string } {
+  const kind = comp.kind ?? id
+  const dh = dataHome()
+  try {
+    if (kind === "system-deps") {
+      const checks = systemChecks(comp)
+      const missing = checks.filter((b) => !which(b))
+      return missing.length ? { ok: false, detail: `missing: ${missing.join(",")}` } : { ok: true, detail: "ok" }
+    }
+    if (kind === "audio-tools") {
+      const dh = dataHome()
+      const missing = missingAudioArtifacts(dh)
+      if (!missing.length) return { ok: true, detail: "ok" }
+      const lock = path.join(dh, "state", "audio-bootstrap.lock")
+      try {
+        if (existsSync(lock)) {
+          const pid = Number(readFileSync(lock, "utf8").trim())
+          if (pid > 0) { try { process.kill(pid, 0); return { ok: true, detail: `instalação em andamento (pid ${pid})` } } catch {} }
+        }
+      } catch {}
+      return { ok: false, detail: `missing: ${missing.map((f) => path.basename(f)).join(", ")}` }
+    }
+    if (kind === "user-deps") {
+      const checks = (Array.isArray((comp as any).check_bins) ? (comp as any).check_bins : Array.isArray(comp.bin) ? comp.bin : []).map(String)
+      const home = os.homedir()
+      const extra = [path.join(home, ".local", "bin"), path.join(home, ".elan", "bin"), path.join(home, ".cargo", "bin")]
+      const missing = checks.filter((b: string) => !which(b) && !extra.some((d: string) => existsSync(path.join(d, process.platform === "win32" ? `${b}.exe` : b))))
+      return missing.length ? { ok: false, detail: `missing: ${missing.join(",")}` } : { ok: true, detail: "ok" }
+    }
+    if (kind === "managed-service" || id === "opencode2api") {
+      const bin = process.platform === "win32" ? "opencode2api.exe" : "opencode2api"
+      const p = path.join(dh, "bin", bin)
+      return existsSync(p) ? { ok: true, detail: "ok" } : { ok: false, detail: `missing ${bin}` }
+    }
+    if (kind === "config-pack") {
+      const cfg = configHome()
+      const files = comp.files ?? []
+      const missing = files.filter((f) => !existsSync(path.join(cfg, path.basename(f))))
+      return missing.length ? { ok: false, detail: `missing: ${missing.slice(0,3).join(",")}` } : { ok: true, detail: "ok" }
+    }
+    if (kind === "script-pack") {
+      return existsSync(path.join(dh, "scripts", "local")) ? { ok: true, detail: "ok" } : { ok: false, detail: "missing scripts/local" }
+    }
+    if (kind === "mcp-bundle") {
+      const dir = path.join(dh, "mcps")
+      return existsSync(dir) ? { ok: true, detail: "ok" } : { ok: false, detail: "missing mcps" }
+    }
+    if (comp.url) {
+      const binSpec = pickPlatform(comp.bin) ?? pickPlatform(comp.bins)
+      const wanted: string[] = Array.isArray(binSpec) ? binSpec : binSpec ? [binSpec] : []
+      if (!wanted.length) return { ok: true, detail: "ok" }
+      const missing = wanted.filter((b) => !existsSync(path.join(dh, "bin", path.basename(b))))
+      return missing.length ? { ok: false, detail: `missing: ${missing.join(",")}` } : { ok: true, detail: "ok" }
+    }
+    if (kind === "agent-pack") {
+      const cfg = configHome()
+      const dirs = comp.dirs ?? []
+      const ok = dirs.every((d) => existsSync(path.join(cfg, path.basename(d))))
+      return ok ? { ok: true, detail: "ok" } : { ok: false, detail: "missing dirs" }
+    }
+    return { ok: true, detail: "ok" }
+  } catch (e) {
+    return { ok: false, detail: String(e instanceof Error ? e.message : e) }
+  }
+}
+
+
+export type BootstrapResult = { ok: boolean; state: State; errors: Array<{ id: string; error: string }>; scanned: number; repaired: number }
+
+function shouldRetrySystemInstall(prev: ComponentState | undefined, force?: boolean) {
+  if (force) return true
+  if (!prev) return true
+  if (prev.ok) return false
+  // retry broken/missing system deps at most once per 6h to avoid popup spam
+  const t = Date.parse(prev.at || "")
+  if (!Number.isFinite(t)) return true
+  return Date.now() - t > 6 * 60 * 60 * 1000
+}
+
+function ensureUserBinsOnPath() {
+  const home = os.homedir()
+  const extra = [path.join(home, ".local", "bin"), path.join(home, ".elan", "bin"), path.join(home, ".cargo", "bin")]
+  const cur = process.env.PATH ?? ""
+  const parts = cur.split(path.delimiter).filter(Boolean)
+  let changed = false
+  for (const p of extra) {
+    if (!parts.includes(p) && existsSync(p)) { parts.unshift(p); changed = true }
+  }
+  if (changed) process.env.PATH = parts.join(path.delimiter)
+}
 
 export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapResult | undefined> {
   if (process.env.MAKAICODE_BOOTSTRAP_DISABLE === "1") return
+  ensureUserBinsOnPath()
   const release = acquireLock()
   if (!release) {
-    emit(opts, { type: "error", at: new Date().toISOString(), message: "another bootstrap is running" })
+    emit(opts, { type: "error", at: new Date().toISOString(), phase: "scan", message: "another bootstrap is running", percent: 100 })
     return
   }
   try {
@@ -489,43 +1055,90 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
 
     const entries = Object.entries(manifest.components ?? {}).filter(([id, c]) => c.enabled !== false && (!opts?.only || opts.only.includes(id)))
     const errors: Array<{ id: string; error: string }> = []
-    emit(opts, { type: "start", at: new Date().toISOString(), total: entries.length, message: `bootstrap v${manifest.version}` })
+    const totalScan = entries.length
+    const total = Math.max(1, totalScan * 2) // scan + install/verify
+    let done = 0
+    const pct = () => Math.min(99, Math.round((done / total) * 100))
+    emit(opts, { type: "start", at: new Date().toISOString(), phase: "scan", total: totalScan, current: 0, percent: 0, message: `bootstrap v${manifest.version}` })
 
+    // Phase 1: scan/verify existing components (always runs, no popups)
+    const broken = new Set<string>()
     let i = 0
     for (const [id, comp] of entries) {
       i++
-      const already = prev?.version === manifest.version && state.components[id]?.ok && !opts?.force
-      if (already) {
-        emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "skipped", current: i, total: entries.length, message: "already installed" })
+      emit(opts, { type: "component", at: new Date().toISOString(), phase: "scan", component: id, status: "installing", current: i, total: totalScan, percent: pct(), message: "analisando" })
+      const r = verifyComponent(root, id, comp)
+      if (!r.ok) broken.add(id)
+      else {
+        // keep state fresh when verified ok
+        state.components[id] = { ok: true, at: new Date().toISOString(), detail: r.detail, version: manifest.version, skipped: state.components[id]?.skipped }
+      }
+      done++
+      emit(opts, { type: "component", at: new Date().toISOString(), phase: "scan", component: id, status: r.ok ? "ok" : "failed", current: i, total: totalScan, percent: pct(), message: r.detail })
+    }
+
+    // Phase 2: install/repair missing or broken components
+    i = 0
+    let repaired = 0
+    for (const [id, comp] of entries) {
+      i++
+      const kind = comp.kind ?? id
+      const wasBroken = broken.has(id)
+      const prevComp = prev?.components?.[id]
+      const versionChanged = prev?.version !== manifest.version
+      const neverOk = !prevComp?.ok
+      const needs = opts?.force || wasBroken || versionChanged || neverOk
+      if (!needs) {
+        done++
+        emit(opts, { type: "component", at: new Date().toISOString(), phase: "verify", component: id, status: "skipped", current: i, total: totalScan, percent: pct(), message: "ok" })
         continue
       }
-      emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", current: i, total: entries.length })
+      // avoid popup/network spam for optional deps: only retry periodically
+      if ((kind === "system-deps" || kind === "user-deps") && wasBroken && !shouldRetrySystemInstall(prevComp, opts?.force)) {
+        state.components[id] = { ok: false, at: prevComp?.at ?? new Date().toISOString(), detail: prevComp?.detail ?? "missing", version: manifest.version, skipped: true }
+        done++
+        emit(opts, { type: "component", at: new Date().toISOString(), phase: "verify", component: id, status: "skipped", current: i, total: totalScan, percent: pct(), message: "pendente (aguardando nova tentativa)" })
+        continue
+      }
+
+      emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: id, status: "installing", current: i, total: totalScan, percent: pct(), message: wasBroken ? "reparando" : "instalando" })
       try {
         await installComponent(root, id, comp, state, opts)
-        emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "ok", current: i, total: entries.length })
+        // verify after install
+        const vr = verifyComponent(root, id, comp)
+        if (vr.ok) {
+          state.components[id] = { ok: true, at: new Date().toISOString(), detail: vr.detail, version: manifest.version }
+          repaired++
+          done++
+          emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: id, status: "ok", current: i, total: totalScan, percent: pct(), message: "instalado" })
+        } else {
+          const msg = vr.detail || "verification failed"
+          const required = comp.required !== false
+          state.components[id] = { ok: false, at: new Date().toISOString(), detail: msg, version: manifest.version, skipped: !required }
+          if (required) errors.push({ id, error: msg })
+          done++
+          emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: id, status: required ? "failed" : "skipped", current: i, total: totalScan, percent: pct(), message: required ? msg : `optional: ${msg}` })
+        }
       } catch (err) {
         const msg = String(err instanceof Error ? err.message : err)
         const required = comp.required !== false
-        state.components[id] = { ok: false, at: new Date().toISOString(), detail: msg, version: state.version, skipped: !required }
+        state.components[id] = { ok: false, at: new Date().toISOString(), detail: msg, version: manifest.version, skipped: !required }
         if (required) errors.push({ id, error: msg })
-        emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: required ? "failed" : "skipped", current: i, total: entries.length, message: required ? msg : `optional: ${msg}` })
+        done++
+        emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: id, status: required ? "failed" : "skipped", current: i, total: totalScan, percent: pct(), message: required ? msg : `optional: ${msg}` })
       }
       try { writeJson(sf, state) } catch {}
     }
 
-    // install embedded MCP payloads (assets/mcps/<id>/...)
+    // install embedded MCP payloads (assets/mcps/<id>/...), skipping an unchanged payload
     try {
-      const mcps = path.join(root, "mcps")
-      if (existsSync(mcps)) {
-        copyDir(mcps, path.join(dataHome(), "mcps"))
-        chmodScripts(path.join(dataHome(), "mcps"))
-      }
+      syncMcps(root, manifest.version)
     } catch {}
     try { writeManagedMcpConfig() } catch {}
     state.updatedAt = new Date().toISOString()
     try { writeJson(sf, state) } catch {}
-    emit(opts, { type: errors.length ? "error" : "done", at: new Date().toISOString(), message: errors.length ? `${errors.length} component(s) failed` : "bootstrap complete", total: entries.length })
-    return { ok: errors.length === 0, state, errors }
+    emit(opts, { type: errors.length ? "error" : "done", at: new Date().toISOString(), phase: "verify", message: errors.length ? `${errors.length} component(s) failed` : (repaired ? `bootstrap pronto (${repaired} reparado(s))` : "bootstrap verificado"), total: totalScan, percent: 100 })
+    return { ok: errors.length === 0, state, errors, scanned: totalScan, repaired }
   } finally {
     release()
   }

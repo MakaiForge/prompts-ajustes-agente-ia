@@ -1,0 +1,26 @@
+{
+  "name": "gf-gfx",
+  "version": "1.0.0",
+  "description": "Grand Fantasia graphics analyzer (Gamebryo NIF/KF/SMP/FSM/DDS). Read-only inventory, format parsing, NIF->OBJ export, resilient batch scans.",
+  "type": "stdio",
+  "command": "bun",
+  "args": [
+    "run",
+    "gf-gfx-mcp.ts"
+  ],
+  "env": {
+    "GF_GFX_LAB": "",
+    "GF_GFX_PYFFI": ""
+  },
+  "tools": [
+    "gf_gfx_inventory",
+    "gf_gfx_scan",
+    "gf_gfx_nif_info",
+    "gf_gfx_nif_export_obj",
+    "gf_gfx_nif_deep_batch",
+    "gf_gfx_smp_info",
+    "gf_gfx_fsm_info",
+    "gf_gfx_probe_container",
+    "gf_gfx_bsg_info"
+  ]
+}

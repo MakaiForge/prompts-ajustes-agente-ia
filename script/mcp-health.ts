@@ -15,6 +15,7 @@
  */
 import { existsSync, readFileSync } from "node:fs"
 import { spawn } from "node:child_process"
+import os from "node:os"
 import path from "node:path"
 
 const repoRoot = path.resolve(import.meta.dirname, "..")
@@ -32,11 +33,11 @@ function readConfig(p) {
   try { return Bun.JSONC.parse(readFileSync(p, "utf8")) } catch { return null }
 }
 
-function handshake(command, timeoutMs) {
+function handshake(command, timeoutMs, environment) {
   return new Promise((resolve) => {
     let child
     try {
-      child = spawn(command[0], command.slice(1), { cwd: repoRoot, stdio: ["pipe", "pipe", "pipe"] })
+      child = spawn(command[0], command.slice(1), { cwd: repoRoot, env: { ...process.env, ...environment }, stdio: ["pipe", "pipe", "pipe"] })
     } catch (e) {
       resolve({ status: "fail", reason: "spawn: " + e.message, out: "", err: "" })
       return
@@ -86,13 +87,21 @@ function handshake(command, timeoutMs) {
   })
 }
 
+// Configs can be symbolic ({env:MAKAICODE_DATA_DIR}/...), expanded by the config loader at
+// runtime. Resolve the same variables here so the existence check sees the real path.
+const ENV = { ...process.env, MAKAICODE_DATA_DIR: process.env.MAKAICODE_DATA_DIR ?? path.join(process.env.XDG_DATA_HOME ?? path.join(process.env.HOME ?? os.homedir(), ".local", "share"), "makai"), MAKAICODE_CONFIG_DIR: process.env.MAKAICODE_CONFIG_DIR ?? path.join(process.env.XDG_CONFIG_HOME ?? path.join(process.env.HOME ?? os.homedir(), ".config"), "makai") }
+function expand(value) {
+  return typeof value === "string" ? value.replace(/\{env:([^}]+)\}/g, (_, name) => ENV[name] ?? "") : value
+}
+
 async function probe(server) {
-  const command = server.command
+  const command = Array.isArray(server.command) ? server.command.map(expand) : server.command
   if (!Array.isArray(command) || command.length === 0) return { status: "fail", reason: "sem command" }
   const bin = command[0]
   const target = command[1] || bin
   if (!existsSync(target) && !existsSync(bin)) return { status: "fail", reason: "binary ausente: " + target }
-  const r = await handshake(command, 8000)
+  const environment = Object.fromEntries(Object.entries(server.environment ?? {}).map(([k, v]) => [k, expand(v)]))
+  const r = await handshake(command, 8000, environment)
   if (r.status === "ok") return r
   const combined = (r.out || "") + "\n" + (r.err || "")
   if (MISSING.test(combined)) {
@@ -141,7 +150,7 @@ function driftReport() {
     projectConfig,
     path.join(configDir, "makai.jsonc"),
     path.join(configDir, "opencode.jsonc"),
-    path.join(process.env.HOME || "/home/cas", ".config", "opencode", "opencode.jsonc"),
+    path.join(process.env.XDG_CONFIG_HOME ?? path.join(process.env.HOME ?? os.homedir(), ".config"), "opencode", "opencode.jsonc"),
   ]
   const seen = {}
   const files = []

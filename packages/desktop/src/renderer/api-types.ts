@@ -85,11 +85,56 @@ export type ElectronAPI = {
   setBackgroundColor(color: string): Promise<void>
   exportDebugLogs(): Promise<string>
   opencode2ApiCredentials(): Promise<{ webui: string; username: string; password?: string } | null>
+  opencode2ApiDiagnose(): Promise<{
+    running: boolean
+    api: string
+    listen: string
+    webui?: string
+    webuiRunning: boolean
+    auth: string
+    models: number
+    config: string
+    anonymous: boolean
+    hasZenKey: boolean
+    hasGoKey: boolean
+    ok?: boolean
+    restarted?: boolean
+    error?: string
+  } | null>
+  opencode2ApiRecover(): Promise<{
+    running: boolean
+    api: string
+    listen: string
+    webui?: string
+    webuiRunning: boolean
+    auth: string
+    models: number
+    config: string
+    anonymous: boolean
+    hasZenKey: boolean
+    hasGoKey: boolean
+    ok?: boolean
+    restarted?: boolean
+    error?: string
+  } | null>
   bootstrapStatus(): Promise<BootStatus>
   setOpenCode2ApiPassword(password: string): Promise<void>
-  wallpaperSettings(): Promise<{ folder?: string; intervalMinutes?: number }>
-  setWallpaperSettings(settings: { folder?: string; intervalMinutes?: number }): Promise<void>
+  openCode2ApiSnapshot(): Promise<{ config: unknown; logs: readonly string[] }>
+  wallpaperSettings(): Promise<{
+    folder?: string
+    folders?: string[]
+    intervalMinutes?: number
+    order?: "random" | "name" | "animated-first"
+  }>
+  setWallpaperSettings(settings: {
+    folder?: string
+    folders?: string[]
+    intervalMinutes?: number
+    order?: "random" | "name" | "animated-first"
+  }): Promise<void>
   nextWallpaper(): Promise<{ name: string; data: ArrayBuffer } | null>
+  windowOpacity(): Promise<number>
+  setWindowOpacity(value: number): Promise<void>
   transcribeAudio(data: ArrayBuffer, mime: string): Promise<string | null>
   speak(text: string, voice?: string): Promise<string | null>
   voiceOptions(): Promise<{ voices: ReadonlyArray<{ id: string; label: string }>; selected: string }>

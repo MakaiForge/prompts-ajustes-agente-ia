@@ -24,4 +24,8 @@ export class Info extends Schema.Class<Info>("Config.Compaction")({
     description:
       'Room kept free below the model\'s context window before automatic compaction, as a share of the window from "1%" to "99%", such as "20%" to compact at 80% full. A token count is also accepted.',
   }),
+  template: Schema.Literals(["v1", "v2"]).pipe(optional).annotate({
+    description:
+      'Compaction summary template: "v1" (default, compact checkpoint) or "v2" (11-section audit/recovery template). Existing checkpoints keep their format on update.',
+  }),
 }) {}

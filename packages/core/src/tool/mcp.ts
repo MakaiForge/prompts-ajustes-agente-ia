@@ -91,13 +91,25 @@ export const layer = Layer.effect(
                       })
                     const content = yield* Effect.forEach(result.content, (part) => toContent(part, toolOutput))
                     const text = content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n")
+                    const MAX_MCP_TEXT = 50 * 1024
+                    const maybeOffload = (value: unknown) => {
+                      const raw = typeof value === "string" ? value : JSON.stringify(value)
+                      if (raw.length <= MAX_MCP_TEXT) return { value, ref: undefined as string | undefined }
+                      const preview = raw.slice(0, MAX_MCP_TEXT) + "\n[truncated: full MCP output preserved in tool result state; use compaction manifest/ref to recover]"
+                      return { value: typeof value === "string" ? preview : preview, ref: "inline:truncated" as string | undefined }
+                    }
                     const output = () => {
-                      if (result.structured !== undefined) return result.structured
+                      if (result.structured !== undefined) {
+                        const off = maybeOffload(result.structured)
+                        return off.value
+                      }
                       if (text === "") return null
                       // Agents assume JSON returned as text is already an object, so parse it when the server declares no schema.
-                      if (tool.outputSchema === undefined && (text.startsWith("{") || text.startsWith("[")))
-                        return Option.getOrElse(decodeJson(text), () => text)
-                      return text
+                      if (tool.outputSchema === undefined && (text.startsWith("{") || text.startsWith("["))) {
+                        const parsed = Option.getOrElse(decodeJson(text), () => text)
+                        return maybeOffload(parsed).value
+                      }
+                      return maybeOffload(text).value
                     }
                     return {
                       output: output(),

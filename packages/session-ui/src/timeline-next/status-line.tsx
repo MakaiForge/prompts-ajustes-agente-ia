@@ -1,4 +1,5 @@
 import { TextShimmer } from "@opencode/ui/text-shimmer"
+import { Spinner } from "@opencode/ui/spinner"
 import { Show, type JSX } from "solid-js"
 import type { TimelineGap } from "./spacing"
 
@@ -28,7 +29,8 @@ export function StatusLane(props: {
     >
       <Show when={props.label}>
         {(label) => (
-          <div data-component="session-working" role="status" aria-label={label()}>
+          <div data-component="session-working" role="status" aria-label={label()} class="flex items-center gap-2 text-[17px] font-semibold" style={{ color: "var(--text-interactive-base, currentColor)" }}>
+            <Spinner width={18} height={18} />
             <span data-slot="timeline-status-label">
               <TextShimmer text={label()} active />
             </span>

@@ -6,7 +6,7 @@ import { resolveExternalURL } from "../files/external-url"
 import { windowArguments } from "./bootstrap"
 import { WINDOW_IDS_KEY } from "../storage/keys"
 import { getStore } from "../storage/store"
-import { platformFrame, storedBackgroundColor, storedZoomLevel, tone } from "./defaults"
+import { platformFrame, storedBackgroundColor, storedWindowOpacity, storedZoomLevel, tone } from "./defaults"
 import {
   initialEarlyWindowState,
   isEarlyWindowClosed,
@@ -97,7 +97,9 @@ export function createEarlyWindow() {
     autoHideMenuBar: true,
     title: "Makai Coder",
     icon: path.join(icons, `icon.${process.platform === "win32" ? "ico" : "png"}`),
-    backgroundColor: storedBackgroundColor(),
+    ...(storedWindowOpacity() < 100
+      ? { transparent: true, backgroundColor: "#00000000" }
+      : { backgroundColor: storedBackgroundColor() }),
     ...platformFrame(tone(), zoom),
     webPreferences: {
       preload: path.join(root, "../preload/index.cjs"),

@@ -153,10 +153,10 @@ export async function seedHistory() {
   })
 
   const transaction = db.transaction(["documents", "blobs"], "readwrite")
-  transaction.objectStore("documents").put(JSON.stringify({ entries: normal }), "opencode.global.dat:prompt-history")
+  transaction.objectStore("documents").put(JSON.stringify({ entries: normal }), "makai.global.dat:prompt-history")
   transaction
     .objectStore("documents")
-    .put(JSON.stringify({ entries: shell }), "opencode.global.dat:prompt-history-shell")
+    .put(JSON.stringify({ entries: shell }), "makai.global.dat:prompt-history-shell")
   screenshots.forEach((screenshot) => transaction.objectStore("blobs").put(screenshot.blob, screenshot.id))
   await new Promise<void>((resolve, reject) => {
     transaction.oncomplete = () => resolve()

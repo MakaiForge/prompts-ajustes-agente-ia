@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Makai Clouds",
+  "id": "makai-clouds",
+  "light": {
+    "palette": {
+      "neutral": "#f6f7fb",
+      "ink": "#263043",
+      "primary": "#7aa2f7",
+      "accent": "#bb9af7",
+      "success": "#73daca",
+      "warning": "#e0af68",
+      "error": "#f7768e",
+      "info": "#7dcfff",
+      "diffAdd": "#73daca",
+      "diffDelete": "#f7768e"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#0b1020",
+      "ink": "#c8d3f5",
+      "primary": "#7aa2f7",
+      "accent": "#bb9af7",
+      "success": "#73daca",
+      "warning": "#e0af68",
+      "error": "#f7768e",
+      "info": "#7dcfff",
+      "diffAdd": "#73daca",
+      "diffDelete": "#f7768e"
+    }
+  }
+}

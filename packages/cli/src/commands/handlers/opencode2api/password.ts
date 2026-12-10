@@ -69,7 +69,7 @@ export default Runtime.handler(
     if (next) {
       const result = yield* Effect.tryPromise(() => setOpenCode2ApiWebuiPassword(next))
       process.stdout.write(
-        `senha do WebUI atualizada · usuário ${result.username} · ${result.webui ?? "127.0.0.1:8081"}${EOL}`,
+        `senha do WebUI atualizada · usuário ${result.username} · ${result.webui ?? "127.0.0.1:9091"}${EOL}`,
       )
       return
     }
@@ -82,7 +82,7 @@ export default Runtime.handler(
       info?.webui_password && (!info?.webui_password_hash || info.webui_password_hash === hash)
         ? info.webui_password
         : undefined
-    const listen = cfg?.webui?.listen ?? "127.0.0.1:8081"
+    const listen = cfg?.webui?.listen ?? "127.0.0.1:9091"
     const lines = [
       `WebUI http://${listen}`,
       `usuário ${cfg?.webui?.username ?? info?.webui_user ?? "admin"}`,
@@ -106,6 +106,6 @@ export default Runtime.handler(
       return
     }
     const result = yield* Effect.tryPromise(() => setOpenCode2ApiWebuiPassword(first))
-    process.stdout.write(`senha atualizada · usuário ${result.username} · ${result.webui ?? "127.0.0.1:8081"}` + EOL)
+    process.stdout.write(`senha atualizada · usuário ${result.username} · ${result.webui ?? "127.0.0.1:9091"}` + EOL)
   }),
 )

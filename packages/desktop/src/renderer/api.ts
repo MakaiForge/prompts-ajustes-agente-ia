@@ -91,12 +91,21 @@ export const api: ElectronAPI = {
   setBackgroundColor: (color) => invoke("AppSetBackgroundColor", { color }),
   exportDebugLogs: () => invoke("AppExportDebugLogs"),
   opencode2ApiCredentials: () => invoke("AppOpenCode2ApiCredentials"),
+  opencode2ApiDiagnose: () => invoke("AppOpenCode2ApiDiagnose"),
+  opencode2ApiRecover: () => invoke("AppOpenCode2ApiRecover"),
   bootstrapStatus: () => invoke("AppBootstrapStatus"),
   setOpenCode2ApiPassword: (password) => invoke("AppSetOpenCode2ApiPassword", { password }),
-  wallpaperSettings: () => invoke("AppWallpaperSettings"),
+  openCode2ApiSnapshot: () => invoke("AppOpenCode2ApiSnapshot"),
+  wallpaperSettings: () =>
+    invoke("AppWallpaperSettings").then((value) => ({
+      ...value,
+      folders: value.folders ? [...value.folders] : undefined,
+    })),
   setWallpaperSettings: (settings) => invoke("AppSetWallpaperSettings", settings),
   nextWallpaper: () =>
     invoke("AppNextWallpaper").then((value) => (value ? { name: value.name, data: toArrayBuffer(value.data) } : null)),
+  windowOpacity: () => invoke("AppWindowOpacity"),
+  setWindowOpacity: (value) => invoke("AppSetWindowOpacity", { value }),
   transcribeAudio: (data, mime) => invoke("AppTranscribeAudio", { data: new Uint8Array(data), mime }),
   speak: (text, voice) => invoke("AppSpeak", { text, voice }),
   voiceOptions: () => invoke("AppVoiceOptions"),

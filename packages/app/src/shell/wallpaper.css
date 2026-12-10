@@ -1,4 +1,8 @@
+/* The wallpaper sits under every surface. --makai-surface-opacity (1..95%) is how much backing the
+   surfaces keep: at the default the text stays readable, at 100% a hint of the photo still shows through. */
 .makai-wallpaper {
+  /* A stacking context keeps the outgoing photo layer below the interface text (see ::after). */
+  isolation: isolate;
   background-image:
     linear-gradient(rgba(8, 11, 22, 0.62), rgba(8, 11, 22, 0.72)),
     var(--makai-wallpaper-image);
@@ -7,22 +11,356 @@
   background-repeat: no-repeat;
 }
 
-/* Let the photo show through the deep surfaces that make up the window chrome. */
-html[data-makai-wallpaper] .bg-v2-background-bg-deep {
+/* Fit options, so a photo is never cut when the user does not want it cropped. */
+html[data-makai-wallpaper-fit="cover"] .makai-wallpaper {
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+html[data-makai-wallpaper-fit="contain"] .makai-wallpaper {
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+html[data-makai-wallpaper-fit="fill"] .makai-wallpaper {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+html[data-makai-wallpaper-fit="auto"] .makai-wallpaper {
+  background-size: auto;
+  background-repeat: no-repeat;
+}
+
+html[data-makai-wallpaper-fit="tile"] .makai-wallpaper {
+  background-size: auto;
+  background-repeat: repeat;
+}
+
+/* Anchor of the photo inside the window, independent from the fit. */
+html[data-makai-wallpaper-position="center"] .makai-wallpaper {
+  background-position: center;
+}
+
+html[data-makai-wallpaper-position="top"] .makai-wallpaper {
+  background-position: top;
+}
+
+html[data-makai-wallpaper-position="bottom"] .makai-wallpaper {
+  background-position: bottom;
+}
+
+html[data-makai-wallpaper-position="left"] .makai-wallpaper {
+  background-position: left;
+}
+
+html[data-makai-wallpaper-position="right"] .makai-wallpaper {
+  background-position: right;
+}
+
+html[data-makai-wallpaper-position="top-left"] .makai-wallpaper {
+  background-position: left top;
+}
+
+html[data-makai-wallpaper-position="top-right"] .makai-wallpaper {
+  background-position: right top;
+}
+
+html[data-makai-wallpaper-position="bottom-left"] .makai-wallpaper {
+  background-position: left bottom;
+}
+
+html[data-makai-wallpaper-position="bottom-right"] .makai-wallpaper {
+  background-position: right bottom;
+}
+
+/* Transition between photos: the previous image leaves over the new one, never abruptly. */
+.makai-wallpaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Negative z-index inside the isolated parent: over the new photo, under every child, so the
+     transition never fades/blurs/zooms the text and UI on top. */
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(8, 11, 22, 0.62), rgba(8, 11, 22, 0.72)),
+    var(--makai-wallpaper-prev, none);
+  background-size: inherit;
+  background-position: inherit;
+  background-repeat: inherit;
+  opacity: 0;
+  animation-duration: var(--makai-wallpaper-transition, 600ms);
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+html[data-makai-wallpaper-anim="fade"] .makai-wallpaper::after {
+  animation-name: makai-wallpaper-fade;
+}
+
+html[data-makai-wallpaper-anim="blur"] .makai-wallpaper::after {
+  animation-name: makai-wallpaper-blur;
+}
+
+html[data-makai-wallpaper-anim="zoom"] .makai-wallpaper::after {
+  animation-name: makai-wallpaper-zoom;
+}
+
+html[data-makai-wallpaper-anim="slide"] .makai-wallpaper::after {
+  animation-name: makai-wallpaper-slide;
+}
+
+html[data-makai-wallpaper-anim="slide-up"] .makai-wallpaper::after {
+  animation-name: makai-wallpaper-slide-up;
+}
+
+html[data-makai-wallpaper-anim="rotate"] .makai-wallpaper::after {
+  animation-name: makai-wallpaper-rotate;
+}
+
+/* A pixelated circular wipe: the previous photo is masked away from the center in steps. */
+html[data-makai-wallpaper-anim="dissolve"] .makai-wallpaper::after {
+  animation-name: makai-wallpaper-dissolve;
+  animation-timing-function: steps(10, end);
+  mask-image: radial-gradient(circle at center, #000 55%, transparent 56%);
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+@keyframes makai-wallpaper-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes makai-wallpaper-blur {
+  from {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    filter: blur(18px);
+  }
+}
+
+@keyframes makai-wallpaper-zoom {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes makai-wallpaper-slide {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes makai-wallpaper-slide-up {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes makai-wallpaper-rotate {
+  from {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(4deg) scale(1.12);
+  }
+}
+
+@keyframes makai-wallpaper-dissolve {
+  from {
+    mask-size: 0% 0%;
+  }
+  to {
+    mask-size: 320% 320%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .makai-wallpaper::after {
+    animation: none;
+  }
+}
+
+/* Window chrome: always fully transparent so the photo reads as the backdrop. */
+html[data-makai-wallpaper-active] .bg-v2-background-bg-deep,
+html[data-makai-wallpaper-base] .bg-v2-background-bg-deep {
   background-color: transparent !important;
 }
 
-/* The session panel and composer are base surfaces: fully transparent, as asked; the dimmed photo keeps the text
-   readable. Secondary panels keep a little backing so their content does not sit on a busy area. */
-html[data-makai-wallpaper] .bg-v2-background-bg-base {
-  background-color: transparent !important;
+/* The session panel and composer are the main surfaces: their backing follows the opacity slider. */
+html[data-makai-wallpaper-active] .bg-v2-background-bg-base,
+html[data-makai-wallpaper-base] .bg-v2-background-bg-base {
+  background-color: color-mix(
+    in srgb,
+    var(--v2-background-bg-base) var(--makai-surface-opacity, 85%),
+    transparent
+  ) !important;
 }
 
-html[data-makai-wallpaper] .bg-v2-background-bg-layer-01 {
-  background-color: color-mix(in srgb, var(--v2-background-bg-layer-01) 55%, transparent) !important;
+/* Secondary panels keep a bit more backing so their content never sits on a busy area. */
+html[data-makai-wallpaper-active] .bg-v2-background-bg-layer-01,
+html[data-makai-wallpaper-base] .bg-v2-background-bg-layer-01 {
+  background-color: color-mix(
+    in srgb,
+    var(--v2-background-bg-layer-01) calc(var(--makai-surface-opacity, 85%) * 0.7),
+    transparent
+  ) !important;
 }
 
-/* Cards and dialogs stay mostly opaque. */
-html[data-makai-wallpaper] .bg-v2-background-bg-surface {
-  background-color: color-mix(in srgb, var(--v2-background-bg-surface) 86%, transparent) !important;
+html[data-makai-wallpaper-active] .bg-v2-background-bg-layer-02,
+html[data-makai-wallpaper-base] .bg-v2-background-bg-layer-02 {
+  background-color: color-mix(
+    in srgb,
+    var(--v2-background-bg-layer-02) calc(var(--makai-surface-opacity, 85%) * 0.8),
+    transparent
+  ) !important;
+}
+
+/* Menus, selects, popovers and the settings cards paint with layer-03/04: they follow the controls slider. */
+html[data-makai-wallpaper-active] .bg-v2-background-bg-layer-03,
+html[data-makai-wallpaper-base] .bg-v2-background-bg-layer-03,
+html[data-makai-wallpaper-active] .bg-v2-background-bg-layer-04,
+html[data-makai-wallpaper-base] .bg-v2-background-bg-layer-04 {
+  background-color: color-mix(
+    in srgb,
+    var(--v2-background-bg-layer-02) min(96%, calc(var(--makai-controls-opacity, 90%) + 6%)),
+    transparent
+  ) !important;
+}
+
+/* Cards and dialogs stay near-opaque for readability, but never fully opaque. */
+html[data-makai-wallpaper-active] .bg-v2-background-bg-surface,
+html[data-makai-wallpaper-base] .bg-v2-background-bg-surface {
+  background-color: color-mix(
+    in srgb,
+    var(--v2-background-bg-surface) min(96%, calc(var(--makai-surface-opacity, 85%) + 8%)),
+    transparent
+  ) !important;
+}
+
+/* Menus, tabs, buttons and popovers paint with the legacy tokens (surface-raised-*, background-stronger,
+   background-base, bg-button-neutral). They follow the controls slider, independent of the background one. */
+html[data-makai-wallpaper-active],
+html[data-makai-wallpaper-base] {
+  --surface-raised-stronger-non-alpha: color-mix(
+    in srgb,
+    var(--v2-background-bg-layer-02) min(96%, calc(var(--makai-controls-opacity, 90%) + 6%)),
+    transparent
+  ) !important;
+
+  --background-stronger: color-mix(
+    in srgb,
+    var(--v2-background-bg-layer-01) var(--makai-controls-opacity, 90%),
+    transparent
+  ) !important;
+
+  --background-base: color-mix(
+    in srgb,
+    var(--v2-background-bg-base) var(--makai-controls-opacity, 90%),
+    transparent
+  ) !important;
+}
+
+/* The typing bar (composer and its suggestions list) has its own slider, 1..100%. */
+html[data-makai-wallpaper-active] [data-component="composer"],
+html[data-makai-wallpaper-base] [data-component="composer"],
+html[data-makai-wallpaper-active] [data-slot="composer-touch-bar"],
+html[data-makai-wallpaper-base] [data-slot="composer-touch-bar"],
+html[data-makai-wallpaper-active] [data-component="composer-suggestions"],
+html[data-makai-wallpaper-base] [data-component="composer-suggestions"] {
+  background-color: color-mix(
+    in srgb,
+    var(--v2-background-bg-base) var(--makai-input-opacity, 90%),
+    transparent
+  ) !important;
+}
+
+html[data-makai-wallpaper-active] .bg-v2-background-bg-button-neutral,
+html[data-makai-wallpaper-base] .bg-v2-background-bg-button-neutral {
+  background-color: color-mix(
+    in srgb,
+    var(--v2-background-bg-button-neutral) var(--makai-controls-opacity, 90%),
+    transparent
+  ) !important;
+}
+
+/* Icon-button hover and pressed overlays (home, search, new session, settings and every ghost button)
+   fade with the controls slider. The aliases keep the theme's originals so the overrides never
+   reference themselves. */
+html[data-makai-wallpaper-active],
+html[data-makai-wallpaper-base] {
+  --makai-overlay-hover-base: var(--v2-overlay-simple-overlay-hover);
+  --makai-overlay-pressed-base: var(--v2-overlay-simple-overlay-pressed);
+}
+
+html[data-makai-wallpaper-active] body,
+html[data-makai-wallpaper-base] body {
+  --v2-overlay-simple-overlay-hover: color-mix(
+    in srgb,
+    var(--makai-overlay-hover-base) var(--makai-controls-opacity, 90%),
+    transparent
+  );
+  --v2-overlay-simple-overlay-pressed: color-mix(
+    in srgb,
+    var(--makai-overlay-pressed-base) var(--makai-controls-opacity, 90%),
+    transparent
+  );
+}
+
+/* The navigation buttons are transparent by design; this lets the user raise a backing from fully
+   transparent (0%) to a full layer tint (100%), independent of the surfaces. */
+html[data-makai-wallpaper-active] [data-titlebar-tab-action],
+html[data-makai-wallpaper-base] [data-titlebar-tab-action] {
+  background-color: color-mix(in srgb, var(--v2-background-bg-layer-01) var(--makai-nav-opacity, 0%), transparent);
+}
+
+/* The chat's question dock paints its body with the raw bg-base token, not the utility class, so it did
+   not follow the surfaces. Tie it to the typing-bar slider, the surface it sits on. */
+html[data-makai-wallpaper-active] [data-component="dock-prompt"][data-kind="question"] [data-slot="question-body"],
+html[data-makai-wallpaper-base] [data-component="dock-prompt"][data-kind="question"] [data-slot="question-body"] {
+  background-color: color-mix(in srgb, var(--v2-background-bg-base) var(--makai-input-opacity, 90%), transparent) !important;
+}
+
+html[data-makai-wallpaper-active] [data-component="session-websearch-dock"],
+html[data-makai-wallpaper-base] [data-component="session-websearch-dock"] {
+  background-color: color-mix(in srgb, var(--v2-background-bg-base) var(--makai-input-opacity, 90%), transparent) !important;
+}
+
+
+
+/* Toasts and pop-ups are surfaces too: with a photo behind, their plate follows the controls slider
+   instead of staying fully opaque. */
+html[data-makai-wallpaper-active] .toast-v2,
+html[data-makai-wallpaper-base] .toast-v2 {
+  background: color-mix(
+    in srgb,
+    var(--v2-background-bg-layer-01) min(96%, calc(var(--makai-controls-opacity, 90%) + 6%)),
+    transparent
+  ) !important;
 }

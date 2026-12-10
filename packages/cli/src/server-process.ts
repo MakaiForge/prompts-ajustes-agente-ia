@@ -169,7 +169,9 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
           () => remote.urls,
         )
 
-      const explicitPort = options.port !== undefined
+      // A port the user configured (flag or config file) is a request for that port; only the
+      // channel default may fall back to a free one.
+      const explicitPort = options.port !== undefined || config.port !== undefined
       const launch = mk(port)
       const server = yield* launch.pipe(
         Effect.catch((error) => {

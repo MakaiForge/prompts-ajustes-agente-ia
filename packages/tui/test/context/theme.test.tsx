@@ -97,7 +97,7 @@ test("names the new theme opencode and the previous one opencode-classic", async
     expect(theme.background.base.equals(newTheme)).toBeTrue()
     expect(themes.set("opencode-classic")).toBeTrue()
     expect(theme.background.base.equals(classic)).toBeTrue()
-    expect(themes.set("opencode2")).toBeTrue()
+    expect(themes.set("opencode")).toBeTrue()
     expect(theme.background.base.equals(newTheme)).toBeTrue()
 
     // The names do not depend on the new designs experiment.

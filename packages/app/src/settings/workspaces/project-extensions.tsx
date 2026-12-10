@@ -18,7 +18,7 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { useMcpController } from "@/providers/connect/mcp"
 import { mcpRowView } from "@/providers/connect/mcp-machine"
 import { useWorkspaceLocation } from "@/workspaces/location"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import { useData } from "@/runtime/server/current"
 import { pluginLabels } from "@/providers/catalog/plugin"
 import { ExternalLink } from "@/runtime/platform/external-link"
@@ -460,6 +460,17 @@ export const ProjectSettingsExtensions: Component<{
 
           <Tabs.Content value="mcps">
             <div class="project-settings-extension-section">
+              <div class="settings-extension-row project-settings-extension-row" style={{display:"block", padding:"12px"}}>
+                <div class="project-settings-extension-row-copy" style={{gap:"6px"}}>
+                  <span class="project-settings-extension-row-name settings-extension-name">MCP Intelligence (progressive discovery)</span>
+                  <span class="project-settings-extension-row-description">
+                    Catalog → Inspect → Execute: use <code>mcp_search_tools</code> → <code>mcp_get_tool_details</code> → <code>mcp_call_tool</code>. Não despeje schemas de todos MCPs; mantenha só os relevantes por sessão.
+                  </span>
+                  <span class="project-settings-extension-row-description">
+                    Ativos: {Object.values((() => { try { return (data as any).mcp?.status?.() ?? {} } catch { return {} } })()).filter((s:any)=>s?.status==="connected").length} conectados / {Object.keys((() => { try { return (data as any).mcp?.status?.() ?? {} } catch { return {} } })()).length} catalogados (sessão atual). Controle: mcp_status/mcp_list_active_tools/mcp_focus.
+                  </span>
+                </div>
+              </div>
               <ProjectSectionHeader
                 kind="mcps"
                 empty={projectMcpNames().length === 0}

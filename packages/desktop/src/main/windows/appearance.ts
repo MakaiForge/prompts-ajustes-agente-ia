@@ -12,7 +12,15 @@ import { emitIpcEvent } from "../ipc-events"
 import type { DesktopPaths } from "../paths"
 import { BACKGROUND_COLOR_KEY, PINCH_ZOOM_ENABLED_KEY, ZOOM_LEVEL_KEY } from "../storage/keys"
 import { getStore } from "../storage/store"
-import { platformFrame, savedBackgroundColor, storedBackgroundColor, storedZoomLevel, titlebarOverlay, tone } from "./defaults"
+import {
+  platformFrame,
+  savedBackgroundColor,
+  storedBackgroundColor,
+  storedWindowOpacity,
+  storedZoomLevel,
+  titlebarOverlay,
+  tone,
+} from "./defaults"
 
 const titlebarThemes = new WeakMap<BrowserWindow, Partial<TitlebarTheme>>()
 
@@ -24,11 +32,20 @@ const minZoomLevel = 0.2
 
 let backgroundColor: string | undefined
 
+// A window is transparent when the user lowered its opacity: the renderer's own background then
+// decides how much of the desktop shows through. Linux (X11), Windows and macOS support it; Wayland
+// does not composite it, so there the setting is simply ignored and the window stays as it was.
+function transparentWindow() {
+  return storedWindowOpacity() < 100
+}
+
 export function windowAppearance(path: Path.Path, paths: DesktopPaths.Resolved) {
   return {
     title: "Makai Coder",
     icon: iconPath(path, paths),
-    backgroundColor: backgroundColor ?? storedBackgroundColor(),
+    ...(transparentWindow()
+      ? { transparent: true, backgroundColor: "#00000000" }
+      : { backgroundColor: backgroundColor ?? storedBackgroundColor() }),
     ...platformFrame(tone(), storedZoomLevel()),
     webPreferences: {
       preload: paths.preloadPath,
@@ -51,6 +68,8 @@ export function setBackgroundColor(color: string) {
   // settings file on each set, so only persist a change.
   if (getBackgroundColor() !== color) getStore().set(BACKGROUND_COLOR_KEY, color)
   backgroundColor = color
+  // A transparent window keeps its clear backing; repainting it opaque would hide the desktop.
+  if (transparentWindow()) return
   BrowserWindow.getAllWindows().forEach((win) => {
     win.setBackgroundColor(color)
 

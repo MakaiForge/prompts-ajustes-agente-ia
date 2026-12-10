@@ -266,6 +266,33 @@ export const MCP_CONTEXT: Record<string, McpServerProfile> = {
     priority: 0.65,
     intents: ["browser"],
   },
+  "code-quality": {
+    summary: "Code quality: lint, format, typecheck and review helpers for the fork's packages.",
+    summarizeWhen: "Use when linting, formatting, typechecking or reviewing code changes.",
+    contextKeywords: ["lint", "format", "typecheck", "review", "qualidade", "code quality", "refactor", "refatorar"],
+    relatedTo: ["fork-tools"],
+    tokenCost: 900,
+    priority: 0.5,
+    intents: ["code_write", "code_read"],
+  },
+  "web-dev": {
+    summary: "Web development: build, preview and inspect the fork's web app and UI.",
+    summarizeWhen: "Use when developing, building or debugging the web app or UI.",
+    contextKeywords: ["web", "frontend", "css", "react", "vite", "component", "componente", "ui"],
+    relatedTo: ["web-tools", "electron-tools"],
+    tokenCost: 1100,
+    priority: 0.55,
+    intents: ["code_write", "browser"],
+  },
+  "port-tools": {
+    summary: "Game porting: relink executables for the host (AnyPS5) and static-recompile PS1 executables to C (PSXRecomp).",
+    summarizeWhen: "Use when porting a game between platforms, relinking an executable or recompiling a PS1/PSX binary.",
+    contextKeywords: ["port", "portar", "porte", "relink", "relinker", "recomp", "recompile", "recompilar", "ps1", "psx", "playstation", "native", "nativo", "elf", "pe"],
+    relatedTo: ["wine-tools", "rea", "ghidra"],
+    tokenCost: 600,
+    priority: 0.8,
+    intents: ["wine_exec", "re_static"],
+  },
   "wine-tools": {
     summary: "Wine/Proton/umu: detect, prefixes, exec, ProtonTricks, Winetricks and compatibility lookup.",
     summarizeWhen: "Use to run or diagnose Windows apps and games on Linux.",
@@ -335,12 +362,10 @@ export function rankMcpSuggestions(topic: string, opts?: {
   const matchKw = (kw: string) => {
     const k = kw.toLowerCase()
     if (k.includes(" ")) return lowerTopic.includes(k)
-    // short tokens are prone to substring false positives (log in catalogo, pt in scripts)
-    if (k.length <= 3) {
-      const esc = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-      return new RegExp(`(^|[^a-z0-9áàâãéèêíïóôõöúçñ])${esc}([^a-z0-9áàâãéèêíïóôõöúçñ]|$)`, "i").test(lowerTopic)
-    }
-    return lowerTopic.includes(k)
+    // Any single word matches as a whole word: substrings caused false positives (window in windows,
+    // port in portar, java in javascript), activating unrelated servers and wasting the budget.
+    const esc = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    return new RegExp(`(^|[^a-z0-9áàâãéèêíïóôõöúçñ])${esc}([^a-z0-9áàâãéèêíïóôõöúçñ]|$)`, "i").test(lowerTopic)
   }
 
   type ScoredMcp = RankedMcpSuggestion & { keywordCount: number }

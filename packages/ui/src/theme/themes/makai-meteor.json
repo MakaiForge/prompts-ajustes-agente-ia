@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Makai Meteor",
+  "id": "makai-meteor",
+  "light": {
+    "palette": {
+      "neutral": "#f1f3f8",
+      "ink": "#1a1f33",
+      "primary": "#22d3ee",
+      "accent": "#818cf8",
+      "success": "#34d399",
+      "warning": "#fbbf24",
+      "error": "#f87171",
+      "info": "#60a5fa",
+      "diffAdd": "#34d399",
+      "diffDelete": "#f87171"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#070a14",
+      "ink": "#dbe4ff",
+      "primary": "#22d3ee",
+      "accent": "#818cf8",
+      "success": "#34d399",
+      "warning": "#fbbf24",
+      "error": "#f87171",
+      "info": "#60a5fa",
+      "diffAdd": "#34d399",
+      "diffDelete": "#f87171"
+    }
+  }
+}

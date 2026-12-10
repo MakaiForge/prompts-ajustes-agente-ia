@@ -140,6 +140,55 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
     Spec.make("opencode2api", {
       description: "Manage the local OpenCode2API gateway",
       commands: [
+        Spec.make("start", {
+          description: "Start the gateway under the auto-restart supervisor",
+        }),
+        Spec.make("stop", {
+          description: "Stop the supervisor and the gateway",
+        }),
+        Spec.make("restart", {
+          description: "Restart the gateway under the supervisor",
+        }),
+        Spec.make("status", {
+          description: "Show supervisor, gateway and listening state",
+        }),
+        Spec.make("diagnose", {
+          description: "Diagnose OpenCode2API (ports, auth, models, keys/anon status)",
+        }),
+        Spec.make("recover", {
+          description: "Check health and auto-restart OpenCode2API if unhealthy",
+        }),
+        Spec.make("setup", {
+          description: "Configuração interativa do 2API (chave OpenCode + senha WebUI + config Makai)",
+          params: {
+            force: Flag.Boolean("force").pipe(
+              Flag.withAlias("f"),
+              Flag.withDescription("Refazer configuração mesmo se já estiver pronta"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
+        Spec.make("setup-key", {
+          description: "Configure Zen/Go API key for OpenCode2API (reduces anonymous 429 limits)",
+          params: {
+            provider: Flag.String("provider").pipe(
+              Flag.withDescription("Upstream provider: zen or go"),
+              Flag.withDefault("zen"),
+            ),
+            key: Flag.String("key").pipe(
+              Flag.withDescription("API key (if omitted, prompts interactively with hidden input)"),
+              Flag.optional,
+            ),
+            open: Flag.Boolean("open").pipe(
+              Flag.withDescription("Open provider key page in browser before prompting"),
+              Flag.withDefault(true),
+            ),
+            restart: Flag.Boolean("restart").pipe(
+              Flag.withDescription("Restart gateway after saving key"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
         Spec.make("password", {
           description: "Show or set the WebUI administrator password",
           params: {

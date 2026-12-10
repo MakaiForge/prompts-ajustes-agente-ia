@@ -21,7 +21,7 @@ function withoutEmptyCompatibilityContainers(input: Record<string, unknown>) {
   if (typeof result.mcp === "object" && result.mcp !== null && !Array.isArray(result.mcp)) {
     const mcp = result.mcp as Record<string, unknown>
     const originallyEmpty = !Object.keys(mcp).length
-    for (const key of ["servers", "timeout"]) {
+    for (const key of ["servers", "timeout", "router"]) {
       if (
         typeof mcp[key] === "object" &&
         mcp[key] !== null &&

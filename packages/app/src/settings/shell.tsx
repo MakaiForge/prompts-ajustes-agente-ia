@@ -25,6 +25,7 @@ import { useWorkspacesPrefetch } from "./workspaces/queries"
 import { SettingsProjects } from "./workspaces/projects"
 import { SettingsExtensions } from "./providers/extensions"
 import { SettingsAbout } from "./about/about"
+import { SettingsGatewayAccess } from "./gateway/access"
 import { SettingsServerDataScope } from "./server-scope"
 import { SettingsNavigation, SettingsPanel, type SettingsNavGroup } from "./navigation"
 import { SettingsProjectGeneral } from "./workspaces/project"
@@ -219,6 +220,11 @@ function RootSettings() {
             icon: pageIcons.servers,
             label: language.t(multiple() ? "settings.tab.servers" : pageLabels.servers),
           },
+          {
+            value: "gateway",
+            icon: pageIcons.gateway,
+            label: language.t(pageLabels.gateway),
+          },
           // Pairing is a built-in plugin page, but it belongs with Servers rather than with other plugins' pages.
           ...pluginTabs((page) => page.id === "pairing"),
         ],
@@ -262,6 +268,9 @@ function RootSettings() {
         <SettingsKeybinds active={surface.view().tab === "shortcuts"} />
       </SettingsPanel>
       <PluginSettingsPages />
+      <SettingsPanel value="gateway">
+        <SettingsGatewayAccess />
+      </SettingsPanel>
       <SettingsPanel value="experimental">
         <SettingsExperimental />
       </SettingsPanel>

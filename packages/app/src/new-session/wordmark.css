@@ -27,6 +27,46 @@
   }
 }
 
+/* Letters corrupt for a moment now and then: a short slice shift with a color split, then clean again.
+   The long duration with a mostly-still keyframe set keeps it a rare glitch, not a constant jitter. */
+.wordmark-glitch {
+  animation: new-session-wordmark-glitch 7s steps(1, end) infinite;
+}
+
+@keyframes new-session-wordmark-glitch {
+  0%,
+  92%,
+  100% {
+    transform: none;
+    filter: none;
+    clip-path: none;
+  }
+  92.5% {
+    transform: translate(-1px, 0);
+    filter: drop-shadow(2px 0 0 rgba(255, 0, 80, 0.5)) drop-shadow(-2px 0 0 rgba(0, 200, 255, 0.5));
+    clip-path: inset(18% 0 62% 0);
+  }
+  93.5% {
+    transform: translate(2px, 0);
+    filter: drop-shadow(-2px 0 0 rgba(255, 0, 80, 0.5)) drop-shadow(2px 0 0 rgba(0, 200, 255, 0.5));
+    clip-path: inset(48% 0 30% 0);
+  }
+  94.5% {
+    transform: translate(-1px, 1px);
+    filter: drop-shadow(1px 0 0 rgba(255, 0, 80, 0.4));
+    clip-path: inset(70% 0 12% 0);
+  }
+  95.5% {
+    transform: none;
+    filter: none;
+    clip-path: none;
+  }
+}
+
+:root[data-motion="reduce"] .wordmark-glitch {
+  animation: none;
+}
+
 /* The composer gives a little under the lodger while it is carried over it, hinting it can be dropped there. */
 [data-component="new-session"] [data-slot="new-session-composer"] {
   transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);

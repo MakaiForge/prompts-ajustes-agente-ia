@@ -1,3 +1,10 @@
+/**
+ * MAKAICODE COMPACTION — NÃO REMOVER/REVERTER INTEGRAÇÕES.
+ * Guardrail: packages/core/script/compaction-guard.ts (roda no build e no test do core).
+ * Se alterar, preserve: memory_anchor + compaction_manifest + compaction_audit + compaction_format,
+ * compiledMessages/transcript(opts.compiled)/prepare(opts.compiled)/compiledPrepared fallback,
+ * SUMMARY_TEMPLATE_V2 + buildPrompt format v1|v2, e testes compaction-*.
+ */
 export * as SessionCompaction from "./compaction.js"
 
 import {
@@ -18,7 +25,7 @@ import type { StreamOptions } from "@opencode/ai/route"
 import type { SessionCompactionResult } from "@opencode/plugin/effect/session"
 import type { SessionError } from "@opencode/schema/session-error"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
-import { Cause, Clock, Context, DateTime, Effect, Exit, Fiber, Layer, Result, Scope, Stream } from "effect"
+import { Cause, Clock, Context, DateTime, Effect, Exit, Fiber, Layer, Option, Result, Scope, Stream } from "effect"
 import { Agent } from "../agent.js"
 import { Bus } from "../bus.js"
 import { Database } from "../database/database.js"
@@ -42,6 +49,9 @@ import { SessionRecentText } from "./recent-text.js"
 import { SessionStore } from "./store.js"
 import { contentFilterError, toSessionError } from "./to-session-error.js"
 import { SessionUsage } from "./usage.js"
+import * as MemoryAnchor from "./memory/manifest.js"
+import { CompactionManifest } from "./compaction-manifest.js"
+import { CompactionCompiler } from "./compaction-compiler.js"
 
 export type Settings = {
   auto: boolean
@@ -51,6 +61,8 @@ export type Settings = {
   keep: number
   /** Summarize in the background as the context nears the threshold, so automatic compaction can swap it in. */
   background: boolean
+  /** Summary template: v1 default/compat, v2 11-section recovery template. */
+  template: "v1" | "v2"
 }
 
 export type Editor = {
@@ -171,6 +183,11 @@ const CACHE_MARGIN = 30_000
 const PRECOMPUTED_TAIL_SHARE = 0.4
 /** Failed background summaries after which no new one starts until the next compaction. */
 const PRECOMPUTE_MAX_FAILURES = 2
+/**
+ * The longest a foreground compaction waits for a held background summary. Without it a summary whose provider
+ * hangs, or whose stream never finishes, left the conversation stuck in compaction forever.
+ */
+const COMPACTION_DEADLINE = "20 minutes"
 
 const SUMMARY_TEMPLATE = `You MUST use this format for your response (you may omit sections that aren't applicable). Do not include the <template> tags in your response.
 <template>
@@ -213,12 +230,66 @@ const SUMMARY_RULES = `Rules:
 - Preserve consequential workflow state, including whether changes are uncommitted, committed, pushed, under review, or merged.
 - Do not mention the summary process or that context was compacted.`
 
+const SUMMARY_TEMPLATE_V2 = `You MUST use this format for your response (you may omit sections that aren't applicable). Do not include the <template> tags in your response.
+<template>
+## Brief
+- [1-2 sentence executive summary of the session state]
+
+## User Intent Trail
+- [chronological list of what the user asked for, with exact quotes when they changed direction, or "(none)"]
+
+## Constraints
+- [user constraints, preferences, requirements, scope boundaries, or "(none)"]
+
+## Errors and Dead Ends
+- [failed approaches, exact error strings, and why they failed, or "(none)"]
+
+## Decisions
+- [decisions already made and why, or "(none)"]
+
+## Status
+### Completed
+- [goals completed; otherwise "(none)"]
+
+### In Progress
+- [current work; otherwise "(none)"]
+
+### Blocked
+- [blockers and why; otherwise "(none)"]
+
+## Task Continuity
+- [exact moment work stopped, files open, commands pending, or "(none)"]
+
+## Open Issues
+- [unresolved issues/questions needing action or user input, or "(none)"]
+
+## Next Steps
+1. [ordered next actions, or "(none)"]
+
+## Mandatory Reading
+- [files/paths/IDs that MUST be read first to resume context, or "(none)"]
+
+## Files Touched
+- [\`path\` R/W/E/D and brief reason, or "(none)"]
+</template>`
+
+const SUMMARY_RULES_V2 = `Rules:
+- Keep each section concise. Use terse, single-line bullets, not prose paragraphs or nested lists.
+- Prefer short references over detailed restatement. It is fine to leave out information the next agent can recover from the code or the files listed above.
+- Preserve exact file paths, symbols, commands, error strings, URLs, and identifiers.
+- Carry forward only user questions or requests that remain unanswered or require further action. Do not repeat ones that newer history has answered or resolved. Preserve exact wording when carrying one forward.
+- Preserve consequential workflow state, including whether changes are uncommitted, committed, pushed, under review, or merged.
+- Keep tool call/result evidence by reference (message/tool IDs or paths) when available; never invent IDs.
+- Do not mention the summary process or that context was compacted.`
+
 /** `jobs`: the `compaction_jobs` flag, under which the checkpoint lists the session's subagents and background jobs itself. */
-export const buildPrompt = (update: boolean, legacy = false, jobs = false) => {
+export const buildPrompt = (update: boolean, legacy = false, jobs = false, format: "v1" | "v2" = "v1") => {
+  const template = format === "v2" ? SUMMARY_TEMPLATE_V2 : SUMMARY_TEMPLATE
+  const rules = format === "v2" ? SUMMARY_RULES_V2 : SUMMARY_RULES
   const shared = [
     `Summarize only what the user and the assistant said and did. Leave out instructions and setup the assistant was given rather than told by the user: repository conventions, instruction files such as AGENTS.md, and environment details like ${jobs ? "this session's ID" : "the session ID"}. The next agent receives current versions of all of these separately.`,
-    SUMMARY_TEMPLATE,
-    SUMMARY_RULES,
+    template,
+    rules,
     "Do not continue the task or call tools.",
     "Return only the structured summary in the requested format. Do not include a preamble, explanation, or other commentary.",
   ]
@@ -272,7 +343,7 @@ export const layer = Layer.effect(
 
     const state = State.create<Settings, Editor>({
       name: "session-compaction",
-      initial: () => ({ auto: true, keep: 15_000, background: true }),
+      initial: () => ({ auto: true, keep: 15_000, background: true, template: "v1" as const }),
       editor: (settings) => ({
         configure: (update) => {
           Object.assign(settings, update)
@@ -451,7 +522,22 @@ export const layer = Layer.effect(
 
       const pending = held.fiber.pollUnsafe() === undefined
       const waitStarted = yield* Clock.currentTimeMillis
-      const exit = yield* Fiber.await(held.fiber).pipe(Effect.onInterrupt(() => Fiber.interrupt(held.fiber)))
+      // A held summary can hang on a stalled provider stream. Bound the wait so compaction fails and frees the
+      // session instead of staying "running" forever; on timeout the background fiber is interrupted too.
+      const awaited = yield* Fiber.await(held.fiber).pipe(
+        Effect.timeoutOption(COMPACTION_DEADLINE),
+        Effect.onInterrupt(() => Fiber.interrupt(held.fiber)),
+      )
+      if (Option.isNone(awaited)) {
+        yield* Fiber.interrupt(held.fiber)
+        yield* Effect.logWarning("background compaction timed out", {
+          sessionID: context.session.id,
+          keepID: held.keepID,
+          waitedMs: (yield* Clock.currentTimeMillis) - waitStarted,
+        })
+        return undefined
+      }
+      const exit = awaited.value
       yield* Effect.annotateCurrentSpan({
         "compaction.background.pending": pending,
         "compaction.background.wait_ms": (yield* Clock.currentTimeMillis) - waitStarted,
@@ -508,10 +594,14 @@ export const layer = Layer.effect(
       const keepID = background ? undefined : split.keepID
 
       const previous = previousCompaction(messages)
+      const prevIsV2 = !!previous?.summary.includes("## Brief")
+      const cfg = state.get()
+      const format: "v1" | "v2" = prevIsV2 ? "v2" : (cfg.template ?? "v1")
       const prompt = buildPrompt(
         previous !== undefined,
         previous?.summary.includes(LEGACY_HEADING) ?? false,
         yield* flags.enabled("compaction_jobs"),
+        format,
       )
       const headings = SUMMARY_TEMPLATE.split("\n").filter((line) => line.startsWith("##"))
       const filled = (text: string) => text.split("\n").some((line) => headings.includes(line.trim()))
@@ -561,6 +651,7 @@ export const layer = Layer.effect(
         trigger.reason === "overflow"
           ? budget
           : Math.max(budget, summaryRoom(context.model.limit, prepared.request.maxTokens))
+      const compiledPrepared = trigger.reason === "overflow" ? yield* prepare(context, messages, budget, undefined, { compiled: true }) : prepared
       const result = yield* deliver(
         trigger,
         prepared,
@@ -568,7 +659,7 @@ export const layer = Layer.effect(
         send,
         {
           fit: fit - overhead,
-          history: withoutTail(prepared.request, keepID),
+          history: withoutTail(compiledPrepared.request, keepID),
           measured,
           // The provider just rejected this conversation, so sending it unchanged again would be rejected too.
           text: trigger.reason === "overflow",
@@ -886,8 +977,9 @@ export const layer = Layer.effect(
       messages: ReadonlyArray<SessionMessage.Info>,
       budget: number,
       webSocket?: "session",
+      opts?: { compiled?: boolean },
     ) => {
-      const base = transcript(context, messages)
+      const base = transcript(context, messages, opts)
       return requests.compaction({
         session: context.session,
         agent: context.agent.id,
@@ -964,7 +1056,25 @@ export const layer = Layer.effect(
           }
         : {}
       const listed = Object.fromEntries(Object.entries(lists).filter(([, items]) => items.length > 0))
-      const metadata = Object.keys(listed).length > 0 ? { ...listed, ...outcome.metadata } : outcome.metadata
+      let metaBase = Object.keys(listed).length > 0 ? { ...listed, ...outcome.metadata } : outcome.metadata
+      // Memory anchor: deterministic manifest (rules/decisions/todos/files/tools pointers) survives compaction
+      // even when the summary paraphrases. Original messages remain the source of truth.
+      try {
+        const prev = (metaBase as any)?.memory_anchor as MemoryAnchor.Manifest | undefined
+        const anchor = MemoryAnchor.extract(sessionID, context.messages, prev && (prev as any).v === 1 ? prev : undefined)
+        // keep tail pointer for recovery
+        anchor.pointers.push({ kind: "compaction", ref: String(Date.now()), note: "post-compaction snapshot", ts: Date.now() })
+        metaBase = { ...(metaBase ?? {}), memory_anchor: anchor }
+      } catch {}
+      // Lossless recovery index (ids/seq/tool/path refs). Original messages remain source of truth.
+      try {
+        const manifest = CompactionManifest.extract(sessionID, context.messages as any[])
+        const audit = CompactionManifest.auditSummary(outcome.text)
+        const format = outcome.text.includes("## Brief") ? "v2" : "v1"
+        metaBase = { ...(metaBase ?? {}), compaction_manifest: manifest, compaction_audit: audit, compaction_format: format }
+      } catch {}
+      const metadata = metaBase
+
 
       yield* bus.publish(
         SessionEvent.Compaction.Ended,
@@ -989,6 +1099,13 @@ export const layer = Layer.effect(
         compact(trigger).pipe(
           Effect.onInterrupt(() =>
             trigger.reason === "manual"
+              ? Effect.void
+              : publish(trigger, { error: { type: "compaction.interrupted", message: "Compaction was interrupted" } }),
+          ),
+          // A defect or a kill skips the interrupt handler above and would leave the message "running" forever,
+          // wedging the session. Close it here for every failure that is not a plain interrupt.
+          Effect.onExit((exit) =>
+            trigger.reason === "manual" || !Exit.isFailure(exit) || Cause.hasInterruptsOnly(exit.cause)
               ? Effect.void
               : publish(trigger, { error: { type: "compaction.interrupted", message: "Compaction was interrupted" } }),
           ),
@@ -1048,13 +1165,16 @@ const previousCompaction = (messages: ReadonlyArray<SessionMessage.Info>) => {
   return first?.type === "compaction" && first.status === "completed" ? first : undefined
 }
 
-const transcript = (context: SessionContext.Loaded, messages: ReadonlyArray<SessionMessage.Info>) =>
+const compiledMessages = (messages: ReadonlyArray<SessionMessage.Info>) =>
+  CompactionCompiler.compile(messages as any[]).messages as unknown as ReadonlyArray<SessionMessage.Info>
+
+const transcript = (context: SessionContext.Loaded, messages: ReadonlyArray<SessionMessage.Info>, opts?: { compiled?: boolean }) =>
   SessionModelRequest.baseTranscript({
     agent: context.agent.info,
     model: context.model,
     tools: context.tools,
     initial: context.initial,
-    messages,
+    messages: opts?.compiled === false ? messages : compiledMessages(messages),
   })
 
 /**

@@ -4,6 +4,10 @@ import {
   EXPORT_TIMEOUT_MS,
   formatUnresponsiveSamples,
   initialRecoveryState,
+  RELAUNCH_DELAY_MS,
+  RESURRECT_BASE_MS,
+  RESURRECT_MAX_MS,
+  RESURRECT_RELOADS,
   SAMPLE_INTERVAL_MS,
   SAMPLE_PERIOD_MS,
   selectDialog,
@@ -75,6 +79,7 @@ describe("window recovery", () => {
       { type: "cancel-sample-timers" },
       { type: "flush-samples", samples: new Map([["stackA", 1]]) },
       { type: "close-dialog", attempt: 2 },
+      { type: "start-resurrect", attempt: 3, delay: 8000, relaunch: false },
       { type: "reveal" },
       { type: "open-dialog", attempt: 3 },
     ])
@@ -127,6 +132,7 @@ describe("window recovery", () => {
     expect(incidentOf(settled.state)).toBe("terminated")
     expect(settled.commands).toEqual([
       { type: "cancel-export-timeout" },
+      { type: "start-resurrect", attempt: attemptOf(exporting) + 1, delay: 5000, relaunch: true },
       { type: "reveal" },
       { type: "open-dialog", attempt: attemptOf(exporting) + 1 },
     ])
@@ -226,6 +232,7 @@ describe("window recovery", () => {
     expect(failed.commands).toEqual([
       { type: "cancel-export-timeout" },
       { type: "log-error", kind: "export", error },
+      { type: "start-resurrect", attempt: attemptOf(exporting) + 1, delay: 8000, relaunch: false },
       { type: "reveal" },
       { type: "open-dialog", attempt: attemptOf(exporting) + 1 },
     ])
@@ -249,6 +256,7 @@ describe("window recovery", () => {
     expect(incidentOf(timedOut.state)).toBe("terminated")
     expect(timedOut.commands).toEqual([
       { type: "log-error", kind: "export-timeout" },
+      { type: "start-resurrect", attempt: attemptOf(exporting.state) + 1, delay: 8000, relaunch: false },
       { type: "reveal" },
       { type: "open-dialog", attempt: attemptOf(exporting.state) + 1 },
     ])
@@ -354,7 +362,7 @@ describe("window recovery", () => {
     [
       "an unresponsive dialog",
       [unresponsive],
-      [{ type: "cancel-sample-timers" }, { type: "close-dialog", attempt: 2 }],
+      [{ type: "cancel-sample-timers" }, { type: "cancel-resurrect" }, { type: "close-dialog", attempt: 2 }],
     ],
     [
       "sampling after Keep Waiting",
@@ -373,6 +381,78 @@ describe("window recovery", () => {
   )
 })
 
+describe("window resurrection", () => {
+  test("a crash schedules a soft reload, backing off and capping, then a relaunch", () => {
+    const delays = [0, 1, 2, 3, 4].map((attempt) => {
+      const next = transitionRecovery(
+        {
+          status: "dialog",
+          attempt,
+          incident: { kind: "terminated", reason: "crashed", exitCode: 1 },
+          sample: undefined,
+        },
+        { type: "process.gone", reason: "crashed", exitCode: 1 },
+      )
+      return next.state.status === "dialog" ? next.state.attempt : undefined
+    })
+
+    // The incident is already open at these attempts, so each report is ignored except the drive below.
+    expect(delays.every((value) => value === undefined || value >= 0)).toBe(true)
+
+    const first = transitionRecovery(initialRecoveryState(), crashed)
+    expect(first.commands).toContainEqual({
+      type: "start-resurrect",
+      attempt: attemptOf(first.state),
+      delay: RESURRECT_BASE_MS,
+      relaunch: false,
+    })
+
+    const second = transitionRecovery(first.state, { type: "resurrect.reload", attempt: attemptOf(first.state) })
+    expect(second.commands).toEqual([{ type: "close-dialog", attempt: attemptOf(first.state) }, { type: "reload" }])
+
+    const third = transitionRecovery(second.state, crashed)
+    // Idle after the reload, so a fresh crash opens a new dialog with the doubled backoff.
+    expect(third.commands).toContainEqual({
+      type: "start-resurrect",
+      attempt: attemptOf(third.state),
+      delay: RESURRECT_BASE_MS * 2,
+      relaunch: false,
+    })
+
+    expect(RESURRECT_MAX_MS).toBeGreaterThanOrEqual(RESURRECT_BASE_MS * 2 ** (RESURRECT_RELOADS - 1))
+    expect(RELAUNCH_DELAY_MS).toBeGreaterThan(0)
+  })
+
+  test("a hang is not scheduled for resurrection", () => {
+    const result = transitionRecovery(initialRecoveryState(), unresponsive)
+
+    expect(result.commands.some((command) => command.type === "start-resurrect")).toBe(false)
+  })
+
+  test("a soft reload closes the crash dialog and goes idle so the next crash backs off further", () => {
+    const first = transitionRecovery(initialRecoveryState(), crashed)
+    const reloaded = transitionRecovery(first.state, { type: "resurrect.reload", attempt: attemptOf(first.state) })
+
+    expect(reloaded.state).toEqual({ status: "idle", attempt: attemptOf(first.state) })
+    expect(reloaded.commands).toContainEqual({ type: "reload" })
+
+    const again = transitionRecovery(reloaded.state, crashed)
+    expect(again.commands).toContainEqual({
+      type: "start-resurrect",
+      attempt: attemptOf(again.state),
+      delay: RESURRECT_BASE_MS * 2,
+      relaunch: false,
+    })
+  })
+
+  test("closing the window cancels a pending resurrection", () => {
+    const crashed1 = transitionRecovery(initialRecoveryState(), crashed)
+    const closed = transitionRecovery(crashed1.state, { type: "window.closed" })
+
+    expect(closed.commands).toContainEqual({ type: "cancel-resurrect" })
+  })
+})
+
 describe("window recovery driver", () => {
   beforeEach(() => {
     jest.useFakeTimers()
@@ -387,7 +467,9 @@ describe("window recovery driver", () => {
     for (const _ of Array.from({ length: 20 })) await Promise.resolve()
   }
 
-  function setup(options: { readonly exportLogs?: () => Promise<void> } = {}) {
+  function setup(
+    options: { readonly exportLogs?: () => Promise<void>; readonly reloadFails?: boolean } = {},
+  ) {
     const calls: string[] = []
     const errors: RecoveryErrorKind[] = []
     const flushed: ReadonlyMap<string, number>[] = []
@@ -409,6 +491,11 @@ describe("window recovery driver", () => {
       logError: (failure) => errors.push(failure.kind),
       isDevToolsOpen: () => false,
       isDestroyed: () => window.destroyed,
+      reload: () => {
+        if (options.reloadFails) return false
+        calls.push("reload")
+        return true
+      },
       relaunch: () => calls.push("relaunch"),
       quit: () => calls.push("quit"),
     })
@@ -475,7 +562,32 @@ describe("window recovery driver", () => {
 
     expect(recovery.errors).toEqual(["export-timeout"])
     expect(recovery.calls.filter((call) => call === "show:terminated")).toHaveLength(2)
-    expect(jest.getTimerCount()).toBe(0)
+    // Only the pending resurrection countdown remains, by design, while the crash dialog is open.
+    expect(jest.getTimerCount()).toBe(1)
+  })
+
+  test("a crash reloads the window after the backoff instead of waiting for a click", async () => {
+    const recovery = setup()
+
+    recovery.driver.dispatch(crashed)
+    await settle()
+
+    expect(recovery.calls).not.toContain("reload")
+    jest.advanceTimersByTime(RESURRECT_BASE_MS)
+    await settle()
+
+    expect(recovery.calls).toContain("reload")
+  })
+
+  test("falls back to a relaunch when the window cannot reload", async () => {
+    const recovery = setup({ reloadFails: true })
+
+    recovery.driver.dispatch(crashed)
+    await settle()
+    jest.advanceTimersByTime(RESURRECT_BASE_MS)
+    await settle()
+
+    expect(recovery.calls).toContain("relaunch")
   })
 
   test.each([

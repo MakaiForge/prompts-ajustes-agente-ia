@@ -82,7 +82,8 @@
 
 @media (hover: hover) {
   [data-titlebar-tab]:not(:where([data-slot="mobile-tabs-drawer"] *)):is(:hover, :has(:focus-visible))
-    [data-slot="tab-close"]:has(> button) [data-slot="tab-status"] {
+    [data-slot="tab-close"]:has(> button)
+    [data-slot="tab-status"] {
     opacity: 0;
   }
 }
@@ -519,7 +520,9 @@
   filter: none;
 }
 
-[data-shortcut-hints] [data-titlebar-tab] [data-slot="project-avatar-initial"]:has(~ [data-slot="project-avatar-label"]),
+[data-shortcut-hints]
+  [data-titlebar-tab]
+  [data-slot="project-avatar-initial"]:has(~ [data-slot="project-avatar-label"]),
 [data-shortcut-hints] [data-titlebar-tab] [data-slot="tab-icon-face"]:has(~ [data-slot="tab-shortcut-face"]) {
   opacity: 0;
   transform: translateY(-6px);
@@ -578,4 +581,170 @@
 [data-slot="sidebar-project-row"]:has(> button:first-child:focus-visible) {
   outline: 2px solid var(--v2-border-border-focus);
   outline-offset: -2px;
+}
+
+/* Sidebar chat row: a scan beam while the chat runs, a brain for several agents, a lamp for background work. */
+.session-row {
+  overflow: hidden;
+  isolation: isolate;
+  /* The theme accent, falling back to the accent token: the beam and glow take the theme's colour. */
+  --session-row-accent: var(--makai-accent, var(--v2-icon-icon-accent));
+}
+
+/* Letters stay above the beam so the sweep never washes the title out. */
+.session-row > :not(.session-row__scan) {
+  position: relative;
+  z-index: 1;
+}
+
+.session-row__scan {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    transparent 38%,
+    color-mix(in oklab, var(--session-row-accent) 22%, transparent) 47%,
+    color-mix(in oklab, var(--session-row-accent) 40%, transparent) 50%,
+    color-mix(in oklab, var(--session-row-accent) 22%, transparent) 53%,
+    transparent 62%,
+    transparent 100%
+  );
+  background-size: 250% 100%;
+  animation: session-row-scan 2.2s linear infinite;
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+}
+
+@keyframes session-row-scan {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+
+/* A brain that blinks while more than one agent works, so a fan-out is visible at a glance. */
+.session-row__brain {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 40% 40% 45% 45%;
+  background: var(--session-row-accent);
+  box-shadow: 0 0 4px color-mix(in oklab, var(--session-row-accent) 70%, transparent);
+  animation: session-row-brain 1.1s ease-in-out infinite;
+}
+
+@keyframes session-row-brain {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+/* A small lamp and a count for the work in the background. */
+.session-row__background {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--v2-text-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.session-row__lamp {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--session-row-accent);
+  box-shadow: 0 0 5px color-mix(in oklab, var(--session-row-accent) 80%, transparent);
+  animation: session-row-lamp 1.6s ease-in-out infinite;
+}
+
+@keyframes session-row-lamp {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.session-row__count {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The hover pop-up: title, agents, background, elapsed. Replaces the row's plain native tooltip. */
+.session-row-tip {
+  display: block;
+  width: 100%;
+}
+
+.session-row-details {
+  min-width: 160px;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.session-row-details__title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-row-details__idle {
+  opacity: 0.7;
+}
+
+.session-row-details__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-row-details__time {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-row-details__brain {
+  width: 8px;
+  height: 8px;
+  border-radius: 40% 40% 45% 45%;
+  background: var(--makai-accent, var(--v2-icon-icon-accent));
+}
+
+.session-row-details__lamp {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--makai-accent, var(--v2-icon-icon-accent));
+}
+
+/* Reduce motion: keep the state (beam visible but still, dots solid), drop the movement. */
+:root[data-motion="reduce"] {
+  .session-row__scan,
+  .session-row__brain,
+  .session-row__lamp {
+    animation: none;
+  }
+
+  .session-row__scan {
+    opacity: 0.5;
+    background-position: 50% 0;
+  }
 }

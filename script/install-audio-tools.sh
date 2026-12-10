@@ -10,7 +10,13 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DATA="${MAKAICODE_DATA_DIR:-$ROOT/runtime/data/makai}"
+# Default: repo dev usa <repo>/runtime/data/makai; layout instalado (~/.local/share/makai/scripts/..)
+# usa o próprio data dir. MAKAICODE_DATA_DIR sempre vence.
+DEFAULT_DATA="$ROOT/runtime/data/makai"
+if [ -z "${MAKAICODE_DATA_DIR:-}" ] && [ ! -f "$ROOT/package.json" ] && [ -d "$ROOT/scripts" ]; then
+  DEFAULT_DATA="$ROOT"
+fi
+DATA="${MAKAICODE_DATA_DIR:-$DEFAULT_DATA}"
 TTS="$DATA/tts"
 STT="$DATA/stt"
 

@@ -13,16 +13,49 @@ const OpenCode2ApiCredentials = Schema.Struct({
   password: Schema.optional(Schema.String),
 })
 
+const OpenCode2ApiDiagnosis = Schema.Struct({
+  running: Schema.Boolean,
+  api: Schema.String,
+  listen: Schema.String,
+  webui: Schema.optional(Schema.String),
+  webuiRunning: Schema.Boolean,
+  auth: Schema.String,
+  models: Schema.Number,
+  config: Schema.String,
+  anonymous: Schema.Boolean,
+  hasZenKey: Schema.Boolean,
+  hasGoKey: Schema.Boolean,
+  ok: Schema.optional(Schema.Boolean),
+  restarted: Schema.optional(Schema.Boolean),
+  error: Schema.optional(Schema.String),
+})
+
 // What the first-launch boot screen reports: bootstrap components and the files the gateway needs.
 // Local wallpaper rotation: a folder of images, the interval and the bytes of one chosen image.
+const WallpaperOrder = Schema.Literals(["random", "name", "animated-first"])
+
 const WallpaperSettings = Schema.Struct({
   folder: Schema.optional(Schema.String),
+  folders: Schema.optional(Schema.Array(Schema.String)),
   intervalMinutes: Schema.optional(Schema.Number),
+  order: Schema.optional(WallpaperOrder),
 })
 
 const WallpaperImage = Schema.Struct({
   name: Schema.String,
   data: Transferable.Uint8Array,
+})
+
+const BootstrapProgress = Schema.Struct({
+  type: Schema.optional(Schema.String),
+  phase: Schema.optional(Schema.String),
+  component: Schema.optional(Schema.String),
+  status: Schema.optional(Schema.String),
+  message: Schema.optional(Schema.String),
+  current: Schema.optional(Schema.Number),
+  total: Schema.optional(Schema.Number),
+  percent: Schema.optional(Schema.Number),
+  at: Schema.optional(Schema.String),
 })
 
 const BootstrapStatus = Schema.Struct({
@@ -41,6 +74,7 @@ const BootstrapStatus = Schema.Struct({
   }),
   gatewayRunning: Schema.Boolean,
   allOk: Schema.Boolean,
+  progress: Schema.optional(BootstrapProgress),
 })
 
 export const AppAwaitInitialization = Rpc.make("AppAwaitInitialization", { success: ServerReadyData })
@@ -115,19 +149,46 @@ export const AppOpenCode2ApiCredentials = Rpc.make("AppOpenCode2ApiCredentials",
   success: Schema.NullOr(OpenCode2ApiCredentials),
 })
 
+export const AppOpenCode2ApiDiagnose = Rpc.make("AppOpenCode2ApiDiagnose", {
+  success: Schema.NullOr(OpenCode2ApiDiagnosis),
+})
+
+export const AppOpenCode2ApiRecover = Rpc.make("AppOpenCode2ApiRecover", {
+  success: Schema.NullOr(OpenCode2ApiDiagnosis),
+})
+
 export const AppBootstrapStatus = Rpc.make("AppBootstrapStatus", { success: BootstrapStatus })
 
 export const AppSetOpenCode2ApiPassword = Rpc.make("AppSetOpenCode2ApiPassword", {
   payload: { password: Schema.String },
 })
 
+// Read-only view of the local gateway: its config.json and the tail of its log, read from disk by main.
+export const AppOpenCode2ApiSnapshot = Rpc.make("AppOpenCode2ApiSnapshot", {
+  success: Schema.Struct({
+    config: Schema.NullOr(Schema.Unknown),
+    logs: Schema.Array(Schema.String),
+  }),
+})
+
 export const AppWallpaperSettings = Rpc.make("AppWallpaperSettings", { success: WallpaperSettings })
 
 export const AppSetWallpaperSettings = Rpc.make("AppSetWallpaperSettings", {
-  payload: { folder: Schema.optional(Schema.String), intervalMinutes: Schema.optional(Schema.Number) },
+  payload: {
+    folder: Schema.optional(Schema.String),
+    folders: Schema.optional(Schema.Array(Schema.String)),
+    intervalMinutes: Schema.optional(Schema.Number),
+    order: Schema.optional(WallpaperOrder),
+  },
 })
 
 export const AppNextWallpaper = Rpc.make("AppNextWallpaper", { success: Schema.NullOr(WallpaperImage) })
+
+// Window opacity 0..100: below 100 the window is transparent so the desktop shows through
+// (X11, Windows, macOS). The window is recreated to apply it, so the UI offers a restart.
+export const AppWindowOpacity = Rpc.make("AppWindowOpacity", { success: Schema.Number })
+
+export const AppSetWindowOpacity = Rpc.make("AppSetWindowOpacity", { payload: { value: Schema.Number } })
 
 export const AppTranscribeAudio = Rpc.make("AppTranscribeAudio", {
   payload: { data: Transferable.Uint8Array, mime: Schema.String },
@@ -167,11 +228,16 @@ export const AppRpcs = RpcGroup.make(
   AppRecordFatalRendererError,
   AppSetNativeTranslations,
   AppOpenCode2ApiCredentials,
+  AppOpenCode2ApiDiagnose,
+  AppOpenCode2ApiRecover,
   AppBootstrapStatus,
   AppSetOpenCode2ApiPassword,
+  AppOpenCode2ApiSnapshot,
   AppWallpaperSettings,
   AppSetWallpaperSettings,
   AppNextWallpaper,
+  AppWindowOpacity,
+  AppSetWindowOpacity,
   AppTranscribeAudio,
   AppSpeak,
   AppVoiceOptions,

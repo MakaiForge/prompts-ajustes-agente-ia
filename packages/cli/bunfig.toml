@@ -2,3 +2,6 @@ preload = ["@opentui/solid/preload"]
 
 [test]
 preload = ["@opentui/solid/preload"]
+# Vendored MCP sources under assets (also copied into dist/) are vitest-based fixtures, not CLI tests:
+# running them under bun test hangs the suite on unrelated failures. Keep them out of discovery.
+pathIgnorePatterns = ["**/assets/**"]

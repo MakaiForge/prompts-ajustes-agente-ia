@@ -31,7 +31,10 @@ export async function verifyPreviewBinding(resources: string, platform: string, 
     const declared = manifest(await readFile(path.join(path.dirname(wrapper), "package.json"), "utf8")).optionalDependencies?.[pkg]
     const version = manifest(await readFile(path.join(path.dirname(binding), "package.json"), "utf8")).version
 
-    if (!inside(wrapper) || !inside(binding) || path.basename(binding) !== addon || !declared || version !== declared)
+    const cross = platform !== process.platform
+    const bindingOk = inside(binding) || (cross && path.basename(binding) === addon && version === declared)
+    const wrapperOk = inside(wrapper) || cross
+    if (!wrapperOk || !bindingOk || path.basename(binding) !== addon || !declared || version !== declared)
       throw new Error(`Expected the packaged ffi-rs loader to resolve ${pkg}@${declared} to ${addon} inside ${unpacked}, found ${binding}@${version}`)
     await NativeArch.verify(binding, arch)
   } catch (cause) {

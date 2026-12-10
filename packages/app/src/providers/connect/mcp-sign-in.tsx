@@ -6,7 +6,7 @@ import { createMcpSignIn, type McpSignInFailure } from "@opencode/ui/mcp-sign-in
 import { RedirectPasteForm } from "@opencode/ui/redirect-paste"
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import { formatServerError } from "@/runtime/server/errors"
 
 /**

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Makai Synthwave",
+  "id": "makai-synthwave",
+  "light": {
+    "palette": {
+      "neutral": "#fdf2f8",
+      "ink": "#3b0764",
+      "primary": "#ff2a6d",
+      "accent": "#05d9e8",
+      "success": "#00f5a0",
+      "warning": "#ffb703",
+      "error": "#ff2a6d",
+      "info": "#05d9e8",
+      "diffAdd": "#00f5a0",
+      "diffDelete": "#ff2a6d"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#0d0221",
+      "ink": "#ffe6f7",
+      "primary": "#ff2a6d",
+      "accent": "#05d9e8",
+      "success": "#00f5a0",
+      "warning": "#ffb703",
+      "error": "#ff2a6d",
+      "info": "#05d9e8",
+      "diffAdd": "#00f5a0",
+      "diffDelete": "#ff2a6d"
+    }
+  }
+}

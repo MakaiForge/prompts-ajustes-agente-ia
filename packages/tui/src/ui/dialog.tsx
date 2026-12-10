@@ -17,7 +17,7 @@ import { ThemeContextProvider, useTheme } from "../context/theme"
 import { InputRenderable, MouseButton, Renderable, RGBA, TextAttributes } from "@opentui/core"
 import { createStore } from "solid-js/store"
 import { useToast } from "./toast"
-import { panelAccent, panelBackground } from "../theme/panel-background"
+import { panelAccent, overlayBackground } from "../theme/panel-background"
 import { useClipboard } from "../context/clipboard"
 import { useConfig, useNewDesigns } from "../config"
 import { copy, copyOnSelectRelease } from "../util/selection"
@@ -80,7 +80,7 @@ export function Dialog(
           }}
           width={dialogWidth(props.size ?? "medium")}
           maxWidth={dimensions().width - 2}
-          backgroundColor={panelBackground("prompt", theme.background.base)}
+          backgroundColor={overlayBackground("prompt", theme.background.base, theme.background.base)}
           paddingTop={1}
         >
           {props.children}

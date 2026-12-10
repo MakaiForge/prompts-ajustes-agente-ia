@@ -1,10 +1,99 @@
-# Knowledge Base Index — MakaiCode Wallpaper Engine
+# Knowledge Base Index — Makai / OpenCode (Makai Coder)
 
 ## How to Use
 See `selector.md` for task-based loading strategy. Never load all files at once.
 
+**Regra de qualidade (obrigatória para código não-trivial):**  
+Antes de implementar feature/refatorar/escolher abordagem, siga `protocols/confirmacao-entendimento.md` (entender → pesquisar → propor melhor solução → confirmar).  
+Permissões e comunicação de mudanças: `agents/permissions.md`.
+
 ## Categories
 
+### 🎨 Creative Engine (knowledge/creative-engine/)
+| File | What it Covers |
+|---|---|
+| `creative-engine.md` | Engine modular de criação (CSS/SVG/Canvas2D/WebGL/WebGPU/GLSL/WGSL), manifesto por camadas, perfis, segurança, fallback |
+| `catalog.md` | Avaliação dos projetos pedidos (licença/compat/peso), decisão nativo vs adapter lazy vs MCP (nenhum MCP) |
+### 🎮 Grand Fantasia Graphics (packages/cli/assets/mcps/gf-gfx/)
+| File | What it Covers |
+|---|---|
+| `docs/RELATORIO.md` | Análise do cliente GF 7.6.1 (Gamebryo/NIF/KF/SMP/FSM/DDS), viewer, plano remaster |
+| `docs/formatos-gf.md` | Formatos proprietários SMP2.0/FSM (layout + parser) |
+| `docs/particulas.md` | Sistema NiPSys e amostra real |
+| `docs/validacao-completa.md` | Scan header-only completo (SMP 217/217, FSM 120/120, DDS 55493/55493, NIF/KF/KFM 13517/13517) |
+| `scripts/gf_scan.py` | Scanner resiliente JSONL+checkpoint (header-only) |
+| `scripts/nif_view.py` | Export NIF->OBJ (PyFFI) |
+
+
+
+
+### 🧰 Dev Engine (knowledge/dev/)
+| File | What it Covers |
+|---|---|
+| `INDEX.md` | mapa do Dev Engine |
+| `architecture.md` | análise de arquitetura/acoplamento |
+| `modularization.md` | modularização incremental segura |
+| `ast-analysis.md` | ast-grep / refactor estrutural |
+| `testing.md` | testes e regressão |
+| `debugging.md` | debugging sistemático |
+| `repomix.md` | empacotar repo/contar tokens |
+
+### 🎮 GameDev Engine (knowledge/gamedev/)
+| File | What it Covers |
+|---|---|
+| `INDEX.md` | mapa do GameDev Engine |
+| `engines.md` | seleção Phaser/LittleJS/PixiJS/Godot |
+| `pixel-art.md` | regras pixel art |
+| `sprites.md` | spritesheets/frames |
+| `animation.md` | animação |
+| `rendering.md` | render 2D |
+| `performance.md` | FPS/memória/fallback |
+
+### 🔎 Research Engine (knowledge/research/)
+| File | What it Covers |
+|---|---|
+| `INDEX.md` | mapa do Research Engine |
+| `search-engines.md` | SearXNG/web search |
+| `crawling.md` | Crawl4AI/Playwright/Unstructured |
+| `github-research.md` | pesquisa de repositórios |
+| `source-verification.md` | verificação de fontes |
+| `citations.md` | citações |
+
+### 🧪 Prompt Engineering (knowledge/prompt-engineering/)
+| File | What it Covers |
+|---|---|
+| `INDEX.md` | mapa |
+| `techniques.md` | técnicas de prompting |
+| `agent-design.md` | design de agentes/ferramentas |
+| `skills.md` | formato SKILL.md |
+| `prompt-injection.md` | injeção/defesa |
+| `evaluation.md` | avaliação/red-team |
+
+### 🤖 Agents & Tooling (knowledge/agents/)
+| File | What it Covers |
+|---|---|
+| `INDEX.md` | mapa |
+| `architecture.md` | arquitetura Makai (tools/skills/mcp) |
+| `tool-registry.md` | tool nativa vs MCP |
+| `permissions.md` | permissões/segurança |
+| `context-management.md` | contexto/compaction |
+| `session-continuity.md` | continuidade |
+
+### 🎨 UI / Makai Glass (knowledge/ui/)
+| File | What it Covers |
+|---|---|
+| `INDEX.md` | mapa visual UI |
+| `design-system.md` | tokens/temas/arquivos reais |
+| `transparency.md` | transparência TUI/Electron/limites |
+| `terminal-ui.md` | TUI/bootstrap terminal |
+| `electron-ui.md` | Electron/home/onboarding |
+| `animations.md` | animações e reduced-motion |
+| `activity-visualization.md` | indicadores reais (sem fake) |
+| `performance.md` | desempenho/acessibilidade |
+### 🧠 Makai Compaction (core)
+| File | What it Covers |
+|---|---|
+| `makai-compaction-architecture.md` | Auditoria (ACM/ContextChef/Context Mode/Live Compaction), arquitetura alvo sem motores concorrentes, plano de integração/testes/risco (pré-implementação 2026-12-09) |
 ### 🌐 Universal Patterns (knowledge/patterns/)
 | File | What it Covers |
 |---|---|
@@ -104,7 +193,7 @@ See `selector.md` for task-based loading strategy. Never load all files at once.
 | `sqlite.md` | SQLite locked/corrupted errors |
 | `cpp-opengl.md` | C++/OpenGL/CMake errors: GLFW init, GLEW, CEF, FBO incomplete |
 
-### 💡 Makai-Specific (knowledge/makaicode/)
+### 💡 Makai-Specific (knowledge/makai/)
 | File | What it Covers |
 |---|---|
 | `arquitetura.md` | MakaiCode architecture: Application, Data, Scripting, FileSystem, Render, Audio, Input |
@@ -131,7 +220,7 @@ See `selector.md` for task-based loading strategy. Never load all files at once.
 | `react-hooks-patterns.md` | Custom hooks, tRPC wrappers, cleanup patterns |
 | `react-performance.md` | React.memo, useMemo/useCallback, virtualization, Suspense |
 
-### 📖 Playbooks (knowledge/makaicode/playbook-*.md)
+### 📖 Playbooks (knowledge/makai/playbook-*.md)
 | File | What it Covers |
 |---|---|
 | `playbook-criar-modulo.md` | Steps to add a new module |
@@ -254,6 +343,45 @@ See `selector.md` for task-based loading strategy. Never load all files at once.
 | `sd-training-pipeline.md` | Pipeline completo de treino SD: 7-stage flow, DreamBooth vs Fine-Tune vs LoRA, noise injection |
 | `comfyui-manager-deep.md` | ComfyUI Manager: arquitetura de gerenciamento, instalação de custom nodes, download de modelos, snapshots, segurança, registry, feature flags |
 | `comfyui-cas-setup.md` | ComfyUI CAS (setup do PC): portable no Arch, venv, extra_model_paths.yaml, API REST, nós nativos, port Forge→ComfyUI, paridade de parâmetros, WD14/YOLO local, troubleshooting |
+
+### 📦 Makai delivery (knowledge/makai/)
+| File | What it Covers |
+|---|---|
+| `delivery-locations.md` | Onde entregar skills/agents/knowledge (assets versionados), nunca em pasta pessoal ou runtime gerado |
+
+### 🧠 Makai Persistent Context (knowledge/makai/)
+| File | What it Covers |
+|---|---|
+| `memory-anchor.md` | Memory Anchor: manifest determinístico (regras/decisões/todos/arquivos/tools/erros) que sobrevive ao compaction e é injetado no contexto LLM via `to-llm-message` |
+| `memory-anchor-verify.md` | Ferramenta reprodutível de verificação do anchor (`selftest`/`e2e`/`verify`) + saídas reais |
+| `tools/run-anchor-verify.ts` | Runner anexado ao knowledge que localiza o repo e executa o verificador canônico |
+
+### 🎨 Fluxos de imagem com IA (knowledge/ai-workflows/)
+| File | What it Covers |
+|---|---|
+| `character-sheet.md` | Ficha de personagem consistente entre gerações |
+| `controlnet.md` | ControlNet: pose, depth, canny, composição guiada |
+| `instantid.md` | InstantID: rosto consistente a partir de uma referência |
+| `ip-adapter.md` | IP-Adapter: transferir estilo/imagem como condicionamento |
+| `lora-training.md` | Treinar LoRA próprio |
+| `prompt-engineering.md` | Engenharia de prompt para modelos de imagem |
+| `prompt-template.md` | Templates de prompt reutilizáveis |
+| `pulid.md` | PuLID: preservar identidade facial no condicionamento |
+
+### 🧰 Tool protocols (knowledge/protocols/)
+> Regra de terminal/sudo/pacman também está no `AGENTS.md` (contrato global da raiz do pack) → "Uso de ferramentas do sistema".
+
+| File | What it Covers |
+|---|---|
+| `tool-usage.md` | Regras de uso/parada/fallback por tool nativa (dados, texto, segurança, rede, avatar 3D/VTuber) |
+| `anti-loop.md` | Anti-loop de execução |
+| `never-stop.md` | Nunca parar: timeout, fallback entre tools, shell robusto (job longo em background) |
+| `tool-contracts.md` | Contrato por tool + teste de estresse (red-team da tool) |
+| `tool-resilience.md` | Contrato global: timeout, estados OK/PARTIAL/TIMEOUT/ERROR/MUTE, fallback em cadeia, erro legível, log e encerramento |
+| `background-jobs.md` | Jobs background reais (start/list/status/output/wait/cancel/cleanup), notificação real e retomada automática ao terminar |
+| `mcp-contextual.md` | MCPs ativados por contexto da conversa; reavaliar ao recompilar; usar `mcp_suggest`/`mcp_focus` |
+| `SYSTEM-PROMPT-resilience-mcp.md` | Bloco pronto de system prompt consolidando resiliência + MCP contextual |
+| `PROMPT-resolver-pendencias-port-baseline.md` | Prompt operacional: baseline CLI/rea-mcp, relink real e aplicação de resiliência |
 
 ### 🎨 Stable Checkpoint Models (knowledge/stable-models/)
 | File | What it Covers |
@@ -464,3 +592,12 @@ Setup EXECUTADO e validado na máquina real em 03/08/2026 — complementa a cate
 
 ### 🎯 Knowledge Selector (knowledge/selector.md)
 Task-based file selection rules. Always use this first.
+
+
+## Dev Intelligence
+- Registro completo (o que/como/links/provas): `docs/MAKAI-FORK-IMPLEMENTACAO-REGISTRO.md` (no repo).
+- `protocols/dev-intelligence.md` — regras de uso (dev-intel/eng-tools/gf-gfx): evidência, read-only, sem hardcode, seleção contextual, fluxos.
+- `dev-intel` MCP: inventario de repo, busca codigo/simbolos, diagnosticos (ruff/pyright/biome/eslint/tsc/semgrep/git quando presentes), preview de diff (nao aplica), memoria persistente JSONL e learning com evidencia. Escrita so em `$MAKAICODE_DATA_DIR/dev-intel/`.
+
+- docs/MCP-INTELLIGENCE-ENGINE.md — MCP Intelligence Engine (progressive discovery, ranking/budget/session isolation, testes).
+- `mcp-intelligence-uso.md` — regras operacionais: Catalog→Inspect→Execute, budget, sessão isolada, pinned/in-flight, segurança.

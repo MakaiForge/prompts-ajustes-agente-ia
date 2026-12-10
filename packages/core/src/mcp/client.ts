@@ -56,7 +56,9 @@ export { EventStreamRejectedError, EventStreamTerminatedError }
 
 const DEFAULT_STARTUP_TIMEOUT = 30_000
 const DEFAULT_CATALOG_TIMEOUT = 30_000
-const DEFAULT_EXECUTION_TIMEOUT = 12 * 60 * 60 * 1_000 // 12 hours
+// A hung MCP call (e.g. an SSH-backed server pointed at an unreachable host) must not pin a session
+// for half a day: the model stream already idles out at 30 minutes. Configurable via timeout.execution.
+const DEFAULT_EXECUTION_TIMEOUT = 30 * 60 * 1_000 // 30 minutes
 const ATTACHED_EXECUTION_TIMEOUT = 10 * 60 * 1_000 // 10 minutes
 const TERMINATE_TIMEOUT = 1_000
 const PROBE_TIMEOUT = 5_000

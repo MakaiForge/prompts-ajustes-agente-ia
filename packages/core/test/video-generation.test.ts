@@ -119,6 +119,9 @@ it.effect("keeps video jobs across restarts and forgets them a day after they fi
       })
     }).pipe(Effect.provide(app(dir, state)))
   }),
+  // eventually() has a 10s real-time deadline and restarts boot two full graphs (SQLite, blob store), so the
+  // default 5s bun budget can expire before the loop finishes on a loaded machine.
+  { timeout: 30_000 },
 )
 
 it.effect("waits for a job to finish and cancels a running one", () =>

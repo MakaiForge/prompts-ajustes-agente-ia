@@ -105,6 +105,20 @@ test("Ctrl+, opens settings as soon as the app loads", async ({ page }) => {
   await expect(page).toHaveURL("/settings")
 })
 
+test("the appearance tab exposes the chat and indicator opacity sliders", async ({ page }) => {
+  const { settings } = await open(page)
+  await settings.getByRole("tab", { name: "Appearance", exact: true }).click()
+  await expect(page).toHaveURL("/settings?tab=appearance")
+  for (const action of [
+    "settings-message-opacity",
+    "settings-thinking-opacity",
+    "settings-nav-opacity",
+    "settings-indicator-opacity",
+  ]) {
+    await expect(settings.locator(`[data-action="${action}"]`)).toBeVisible()
+  }
+})
+
 test("a settings page survives refresh", async ({ page }) => {
   const { settings } = await open(page)
   const appearance = settings.getByRole("tab", { name: "Appearance", exact: true })

@@ -370,7 +370,7 @@ describe("plugin primitives", () => {
   ])("store writes: $name becomes the whole stored value", (row) => {
     const key = `plugin-update-${crypto.randomUUID()}`
 
-    localStorage.setItem(`opencode.global.dat:${key}`, JSON.stringify({ items: ["a"], note: "kept" }))
+    localStorage.setItem(`makai.global.dat:${key}`, JSON.stringify({ items: ["a"], note: "kept" }))
 
     const root = createRoot((dispose) => {
       const pair = persisted(Persist.global(key), Noted, { items: [] }, web)
@@ -382,7 +382,7 @@ describe("plugin primitives", () => {
     flushPersisted()
     expect({
       value: root.handle.value,
-      stored: JSON.parse(localStorage.getItem(`opencode.global.dat:${key}`) ?? "null"),
+      stored: JSON.parse(localStorage.getItem(`makai.global.dat:${key}`) ?? "null"),
     }).toEqual({ value: row.expected, stored: row.expected })
     root.dispose()
   })

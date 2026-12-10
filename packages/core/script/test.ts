@@ -1,5 +1,6 @@
 import fs from "fs/promises"
 import path from "path"
+import { fileURLToPath } from "node:url"
 import { tmpdir } from "../test/fixture/tmpdir"
 
 await using directory = await tmpdir("oc-")
@@ -27,13 +28,18 @@ const environment = {
   XDG_DATA_HOME: path.join(home, ".local", "share"),
   XDG_CACHE_HOME: path.join(home, ".cache"),
   XDG_STATE_HOME: path.join(home, ".local", "state"),
-  OPENCODE_CONFIG_DIR: path.join(home, ".config", "opencode"),
+  OPENCODE_CONFIG_DIR: path.join(home, ".config", "makai"),
   OPENCODE_CONFIG: undefined,
   OPENCODE_CONFIG_CONTENT: undefined,
   TMPDIR: temporary,
+  LC_ALL: "C",
+  LANG: "C",
   ...(process.platform === "win32" ? { USERPROFILE: home, TMP: temporary, TEMP: temporary } : {}),
 }
 
+
+const guard = Bun.spawnSync({ cmd: [process.execPath, "script/compaction-guard.ts"], cwd: fileURLToPath(new URL("..", import.meta.url)), stdin: "inherit", stdout: "inherit", stderr: "inherit" })
+if (guard.exitCode !== 0) process.exit(guard.exitCode ?? 1)
 const child = Bun.spawn({
   // The 30s default timeout matches cli and tui; npm.test's Git package installs ran past Bun's 5s default on Windows.
   cmd: [process.execPath, "test", "--only-failures", "--timeout=30000", ...process.argv.slice(2)],

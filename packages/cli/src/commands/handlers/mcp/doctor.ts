@@ -89,10 +89,10 @@ export default Runtime.handler(
     const o2info = path.join(dh, "opencode2api", "connection.json")
     lines.push(`opencode2api_info ${existsSync(o2info) ? "ok" : "missing"} ${o2info}`)
     const cfg = readJson(o2cfg)
-    const listen = typeof cfg?.listen === "string" ? cfg.listen : "127.0.0.1:8080"
+    const listen = typeof cfg?.listen === "string" ? cfg.listen : "127.0.0.1:9090"
     const m = listen.match(/^(.*):(\d+)$/)
     const host = m ? (m[1] === "" || m[1] === "0.0.0.0" ? "127.0.0.1" : m[1]) : "127.0.0.1"
-    const port = m ? Number(m[2]) : 8080
+    const port = m ? Number(m[2]) : 9090
     const up = yield* Effect.promise(() => listening(host, port))
     lines.push(`opencode2api_port ${up ? "listening" : "down"} ${host}:${port}`)
 

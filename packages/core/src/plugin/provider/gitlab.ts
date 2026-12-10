@@ -31,8 +31,15 @@ const legacyClientID = "1d89f9fdb23ee96d4e603201f6861dab6e143c5c3c00469a018a2d94
 const gitlabComHost = "gitlab.com"
 const oauthScope = "api"
 const callbackHost = "127.0.0.1"
-const callbackPort = 8080
-const redirectURI = `http://${callbackHost}:${callbackPort}/callback`
+const defaultCallbackPort = 8080
+// GitLab matches redirect_uri exactly, so the port cannot be ephemeral. Another local
+// service (or a second Makai) may hold the default, so GITLAB_OAUTH_CALLBACK_PORT can pin
+// a different one registered on the OAuth application.
+const callbackPort = () => {
+  const override = Number(process.env.GITLAB_OAUTH_CALLBACK_PORT)
+  return Number.isInteger(override) && override > 0 && override < 65536 ? override : defaultCallbackPort
+}
+const redirectURI = () => `http://${callbackHost}:${callbackPort()}/callback`
 
 const Token = Schema.Struct({
   access_token: Schema.NonEmptyString,
@@ -160,7 +167,7 @@ export const GitLabPlugin = define({
               http,
               instanceUrl,
               clientID,
-              { grant_type: "refresh_token", refresh_token: value.refresh, redirect_uri: redirectURI },
+              { grant_type: "refresh_token", refresh_token: value.refresh, redirect_uri: redirectURI() },
               describeRefreshFailure,
             ).pipe(Effect.flatMap((tokens) => credential(instanceUrl, clientID, tokens))),
           )
@@ -180,7 +187,7 @@ export const GitLabPlugin = define({
               return yield* Effect.fail(
                 new Error(
                   `The bundled GitLab OAuth application only exists on ${gitlabComHost}. To sign in to ${url.host},` +
-                    ` register an OAuth application there with redirect URI ${redirectURI} and the \`${oauthScope}\`` +
+                    ` register an OAuth application there with redirect URI ${redirectURI()} and the \`${oauthScope}\`` +
                     ` scope (not marked "Confidential"), then set GITLAB_OAUTH_CLIENT_ID to its application ID.`,
                 ),
               )
@@ -222,7 +229,7 @@ export const GitLabPlugin = define({
               mode: "auto" as const,
               url: `${instanceUrl}/oauth/authorize?${new URLSearchParams({
                 client_id: clientID,
-                redirect_uri: redirectURI,
+                redirect_uri: redirectURI(),
                 response_type: "code",
                 state,
                 scope: oauthScope,
@@ -249,7 +256,7 @@ export const GitLabPlugin = define({
                   {
                     grant_type: "authorization_code",
                     code: request.code,
-                    redirect_uri: redirectURI,
+                    redirect_uri: redirectURI(),
                     code_verifier: verifier,
                   },
                   describeGrantFailure,
@@ -385,7 +392,7 @@ function describeGrantFailure(detail: string, clientID: string) {
     "the authorization code was already used, or came from an older login attempt. Codes are" +
       " single-use and bound to one PKCE verifier, so a stale browser tab or a reloaded callback" +
       " page fails here. Start a completely fresh login.",
-    `redirect_uri sent: ${redirectURI} — the application must register this exactly`,
+    `redirect_uri sent: ${redirectURI()} — the application must register this exactly`,
     describeClient(clientID),
   ]
   if (custom) {
@@ -480,7 +487,7 @@ function listen(server: Server) {
   return Effect.callback<void, Error>((resume) => {
     const onError = (error: Error) => resume(Effect.fail(error))
     server.once("error", onError)
-    server.listen(callbackPort, callbackHost, () => {
+    server.listen(callbackPort(), callbackHost, () => {
       server.off("error", onError)
       resume(Effect.void)
     })
@@ -488,7 +495,7 @@ function listen(server: Server) {
     Effect.mapError((cause) =>
       "code" in cause && cause.code === "EADDRINUSE"
         ? new Error(
-            `GitLab login needs local port ${callbackPort}, but it is already in use. Stop the process using that port and try again.`,
+            `GitLab login needs local port ${callbackPort()}, but it is already in use. Stop the process using that port and try again.`,
           )
         : cause,
     ),

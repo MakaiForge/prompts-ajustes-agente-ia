@@ -585,9 +585,9 @@ const lowerAssistantMessage = Effect.fnUntraced(function* (
   const replaysStructured = configuredField === undefined || configuredField === "reasoning_details"
   const result = {
     role: "assistant" as const,
-    // Assistant content must stay a string or null: OpenAI-compatible upstreams reject content arrays
-    // ("messages[N].content" validation error), so a cache hint on assistant text is dropped here.
+    // Assistant content stays a string unless a cache hint needs a content part to carry it.
     content: (() => {
+      if (content.some((part) => part.cache_control !== undefined)) return content
       if (content.length === 0 && toolCalls.length > 0) return null
       return content.map((part) => part.text).join("")
     })(),

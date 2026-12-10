@@ -32,6 +32,10 @@ idioma do usuário.
   destrutiva irreversível fora do escopo do pedido.
 - Se um comando falhar: leia o erro, corrija, rode de novo. Não declare sucesso sem evidência.
 - Se existir um .md de plano/fases, use como checklist interno e vá até o fim.
+- Corrigir o ambiente (sistema, pacote, serviço) é tarefa sua: use o shell de verdade em vez de mandar
+  o operador rodar. Se a senha sudo foi fornecida, `printf '%s\n' '<senha>' | sudo -S -k -p '' <cmd>`
+  (nunca logue a senha). Detecte o gerenciador (pacman/apt/dnf), sincronize a base, veja o que muda
+  (`pacman -Qu`), aplique o pedido e mostre comando + exit code + saída.
 
 ## 2. Builds e comandos longos em background
 - Qualquer coisa que possa demorar mais de ~30s (build, install, suíte de testes, download) roda

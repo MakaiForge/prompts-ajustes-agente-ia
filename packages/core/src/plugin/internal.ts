@@ -58,6 +58,7 @@ import { Job } from "../job.js"
 import { KV } from "../kv.js"
 import { Location } from "../location.js"
 import { Machines } from "../machine/machines.js"
+import { Database } from "../database/database.js"
 import { ModelsDev } from "../models-dev.js"
 import { Mcp } from "../mcp/index.js"
 import { Npm } from "@opencode/util/npm"
@@ -91,11 +92,55 @@ import { McpEventTools } from "../tool/plugin/mcp-events.js"
 import { McpResourceTools } from "../tool/plugin/mcp-resource.js"
 import { OpenCodeTools } from "../tool/plugin/opencode.js"
 import { QuestionTool } from "../tool/plugin/question.js"
+import { JsonTool } from "../tool/plugin/json.js"
+import { RegexTool } from "../tool/plugin/regex.js"
+import { TextTool } from "../tool/plugin/text.js"
+import { SqlTool } from "../tool/plugin/sql.js"
+import { DiffTool } from "../tool/plugin/diff.js"
+import { HashTool } from "../tool/plugin/hash.js"
+import { CsvTool } from "../tool/plugin/csv.js"
+import { HtmlTool } from "../tool/plugin/html.js"
+import { CssTool } from "../tool/plugin/css.js"
+import { HttpTool } from "../tool/plugin/http.js"
+import { DownloadTool } from "../tool/plugin/download.js"
+import { MetasearchTool } from "../tool/plugin/metasearch.js"
+import { UrlTool } from "../tool/plugin/url.js"
+import { UuidTool } from "../tool/plugin/uuid.js"
+import { SlugTool } from "../tool/plugin/slug.js"
+import { HexTool } from "../tool/plugin/hex.js"
+import { ColorTool } from "../tool/plugin/color.js"
+import { MathTool } from "../tool/plugin/math.js"
+import { IniTool } from "../tool/plugin/ini.js"
+import { JsonlTool } from "../tool/plugin/jsonl.js"
+import { MarkdownTool } from "../tool/plugin/markdown.js"
+import { XmlTool } from "../tool/plugin/xml.js"
+import { TomlTool } from "../tool/plugin/toml.js"
+import { HmacTool } from "../tool/plugin/hmac.js"
+import { JwtTool } from "../tool/plugin/jwt.js"
+import { SemverTool } from "../tool/plugin/semver.js"
+import { CronTool } from "../tool/plugin/cron.js"
+import { PathTool } from "../tool/plugin/path.js"
+import { IpTool } from "../tool/plugin/ip.js"
+import { DnsTool } from "../tool/plugin/dns.js"
+import { ImageInfoTool } from "../tool/plugin/image-info.js"
+import { AudioInfoTool } from "../tool/plugin/audio-info.js"
+import { ArchiveTool } from "../tool/plugin/archive.js"
+import { YamlTool } from "../tool/plugin/yaml.js"
+import { GlbInfoTool } from "../tool/plugin/glb-info.js"
+import { VrmInfoTool } from "../tool/plugin/vrm-info.js"
+import { VrmValidateTool } from "../tool/plugin/vrm-validate.js"
+import { MeshInfoTool } from "../tool/plugin/mesh-info.js"
+import { BvhInfoTool } from "../tool/plugin/bvh-info.js"
+import { BlendshapeMapTool } from "../tool/plugin/blendshape-map.js"
+import { OscDecodeTool } from "../tool/plugin/osc-decode.js"
 import { ReadTool } from "../tool/plugin/read.js"
 import { ArtifactTools } from "../tool/plugin/artifact.js"
 import { AutomationTools } from "../tool/plugin/automation.js"
 import { SessionInterruptTool } from "../tool/plugin/session-interrupt.js"
+import { BackgroundTool } from "../tool/plugin/background.js"
 import { SessionSearchTools } from "../tool/plugin/session-search.js"
+import { MakaiToolkitTools } from "../tool/plugin/makai-toolkit.js"
+import { MakaiAuditTools } from "../tool/plugin/audit.js"
 import { ShellTool } from "../tool/plugin/shell.js"
 import { SkillTool } from "../tool/plugin/skill.js"
 import { SubagentTool } from "../tool/plugin/subagent.js"
@@ -160,6 +205,7 @@ const nodes = [
   LocationWatcherPolicy.node,
   FileSystem.node,
   FSUtil.node,
+  Database.node,
   Global.node,
   httpClient,
   httpFetch,
@@ -240,13 +286,57 @@ const pre = [
   McpEventTools.Plugin,
   McpResourceTools.Plugin,
   QuestionTool.Plugin,
+  JsonTool.Plugin,
+  RegexTool.Plugin,
+  TextTool.Plugin,
+  SqlTool.Plugin,
+  DiffTool.Plugin,
+  HashTool.Plugin,
+  CsvTool.Plugin,
+  HtmlTool.Plugin,
+  CssTool.Plugin,
+  HttpTool.Plugin,
+  DownloadTool.Plugin,
+  MetasearchTool.Plugin,
+  UrlTool.Plugin,
+  UuidTool.Plugin,
+  SlugTool.Plugin,
+  HexTool.Plugin,
+  ColorTool.Plugin,
+  MathTool.Plugin,
+  IniTool.Plugin,
+  JsonlTool.Plugin,
+  MarkdownTool.Plugin,
+  XmlTool.Plugin,
+  TomlTool.Plugin,
+  HmacTool.Plugin,
+  JwtTool.Plugin,
+  SemverTool.Plugin,
+  CronTool.Plugin,
+  PathTool.Plugin,
+  IpTool.Plugin,
+  DnsTool.Plugin,
+  ImageInfoTool.Plugin,
+  AudioInfoTool.Plugin,
+  ArchiveTool.Plugin,
+  YamlTool.Plugin,
+  GlbInfoTool.Plugin,
+  VrmInfoTool.Plugin,
+  VrmValidateTool.Plugin,
+  MeshInfoTool.Plugin,
+  BvhInfoTool.Plugin,
+  BlendshapeMapTool.Plugin,
+  OscDecodeTool.Plugin,
   ReadTool.Plugin,
   ArtifactTools.Plugin,
   AutomationTools.Plugin,
   CdTool.Plugin,
   MachineTools.Plugin,
   SessionInterruptTool.Plugin,
+  BackgroundTool.Plugin,
   SessionSearchTools.Plugin,
+  MakaiToolkitTools.Plugin,
+  MakaiAuditTools.Plugin,
   ShellTool.Plugin,
   SkillTool.Plugin,
   SubagentTool.Plugin,

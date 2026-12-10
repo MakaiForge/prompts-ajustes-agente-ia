@@ -1,0 +1,8 @@
+{
+  "lint": 300,
+  "typecheck": 600,
+  "bugs": 15,
+  "build": 900,
+  "artifact": 30,
+  "tests": 1800
+}

@@ -1,0 +1,10 @@
+{
+  // Makai default: auto-fallback enabled. Fill fallback_models per agent/provider as needed.
+  "enabled": true,
+  "notify_on_fallback": true,
+  "retry_on_errors": [401, 403, 404, 408, 429, 500, 502, 503, 504],
+  "max_fallback_attempts": 3,
+  "cooldown_seconds": 300,
+  "timeout_seconds": 30,
+  "fallback_models": []
+}

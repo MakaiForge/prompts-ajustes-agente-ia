@@ -1,6 +1,6 @@
 import { Button } from "@opencode/ui/button"
 import { createEffect, createMemo, createSignal, on, onCleanup, untrack } from "solid-js"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import {
   createExtensionLoadState,
   extensionLoadView,

@@ -1,7 +1,7 @@
 import { createEffect, createMemo, on } from "solid-js"
 import { useData } from "@/runtime/server/current"
 import { useWorkspaceLocation } from "@/workspaces/location"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 
 export function useConfiguredModel() {
   const data = useData()

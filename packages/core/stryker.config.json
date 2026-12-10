@@ -1,0 +1,17 @@
+{
+  "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "npm",
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "bun test test/compaction-abcd.test.ts test/compaction-compiler.test.ts test/compaction-manifest.test.ts test/compaction-manifest.property.test.ts test/compaction-recovery.test.ts test/compaction-simulation.test.ts test/compaction-v2.test.ts test/compaction-manifest.kill.test.ts"
+  },
+  "coverageAnalysis": "off",
+  "mutate": ["src/session/compaction-manifest.ts"],
+  "reporters": ["clear-text", "json", "progress"],
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "incremental": true,
+  "incrementalFile": ".stryker-tmp/incremental.json",
+  "thresholds": { "high": 99.9, "low": 90, "break": 99.9 },
+  "maxConcurrentTestRunners": 24,
+  "timeoutMS": 120000
+}

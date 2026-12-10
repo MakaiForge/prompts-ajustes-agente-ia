@@ -8,7 +8,7 @@ import {
 import { abort } from "@opencode/util/abort"
 import { useParams } from "@solidjs/router"
 import { showToast } from "@/shell/notifications/toast"
-import { useServerSDK } from "@/runtime/server/client"
+import { useServerSDK } from "@/runtime/server/server-sdk"
 import { useLanguage } from "@/runtime/i18n/language"
 import { projectSettingsKey, useSettings } from "@/settings/model"
 import { useWorkspaceLocation } from "@/workspaces/location"
@@ -219,6 +219,26 @@ export function createSessionRequestModel() {
     status: data.session.status,
     shells: () => data.shell.list({ directory: sdk().directory }),
     jobs: runningJobs,
+  })
+
+  // A background job that ends gets one toast, independent of the agent. The first running set is the baseline (jobs
+  // already running when the session opens are not "finished" later), and each id is announced once.
+  const announced = new Set<string>()
+  let previousJobs: readonly JobInfo[] | undefined
+  createEffect(() => {
+    const current = runningJobs()
+    const before = previousJobs
+    previousJobs = current
+    if (!before) return
+    const runningIDs = new Set(current.map((job) => job.id))
+    for (const job of before) {
+      if (runningIDs.has(job.id) || announced.has(job.id)) continue
+      announced.add(job.id)
+      showToast({
+        title: language.t("session.background.finished.title"),
+        description: job.kind === "shell" ? job.command : job.kind === "subagent" ? job.description : job.title,
+      })
+    }
   })
 
   // Moving to the background and the plugins' background list stay with the primary session's own work.

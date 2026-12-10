@@ -29,8 +29,9 @@ describe("settings timeline detail migration", () => {
     })
 
     expect(settings.general.timelineDetail).toEqual({
-      ...timelinePresets[2].value,
+      ...timelinePresets[0].value,
       shell: { placement: "separate", details: "expanded" },
+      edit: { placement: "grouped", details: "collapsed" },
       thinking: { placement: "separate", details: "expanded" },
     })
     expect(settings.appearance.fontSize).toBe(16)
@@ -94,7 +95,7 @@ describe("settings schema", () => {
   test("supplies the existing defaults for an empty document", () => {
     expect(decode({})).toEqual({
       general: {
-        timelineDetail: timelinePresets[2].value,
+        timelineDetail: timelinePresets[0].value,
         showCustomAgents: true,
         showTurnDiffs: false,
         backgroundActivity: "left",
@@ -106,6 +107,7 @@ describe("settings schema", () => {
         mobileTitlebarPosition: "top",
         followUpBehavior: "steer",
         questionSubmitKey: "enter",
+        activityEffects: true,
       },
       appearance: {
         fontSize: 14,
@@ -114,6 +116,8 @@ describe("settings schema", () => {
         terminal: "",
         tabLayout: "horizontal",
         reduceMotion: "system",
+        particleDensity: 36,
+        effectIntensity: 100,
       },
       keybinds: {},
       permissions: { autoApprove: false, autoApproveProjects: {} },
@@ -129,6 +133,8 @@ describe("settings schema", () => {
         errorsEnabled: true,
         errors: "nope-03",
         interfaceEnabled: true,
+        dictateEnabled: true,
+        dictate: "bip-bop-01",
       },
     })
   })
@@ -175,7 +181,7 @@ describe("settings schema", () => {
     expect(settings.general).toMatchObject({
       showTerminal: true,
       autoSave: false,
-      timelineDetail: timelinePresets[2].value,
+      timelineDetail: timelinePresets[0].value,
       followUpBehavior: "steer",
       questionSubmitKey: "enter",
       backgroundActivity: "left",
@@ -190,6 +196,8 @@ describe("settings schema", () => {
       terminal: "",
       tabLayout: "vertical",
       reduceMotion: "system",
+      particleDensity: 36,
+      effectIntensity: 100,
     })
     expect(settings.permissions).toEqual({ autoApprove: true, autoApproveProjects: { on: true, off: false } })
     expect(settings.workspaces).toEqual({ defaultDestination: "new", lastUsed: { good: "workspace" } })

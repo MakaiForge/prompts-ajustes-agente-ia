@@ -33,10 +33,15 @@ const soundSettings = {
     title: "settings.general.sounds.errors.title",
     description: "settings.general.sounds.errors.description",
   },
+  dictate: {
+    action: "settings-sounds-dictate",
+    title: "settings.general.sounds.dictate.title",
+    description: "settings.general.sounds.dictate.description",
+  },
 } as const
 
 const SoundSetting: Component<{
-  kind: "agent" | "permissions" | "questions" | "errors"
+  kind: "agent" | "permissions" | "questions" | "errors" | "dictate"
   channel: SoundSettingsController["agent"]
 }> = (props) => {
   const language = useLanguage()
@@ -141,6 +146,7 @@ export const SettingsNotifications: Component = () => {
             <SoundSetting kind="permissions" channel={sounds.permissions} />
             <SoundSetting kind="questions" channel={sounds.questions} />
             <SoundSetting kind="errors" channel={sounds.errors} />
+            <SoundSetting kind="dictate" channel={sounds.dictate} />
             <SettingsRow
               title={language.t("settings.general.sounds.interface.title")}
               description={language.t("settings.general.sounds.interface.description")}

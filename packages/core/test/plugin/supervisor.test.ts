@@ -1,4 +1,4 @@
-import { describe, expect } from "bun:test"
+import { describe, expect, setDefaultTimeout } from "bun:test"
 import { Clock, Deferred, Duration, Effect, Layer, Stream } from "effect"
 import { TestClock } from "effect/testing"
 import type { LanguageModelV3 } from "@ai-sdk/provider"
@@ -26,6 +26,10 @@ import { offlineModels } from "../fixture/models"
 import { tmpdirScoped } from "../fixture/tmpdir"
 import { advance, drain } from "../lib/clock"
 import { testEffect } from "../lib/effect"
+
+// Every case boots a real Location and activates the internal plugin, which this fork loads with the extra
+// JSON/text/hash/... tools, so cold activation plus a 24h TestClock cycle routinely exceeds the 5s default.
+setDefaultTimeout(30_000)
 
 const id = Plugin.ID.make("account-prompts")
 

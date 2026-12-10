@@ -2,6 +2,7 @@ export * as ShellResult from "./result.js"
 
 import os from "os"
 import type { Shell } from "@opencode/schema/shell"
+import { looksLikeBuildLog, summarizeBuildLog } from "@opencode/util/build-progress"
 import { BackgroundResult } from "../session/background-result.js"
 
 export type Result = {
@@ -81,10 +82,16 @@ export function notification(input: {
   text: string
   output?: Output
 }) {
+  // A long build prints thousands of lines; the agent gets the compact feed of stages, steps, errors and the exit
+  // code instead of the raw tail. Output without recognizable markers keeps the plain text.
+  const raw = input.output?.output
+  // Only a genuine build log (explicit stage/step/exit markers, or a long run) is folded into the compact
+  // feed. A short command that happens to print "error" keeps its real output and exit notice.
+  const text = (raw !== undefined && looksLikeBuildLog(raw) ? summarizeBuildLog(raw) : undefined) || input.text
   return {
     text: BackgroundResult.render(
       `kind="shell" id="${input.jobID ?? input.shellID}" state="${input.state}" command="${input.command}"`,
-      input.text,
+      text,
     ),
     metadata: {
       source: "shell",
