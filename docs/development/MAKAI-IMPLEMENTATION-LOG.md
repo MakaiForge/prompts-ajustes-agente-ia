@@ -154,3 +154,8 @@
 ## 2026-12-11 — GIT-002 init local seguro
 - `makai agent-lab init --confirm [--cwd]` (sem remote).
 - Testes temp dir: sem confirm bloqueia; init ok; re-init bloqueado.
+
+## 2026-12-11 — CORE-001 contrato de eventos/operação (mínimo)
+- `packages/cli/src/services/operation-events.ts`: tipos compartilhados `OperationEvent/OperationState` + `makeOperationEvent()`.
+- Smoke: import bun ok, percent calculado.
+- Limitação: ainda não integrado ao bootstrap/updater/agent-lab/UI (aditivo, sem quebrar fluxo existente).
