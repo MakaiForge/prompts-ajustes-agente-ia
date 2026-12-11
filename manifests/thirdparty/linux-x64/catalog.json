@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "name": "makai-thirdparty-linux-x64",
+  "os": "linux",
+  "arch": "x64",
+  "distro": "generic",
+  "packages": [
+    {
+      "id": "ffmpeg",
+      "kind": "archive",
+      "required": false,
+      "description": "FFmpeg/FFplay/FFprobe static (BtbN GPL)",
+      "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-07-13-42/ffmpeg-N-129635-g8f9c584491-linux64-gpl.tar.xz",
+      "sha256": "6cdb03e6e4d88783bba5d66662d7924afa770dc19310de79889a61f90f98bc63",
+      "archive": "tar.gz",
+      "target": "components/ffmpeg",
+      "bins": ["ffmpeg", "ffplay", "ffprobe"]
+    },
+    {
+      "id": "audio-tools",
+      "kind": "script",
+      "required": false,
+      "description": "Piper + whisper.cpp + modelos (Linux, via script local)",
+      "linux_script": "scripts/install-audio-tools.sh",
+      "note": "Fallback: build/download via script. Pacote pré-pronto pode substituir este item no catálogo."
+    },
+    {
+      "id": "python-venv-mcp",
+      "kind": "uv-bootstrap",
+      "required": false,
+      "description": "Python 3.10 venv para MCPs (Linux, via uv/setup script)",
+      "note": "Linux usa uv + mcp-python-setup.sh; venv zip opcional pode ser adicionado por distro."
+    }
+  ]
+}
