@@ -66,3 +66,8 @@
 - Resultado: resposta `result` com `serverInfo.name=linux-mcp-server`, `version=1.7.0`, capabilities/tools presentes.
 - Efeito: TEST-002 = DONE (handshake local comprovado). RUNTIME-001 = DONE (critérios atendidos neste ambiente Linux x86_64).
 - Limitação: não valida instalação limpa/rede/Windows.
+
+## 2026-12-11 — Smoke bootstrap status / doctor missing-runtime
+- `bootstrap status`: mostrou recursos ok + `uv ok` + `mcp_python_venv 3.10.22 ok`.
+- `doctor` com `MAKAICODE_DATA_DIR=/tmp/makai-empty` (ambiente sem state): bootstrap de primeiro boot rodou (comportamento esperado do entrypoint), doctor reportou `mcp_python_venv missing ...` enquanto preparo background estava em andamento. Evidência de detecção de runtime ausente.
+- Limpeza: diretórios temporários em /tmp (não persistentes).
