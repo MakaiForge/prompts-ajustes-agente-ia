@@ -1,0 +1,60 @@
+AUDITORIA — prompts-ajustes-agente-ia / Makai (2026-12-11)
+
+## Prompt 1 — Auditor do conhecimento e documentação (prompts-ajustes-agente-ia)
+
+Escopo auditado: /home/cas/.config/makai + /tmp/prompts-ajustes-agente-ia (main d6d4cb0 -> atualizado) + fork assets.
+
+1) Links/referências
+- QUEBRADO (corrigido): knowledge/selector.md referenciava `../protocols/background-jobs.md` (path errado; existe em knowledge/protocols/background-jobs.md).
+- QUEBRADO (corrigido): knowledge/selector.md referenciava `docs/MCP-INTELLIGENCE-ENGINE.md` como se existisse no env/config; arquivo só existe no fork Makai_coder (`docs/MCP-INTELLIGENCE-ENGINE.md`). Ajustado para apontar `mcp-intelligence-uso.md` e citar fork.
+- QUEBRADO (corrigido): knowledge/INDEX-RUSSO.md referenciava `knowledge/makai/bootstrap.md` e `knowledge/cicd/release.md` (inexistentes). Ajustado para `knowledge/selector.md` + `knowledge/agents/permissions.md` e `knowledge/cicd/github-actions.md`.
+- ACHADO PRÉ-EXISTENTE (não corrigido em massa): knowledge/INDEX.md contém ~200+ referências em formato de nome solto (ex.: `creative-engine.md`) enquanto arquivos reais estão em subpastas (ex.: `creative-engine/creative-engine.md`). O índice é legível por seção humana, mas não é resolvível por caminho automático. Requer normalização de paths (refactor maior, risco de churn).
+- OK: referências de knowledge/research/INDEX.md, selector (após correção), e novos arquivos adicionados existem.
+
+2) Instruções contraditórias
+- Sem contradição direta encontrada entre AGENTS.md (STOP/anti-loop/verificação) e protocolos. Há tensão intencional: "STOP obrigatório" (quando concluído) vs "anti-loop/never stop por erro recuperável" — complementares, não contraditórias.
+- Contrato UNRESTRICTED-LAB coexiste com MAKAI-CORE; escopos diferentes (segurança/pesquisa vs qualidade de execução). Sem conflito factual.
+
+3) Índices e manifests
+- OK: packages/cli/assets/manifest.json v8 válido; todos paths listados existem (verificação scriptada).
+- OK: manifest unrestricted agora cobre dirs agents/commands/knowledge/plugins + AGENTS.md (corrige risco de MD novo fora do bootstrap/build).
+- ATENÇÃO: INDEX.md grande com refs não normalizadas (ver item 1).
+
+4) Comparação com versões oficiais
+- OpenCode docs (agents): formato markdown/frontmatter+body, modos, merge/permissions compatíveis com uso Makai. Não exige campos proprietários. OK.
+- FerroxLabs/agents-md (MIT): padrões úteis incorporados seletivamente (no fabrication, disagree on wrong premise, verify/report, root cause, stop after 2 failed corrections, self-improvement). Rejeitado: AGENTS monolítico, menus de recusa, symlinks forçados.
+- cskwork/coding-agent-rules (MIT): incorporados theory-first/surgical/root-cause/verify/options/reuse; rejeitado changelog obrigatório e delegação forçada sem mecanismo runtime.
+- boscorat/opencode-config (MIT): schema/compatibilidade usados como checklist; sem cópia cega.
+
+5) Prompts desatualizados
+- INDEX-RUSSO desatualizado (refs quebradas) corrigido.
+- Selector desatualizado (paths quebrados) corrigido.
+- AGENTS.md reforçado com regras de evidência/qualidade (mudança desta tarefa).
+
+6) Histórico/integridade
+- prompts-ajustes-agente-ia: histórico íntegro; commit d6d4cb0 (correção de rota + melhorias) pushado em main.
+- fork local Makai_coder: commit 644feb4 (amendado, local) contém sync + manifest v8 + docs; working tree ainda tem mudanças pré-existentes não minhas (docs/CONFIG-MAP.md, docs/INDEX.md, docs/MCP-SISTEMA.md, AGENTS.md raiz, docs/MCP-BACKUP-ROLLBACK.md untracked, plugin opencode-runtime-fallback.broken-20261210-193327/ untracked, deleções pré-existentes mcp-python-setup.ps1 e scripts/package-mcp-packs.sh).
+
+## Prompt 2 — Auditor de implementação e conformidade do Makai
+
+1) Implementação vs original / contratos
+- Manifest/bootstrap coerentes: build.ts copia assets/unrestricted inteiro; bootstrap installConfigPack copia dirs/files do manifest; verifyComponent checa presença. Mudança v8 alinha manifest ao payload real. OK.
+
+2) Testes executados (evidência)
+- `cd packages/cli && bun test src/bootstrap.test.ts` => 3 pass, 0 fail, 4 expect() calls (bun v1.4.5).
+- `python3` verificação manifest paths => OK all manifest paths exist (v8, 9 agents, 17 commands, 48 knowledge dirs).
+
+3) Regressões/incompatibilidades
+- Sem regressão detectada no escopo bootstrap/manifest.
+- Lint/pre-push do fork falha em item pré-existente não relacionado (`packages/gui-plugins/README.md` vs source) — não causado por esta mudança.
+- Não executei suíte completa do monorepo/build total por custo/escopo; validação focada no que foi alterado.
+
+4) Banco/persistência/integrações
+- Não aplicável ao patch (docs/manifest/knowledge). Não testado.
+
+## Avaliação das melhorias implementadas
+- Úteis: SIM (baixo risco, alto valor).
+  - Regras de qualidade em AGENTS.md reduzem falhas típicas de agente pequeno/gratuito: fabricar resultado, insistir no mesmo erro, patch sintoma, não reportar verificação.
+  - Manifest v8 elimina classe real de bug (MD/agent/command novo não embarcado).
+  - Registro de adoção evita retrabalho e mostra o que foi rejeitado por incompatibilidade.
+- Limites: sem prova multi-modelo automatizada; INDEX.md global ainda precisa normalização de paths (dívida pré-existente).

@@ -34,9 +34,9 @@ Task-based loading rules. Load the minimum useful set for the task, never everyt
 - Protocolo de resiliência e MCP contextual são sempre aplicáveis a tarefas com ferramentas.
 - Ao recompactar a conversa, reavalie: manter | atualizar | retirar knowledge e MCPs ativos.
 
-- Se pedido envolver MCP router/seleção dinâmica/ferramentas MCP/contexto: ler docs/MCP-INTELLIGENCE-ENGINE.md e packages/core/src/mcp/intelligence.ts + packages/core/src/tool/plugin/mcp-router.ts.
+- Se pedido envolver MCP router/seleção dinâmica/ferramentas MCP/contexto: ler `mcp-intelligence-uso.md`; no fork Makai_coder, ver também `docs/MCP-INTELLIGENCE-ENGINE.md` e `packages/core/src/mcp/intelligence.ts` + `packages/core/src/tool/plugin/mcp-router.ts`.
 
-- MCP/router/seleção de ferramentas/muitos MCPs: `mcp-intelligence-uso.md` + `docs/MCP-INTELLIGENCE-ENGINE.md` (use mcp_search_tools -> mcp_get_tool_details -> mcp_call_tool; não dumpar schemas).
+- MCP/router/seleção de ferramentas/muitos MCPs: `mcp-intelligence-uso.md` (use mcp_search_tools -> mcp_get_tool_details -> mcp_call_tool; não dumpar schemas).
 
 
 ## Creative Engine / Wallpaper / Fundo animado / Efeitos visuais
@@ -63,7 +63,7 @@ Task-based loading rules. Load the minimum useful set for the task, never everyt
 ## Agentes / Tools / MCP / Continuidade
 - `agents/INDEX.md`
 - `agents/architecture.md`, `agents/tool-registry.md`, `agents/permissions.md`, `agents/context-management.md`, `agents/session-continuity.md`
-- `../protocols/background-jobs.md` (execução longa em background + retomada automática)
+- `protocols/background-jobs.md` (execução longa em background + retomada automática)
 
 ## UI / Glass / Terminal / Electron
 - `ui/INDEX.md`
