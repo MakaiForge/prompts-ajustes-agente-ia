@@ -147,6 +147,8 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           description: "Show local git/config knowledge status (read-only)",
           params: {
             cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
+            log: Flag.Boolean("log").pipe(Flag.withDescription("Include recent git log (read-only)"), Flag.withDefault(false)),
+            diff: Flag.Boolean("diff").pipe(Flag.withDescription("Include git diff --stat (read-only)"), Flag.withDefault(false)),
           },
         }),
       ],

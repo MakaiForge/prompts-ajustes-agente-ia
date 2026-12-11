@@ -59,8 +59,8 @@ Fonte oficial de verdade para implementação incremental do Makai (Bootstrap, R
 ## FASE 4 — Agent Lab: Git local
 | ID | Descrição | Estado | Prioridade | Dependências | Arquivos | Implementação | Testes obrigatórios | Critérios de aceitação | Evidências | Pendências | Commit |
 |---|---|---|---:|---|---|---|---|---|---|---|---|
-| LAB-001 | Definir modelo de estado Agent Lab local | TESTING | P1 | FASE1 | `packages/cli/src/commands/handlers/agent-lab/status.ts` (mínimo) | repo path, branch, dirty, remotes, knowledge presence (read-only) | smoke CLI | estado real exibido | `makai agent-lab status` ok (2026-12-11) | extrair serviço tipado compartilhado | working tree |
-| GIT-001 | Serviço Git local tipado (status/branch/log/diff) | IN_PROGRESS | P1 | LAB-001 | service + CLI | status/branch/head/remotes/dirty read-only; falta log/diff/serviço separado | repo fixture local | leitura correta | smoke local ok | falta log/diff/JSON schema/serviço compartilhado | working tree |
+| LAB-001 | Definir modelo de estado Agent Lab local | TESTING | P1 | FASE1 | `packages/cli/src/services/agent-lab.ts` | repo path, branch, dirty, remotes, knowledge presence (read-only) | smoke CLI | estado real exibido | `makai agent-lab status --log --diff` ok (2026-12-11) | formalizar schema JSON/IPC | working tree |
+| GIT-001 | Serviço Git local tipado (status/branch/log/diff) | TESTING | P1 | LAB-001 | `services/agent-lab.ts` + handler CLI | status/branch/head/remotes/dirty/log/diff-stat read-only | repo fixture local | leitura correta | smoke local ok com `--log --diff` | falta JSON output, fetch/pull seguros (próx. fases) | working tree |
 | GIT-002 | Operações Git locais seguras (init/branch/commit) | TODO | P2 | GIT-001 | service + CLI | confirmação para destrutivas | testes repo temp | sem sobrescrever alterações | - | - | - |
 | GIT-003 | Proteção contra dirty/conflicts | TODO | P1 | GIT-001 | service | bloquear operações perigosas | testes dirty/conflict | erros claros | - | - | - |
 

@@ -92,3 +92,10 @@
 - Teste:
   - `bun run src/index.ts agent-lab status` => mostrou repo/branch/head/dirty/remotes/knowledge reais.
 - Limitações: sem serviço compartilhado separado, sem log/diff, sem UI/IPC, sem operações de escrita.
+
+## 2026-12-11 — GIT-001 serviço read-only + log/diff
+- Alterações:
+  - `packages/cli/src/services/agent-lab.ts`: serviço read-only (status/log/diff-stat).
+  - `agent-lab status`: flags `--log --diff`, usa serviço compartilhado.
+- Teste: `bun run src/index.ts agent-lab status --cwd <repo> --log --diff` OK.
+- Limitação: read-only; sem JSON; sem fetch/pull/push.
