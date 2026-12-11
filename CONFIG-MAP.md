@@ -27,3 +27,6 @@
 ## Regras
 - 2API só sobe quando o chat abre e para ao fechar o Makai (sem systemd).
 - Não coloque segredos em arquivos versionados; `connection.json` é local.
+
+## Correções
+- **2026-12-11 — MCP gerenciado não encontrado (`/mcps/...`)**: o loader resolve `{env:MAKAICODE_DATA_DIR}`/`{env:MAKAICODE_CONFIG_DIR}`/`{env:HOME}` para o default XDG quando a variável não está no processo; launchers do bundle opencode2api exportam as variáveis; `~/.config/environment.d/makai.conf` cobre a sessão. Detalhes: `docs/CORRECAO-MCP-ENV-2026-12-11.md` (fork: commit `e616171`).
