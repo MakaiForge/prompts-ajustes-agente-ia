@@ -134,6 +134,9 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         }),
         Spec.make("status", {
           description: "Show bootstrap/component state",
+          params: {
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
         }),
         Spec.make("python", {
           description: "Prepare/verify MCP Python 3.10 runtime (uv-managed, no system Python)",

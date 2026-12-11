@@ -130,3 +130,7 @@
   - `check <file> --current 3.10.22` => `comparison:0`, `updateAvailable:false`.
   - `check` sem fonte => mensagem clara + exit code 1.
 - Limitação: fetch https real não testado (sem endpoint); sem assinatura/verificação de origem.
+
+## 2026-12-11 — Contrato JSON bootstrap status
+- `makai bootstrap status --json` retorna estado estruturado (state/progress/resources/pythonRuntime) para consumo futuro por IPC/UI.
+- Testes: `--json` OK (campos presentes); saída texto inalterada.
