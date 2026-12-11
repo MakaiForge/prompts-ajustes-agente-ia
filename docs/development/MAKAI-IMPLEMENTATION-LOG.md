@@ -104,3 +104,9 @@
 - Criados `docs/development/schemas/makai-release-manifest.schema.json` e exemplo.
 - Validação: JSON parse + checks básicos obrigatórios OK (python stdlib). `jsonschema` não instalado no ambiente para validação completa.
 - Escopo: apenas contrato/documentação; sem download/install engine.
+
+## 2026-12-11 — GIT-003 detecção dirty/conflicts/upstream
+- `services/agent-lab.ts`: adiciona `conflicts`, `upstream`, `ahead/behind`.
+- `agent-lab status`: exibe conflitos/upstream/ahead-behind.
+- Teste: `--json` mostrou `conflicts: []`, `dirtyCount`, sem upstream (repo local sem remote).
+- Falta: aplicar guards em operações de escrita (ainda não implementadas).

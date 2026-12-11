@@ -24,9 +24,13 @@ export default Runtime.handler(
       lines.push(`branch ${s.branch ?? "(detached/unknown)"}`)
       lines.push(`head ${s.head ?? "unknown"}`)
       lines.push(`origin ${s.origin ?? "missing"}`)
+      lines.push(`upstream ${s.upstream ?? "missing"}`)
+      if (s.ahead !== undefined || s.behind !== undefined) lines.push(`ahead_behind ${s.ahead ?? 0} ${s.behind ?? 0}`)
       lines.push(`dirty ${s.dirtyCount}`)
+      lines.push(`conflicts ${s.conflicts.length}`)
       if (s.remotes.length) for (const line of s.remotes.slice(0, 10)) lines.push(`remote ${line}`)
       else lines.push("remote none")
+      if (s.conflicts.length) for (const line of s.conflicts.slice(0, 20)) lines.push(`conflict ${line}`)
     }
     lines.push(`knowledge_dir ${s.knowledge.exists ? "ok" : "missing"} ${s.knowledge.dir}`)
     lines.push(`knowledge_index ${s.knowledge.index ? "ok" : "missing"}`)

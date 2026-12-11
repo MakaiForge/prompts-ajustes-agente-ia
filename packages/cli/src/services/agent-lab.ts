@@ -7,9 +7,13 @@ export type AgentLabStatus = {
   branch?: string
   head?: string
   origin?: string
+  upstream?: string
+  ahead?: number
+  behind?: number
   remotes: string[]
   dirtyCount: number
   changes: string[]
+  conflicts: string[]
   knowledge: { dir: string; exists: boolean; index: boolean; selector: boolean; agentsMd: boolean }
 }
 
@@ -27,6 +31,7 @@ export function getAgentLabStatus(cwd = process.cwd()): AgentLabStatus {
     remotes: [],
     dirtyCount: 0,
     changes: [],
+    conflicts: [],
     knowledge: {
       dir: knowledge,
       exists: existsSync(knowledge),
@@ -42,16 +47,25 @@ export function getAgentLabStatus(cwd = process.cwd()): AgentLabStatus {
   const origin = git(cwd, ["remote", "get-url", "origin"])
   const remotes = git(cwd, ["remote", "-v"])
   const status = git(cwd, ["status", "--short"])
+  const conflicts = git(cwd, ["diff", "--name-only", "--diff-filter=U"])
+  const upstream = git(cwd, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"])
+  const aheadBehind = git(cwd, ["rev-list", "--left-right", "--count", "@{upstream}...HEAD"])
   const changes = status.out ? status.out.split(/\n/).filter(Boolean) : []
+  const conflictFiles = conflicts.out ? conflicts.out.split(/\n/).filter(Boolean) : []
+  const ab = aheadBehind.code === 0 ? aheadBehind.out.split(/\s+/).map((n) => Number(n)) : []
   return {
     ...base,
     isGitRepo: true,
     branch: branch.out || undefined,
     head: head.out || undefined,
     origin: origin.code === 0 ? origin.out : undefined,
+    upstream: upstream.code === 0 ? upstream.out : undefined,
+    behind: Number.isFinite(ab[0]) ? ab[0] : undefined,
+    ahead: Number.isFinite(ab[1]) ? ab[1] : undefined,
     remotes: remotes.out ? remotes.out.split(/\n/).filter(Boolean).slice(0, 20) : [],
     dirtyCount: changes.length,
     changes: changes.slice(0, 50),
+    conflicts: conflictFiles.slice(0, 50),
   }
 }
 
