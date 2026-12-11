@@ -67,6 +67,13 @@ export function validateReleaseManifestFile(file: string) {
   return validateReleaseManifest(raw)
 }
 
+export async function fetchReleaseManifest(url: string, timeoutMs = 10000) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { accept: "application/json" } })
+  if (!res.ok) throw new Error(`manifest fetch failed: HTTP ${res.status}`)
+  const raw = (await res.json()) as unknown
+  return validateReleaseManifest(raw)
+}
+
 export function selectCompatibleArtifact(manifest: ReleaseManifest, os: ReleaseArtifact["os"], arch: ReleaseArtifact["arch"]) {
   return manifest.artifacts.find((a) => a.os === os && a.arch === arch) ?? null
 }

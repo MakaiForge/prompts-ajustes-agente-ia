@@ -121,3 +121,12 @@
 - `makai update-center check <file> --current --os --arch` (read-only).
 - Teste: exemplo dev => updateAvailable true, artifact compatível linux/x64.
 - Falta: fetch remoto, canais, assinatura, política MAKAI_UPDATE_URL.
+
+## 2026-12-11 — UPD-002 fonte URL/file/env (read-only)
+- `update-center check`: aceita arquivo posicional opcional, `--url` (file:// ou https://) ou `MAKAI_UPDATE_MANIFEST_URL`; sem download/install.
+- `release-manifest.ts`: `fetchReleaseManifest(url, timeout)`.
+- Testes:
+  - `check --url file://...example.json --current 0.0.0-dev --os linux --arch x64` => `updateAvailable:true`.
+  - `check <file> --current 3.10.22` => `comparison:0`, `updateAvailable:false`.
+  - `check` sem fonte => mensagem clara + exit code 1.
+- Limitação: fetch https real não testado (sem endpoint); sem assinatura/verificação de origem.

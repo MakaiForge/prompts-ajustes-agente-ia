@@ -164,9 +164,10 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           },
         }),
         Spec.make("check", {
-          description: "Check local manifest against current version/os/arch (read-only; no download)",
+          description: "Check manifest against current version/os/arch (read-only; no install)",
           params: {
-            file: Argument.String("file").pipe(Argument.withDescription("Path to manifest JSON")),
+            file: Argument.String("file").pipe(Argument.withDescription("Path to manifest JSON"), Argument.optional),
+            url: Flag.String("url").pipe(Flag.withDescription("Manifest URL (https/file). If omitted, uses MAKAI_UPDATE_MANIFEST_URL when set"), Flag.optional),
             current: Flag.String("current").pipe(Flag.withDescription("Current version (default: OPENCODE_VERSION)"), Flag.optional),
             os: Flag.Literals("os", ["linux", "windows", "macos"] as const).pipe(Flag.withDescription("Target OS"), Flag.optional),
             arch: Flag.Literals("arch", ["x64", "arm64"] as const).pipe(Flag.withDescription("Target arch"), Flag.optional),
