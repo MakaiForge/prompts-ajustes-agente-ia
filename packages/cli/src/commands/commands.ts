@@ -164,6 +164,15 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             checkout: Flag.Boolean("checkout").pipe(Flag.withDescription("Checkout the new branch after creation"), Flag.withDefault(false)),
           },
         }),
+        Spec.make("commit", {
+          description: "Create a local git commit (requires --confirm; no push; no amend)",
+          params: {
+            message: Argument.String("message").pipe(Argument.withDescription("Commit message")),
+            cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm local write operation"), Flag.withDefault(false)),
+            all: Flag.Boolean("all").pipe(Flag.withDescription("Stage tracked modified/deleted files (-a); explicit opt-in"), Flag.withDefault(false)),
+          },
+        }),
       ],
     }),
     Spec.make("update-center", {

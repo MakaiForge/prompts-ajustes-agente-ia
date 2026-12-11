@@ -145,3 +145,8 @@
 - `makai agent-lab branch-create <name> --confirm [--cwd] [--checkout]` (sem push/remote).
 - Testes (repo temp /tmp): sem `--confirm` => erro; com `--confirm` => branch criada; nome inválido => erro; repo com conflito => bloqueado.
 - Limitações: sem commit/init; dirty não bloqueia criação de branch (apenas conflito).
+
+## 2026-12-11 — GIT-002 commit local seguro (mínimo)
+- `services/agent-lab.ts`: `commitLocal()` (confirm obrigatório, mensagem obrigatória, bloqueia conflitos, bloqueia sem staged salvo --all explícito).
+- `makai agent-lab commit <message> --confirm [--all] [--cwd]` (sem push/amend).
+- Testes (repo temp /tmp): sem confirm bloqueado; commit staged ok; mensagem vazia bloqueada; sem staged bloqueado; --all explícito ok.

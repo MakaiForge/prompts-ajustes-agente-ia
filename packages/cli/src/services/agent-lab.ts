@@ -110,3 +110,24 @@ export function createLocalBranch(cwd: string, name: string, opts: { confirm: bo
   if (r.code !== 0) return { ok: false, message: "falha ao criar branch", stdout: r.out, stderr: r.err }
   return { ok: true, message: `branch criada: ${name}`, stdout: r.out, stderr: r.err }
 }
+
+export function commitLocal(cwd: string, message: string, opts: { confirm: boolean; all?: boolean }): AgentLabWriteResult {
+  if (!opts.confirm) return { ok: false, message: "confirmação obrigatória: passe --confirm" }
+  const msg = message.trim()
+  if (!msg) return { ok: false, message: "mensagem de commit obrigatória" }
+  if (msg.startsWith("-")) return { ok: false, message: "mensagem de commit inválida" }
+  const s = getAgentLabStatus(cwd)
+  if (!s.isGitRepo) return { ok: false, message: "não é repositório git" }
+  if (s.conflicts.length > 0) return { ok: false, message: "conflitos presentes; resolva antes de commitar" }
+  if (!opts.all) {
+    const staged = git(cwd, ["diff", "--cached", "--name-only"])
+    if (staged.code !== 0) return { ok: false, message: "falha ao verificar staged", stderr: staged.err }
+    if (!staged.out.trim()) return { ok: false, message: "nada staged para commit (use --all explicitamente se desejar)" }
+  } else {
+    if (s.dirtyCount === 0) return { ok: false, message: "nenhuma alteração para commit" }
+  }
+  const args = opts.all ? ["commit", "-am", msg] : ["commit", "-m", msg]
+  const r = git(cwd, args)
+  if (r.code !== 0) return { ok: false, message: "falha ao criar commit", stdout: r.out, stderr: r.err }
+  return { ok: true, message: "commit criado", stdout: r.out, stderr: r.err }
+}
