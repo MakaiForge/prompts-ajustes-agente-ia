@@ -26,6 +26,7 @@ Status: **ABERTO** (não concluído). Registrar e continuar nas próximas builds
 - [ ] Recovery seguro: retry só antes de stream ao cliente; sem repetir tool side-effects; sem reiniciar resposta do zero após conteúdo enviado.
 - [ ] Expor comandos/ações no chat/UI (com confirmação quando perigoso): `/2api status/diagnose/stats/logs/errors/models/routes/keys/sessions/reload/restart/reconnect/test/test-model`, `/sessions refresh/diagnose/active/cancel` (mapear para comandos/API reais existentes; não shell arbitrário).
 - [ ] Integrar TUI/CMD com o mesmo diagnóstico/recovery (mensagem clara + comando de recover).
+- [ ] Normalizar `tool_result.output` (string ou array de blocos válidos) na montagem do request 2API (`internal/protocol/content.go`, `internal/protocol/request.go`) — evita 400 `input/N/output: must be string|array|anyOf`; ver `BUGS-AGENTE-LOOP-TOOLREPAIR-2026-12-11.md`.
 
 ### Build/validação
 - [ ] Rebuild Windows CLI+desktop após mudanças de diagnose/recover/popup.

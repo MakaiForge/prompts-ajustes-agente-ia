@@ -115,6 +115,40 @@ it.effect("runs a call to another harness's tool name as the matching Code Mode 
   }),
 )
 
+it.effect("guides a shell call that passes Code Mode's code instead of command", () =>
+  Effect.gen(function* () {
+    const plugins = yield* Plugin.Service
+    const registry = yield* Tool.Service
+    const executed: unknown[] = []
+    yield* plugins.activate([
+      { ...ToolInputRepairPlugin.Plugin, revision: "1" },
+      {
+        id: "shell-guard-tool",
+        revision: "1",
+        effect: (ctx) =>
+          ctx.tool.transform((draft) =>
+            draft.add({
+              name: "shell",
+              description: "Shell",
+              input: Schema.Struct({ command: Schema.String }),
+              execute: (input) => Effect.sync(() => executed.push(input)).pipe(Effect.as({ content: "done" })),
+            }),
+          ),
+      },
+    ])
+    const snapshot = yield* registry.snapshot()
+    const error = yield* snapshot
+      .execute({
+        ...identity,
+        call: { type: "tool-call", id: "call-shell-code", name: "shell", input: { code: "await search({})" } },
+      })
+      .pipe(Effect.flip)
+    expect(error.message).toContain('shell exige { "command": string }')
+    expect(error.message).toContain("execute")
+    expect(executed).toEqual([])
+  }),
+)
+
 it.effect("runs a call to another harness's tool name as the matching tool and says so", () =>
   Effect.gen(function* () {
     const plugins = yield* Plugin.Service

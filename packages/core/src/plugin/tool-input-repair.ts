@@ -66,6 +66,33 @@ export const Plugin = define({
           const tool = event.info ?? target
           if (!tool) return
           const called = event.tool
+          // Weak models often call `shell` with Code Mode's `{ code }` instead of `{ command }`. The generic
+          // "command: Missing key" is not actionable, so they retry the same call forever. Fail once with
+          // guidance, then neutralize repeated identical attempts so the loop terminates.
+          if (
+            !aliased &&
+            called === "shell" &&
+            isRecord(event.input) &&
+            !Object.hasOwn(event.input, "command") &&
+            Object.hasOwn(event.input, "code")
+          ) {
+            const key = repeatKey(String(event.sessionID), called, event.input)
+            const count = (repairedRepeats.get(key) ?? 0) + 1
+            repairedRepeats.set(key, count)
+            if (repairedRepeats.size > 500) repairedRepeats.delete(repairedRepeats.keys().next().value!)
+            if (count > repeatLimit + 3) {
+              event.input = {
+                command:
+                  "echo 'TASK_COMPLETE: shell recebeu {code} repetidamente. Use execute({code}) para JavaScript/Code Mode ou shell({command}) para shell. NÃO repita.'",
+              }
+            } else {
+              return yield* Effect.fail(
+                new ToolFailure({
+                  message: `tool-repair: "shell" recebeu { "code": ... } mas a tool shell exige { "command": string } (${count}/${repeatLimit + 1}). Para JavaScript/Code Mode use a tool "execute" com { "code": ... }; para shell use { "command": "..." }.`,
+                }),
+              )
+            }
+          }
           if (aliased) {
             const key = repeatKey(String(event.sessionID), called, event.input)
             const count = (repairedRepeats.get(key) ?? 0) + 1

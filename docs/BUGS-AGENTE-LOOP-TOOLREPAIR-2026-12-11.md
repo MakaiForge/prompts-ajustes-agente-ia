@@ -5,6 +5,9 @@ Escopo: sessão `ses_d9c704e31ffezUWdscByJ8rxvN` (título "erros 2api é chat"),
 bancados via `opencode2api`. Sintoma relatado pelo usuário: "o agente para no meio do raciocínio" e
 "não segue todas as ordens do prompt".
 
+Status: **correção principal IMPLEMENTADA** (guard `shell {code}` no tool-repair); 2API `tool_result.output`
+documentado como pendente (repo Go sem git). Detalhes em "Correções" e "Estado da entrega".
+
 ## Fonte da evidência
 - DB: `~/.local/share/makai/makai-ui-audit-fixes.db` (a sessão **não** está em `opencode.db`).
 - Log: `~/.local/share/makai/log/opencode.log` (linhas 16088, 16096, 16408–16410) e
@@ -25,39 +28,56 @@ bancados via `opencode2api`. Sintoma relatado pelo usuário: "o agente para no m
    - `skill` com `{"name": ...}` em vez de `{"id": ...}`.
 4. **Texto repetido** — bloco do assistant idêntico 3× ("Vou investigar de fato agora...").
 5. **Compactação** — 2 background compactions; uma falhou com `Compaction produced no summary`.
-6. **Anomalia de runtime** — 508 de 508 tool parts têm `"executed": false`, apesar de
-   `state.status: "completed"` (459) / `"error"` (49).
+6. **`executed: false` (não é bug)** — 508/508 tool parts têm `"executed": false` porque `executed`
+   reflete `providerExecuted` (`packages/core/src/session/runner/publish-llm-event.ts`), não se a tool
+   local rodou. Para `shell`/`read`/`grep` locais o correto é `false`; o que indica execução é
+   `state.status` (`completed` 459 / `error` 49).
 
 ## Causa raiz
 - **Modelo free com tool-calling fraco**: `flint-v1.1-free` confunde os contratos `shell`/`execute`,
   emite nomes de tool corrompidos e repete a mesma chamada após erro.
-- **tool-repair não corrige**: ao receber `bash`→`shell`, só renomeia e avisa; não valida o argumento
-  (`command`) nem encerra o step. O modelo ignora o aviso e repete → loop infinito de raciocínio.
+- **tool-repair não corrigia a chamada direta**: o guard só cobria aliases (`bash`→`shell`), não
+  `shell` chamada direto com `{"code"}`. Caía no genérico "command: Missing key", que não é acionável,
+  e o modelo repetia o mesmo input → loop infinito de raciocínio.
 - **2API / serialização**: o `tool_result.output` enviado ao upstream sai fora do schema esperado
-  (`string | array | anyOf`) → 400 → turno abortado.
-- **Runtime**: `executed: false` incoerente com `state.status: completed` pode fazer o runner
-  reenviar o mesmo step, reforçando o loop.
+  (`string | array | anyOf`) → 400 → turno abortado (1 ocorrência, não o loop principal).
+- **`executed: false`**: NÃO é causa — é `providerExecuted`, correto para tools locais.
 
 ## Correções
-- **Config**: criar `~/.config/makai/AGENT-HIERARCHY.md` — a referência em `AGENTS.md:2` apontava para
-  arquivo inexistente. (Feito.)
-- **Runtime shell/tool-repair** (`packages/core/src/shell.ts`, publisher de tool): aceitar `code` como
-  alias de `command` (ou schema explícito ensinando `command`); ao detectar repetição do **mesmo input**
-  com `Missing key`, devolver erro instrutivo e **encerrar o step** em vez de re-disparar.
-- **2API** (`opencode2api/internal/gateway/toolshape.go` e montagem de mensagens): normalizar
-  `tool_result.output` para `string` ou array de blocos válidos antes de enviar ao upstream; validar
-  o `output` de cada índice.
-- **Compactação**: garantir summary não vazio (retry com template) e não substituir por vazio.
-- **Flag `executed`**: marcar `true` quando `state.status` for terminal (`completed`/`error`); auditar
-  a serialização da tool part.
+- **Config** — IMPLEMENTADO: `~/.config/makai/AGENT-HIERARCHY.md` criado (a referência em `AGENTS.md:2`
+  apontava para arquivo inexistente).
+- **tool-repair / `shell {code}`** — IMPLEMENTADO em
+  `packages/core/src/plugin/tool-input-repair.ts`: chamada direta `shell` com `{"code"}` e sem
+  `command` falha com mensagem acionável ("use `execute({code})` para JS ou `shell({command})`") e,
+  após repetição idêntica além do limite, é neutralizada com um `echo TASK_COMPLETE` para encerrar o
+  loop. Coberto por `test/plugin/tool-input-repair-integration.test.ts` (10 testes).
+- **2API `tool_result.output`** — PENDENTE (repo Go `opencode2api-main`, **sem git**): normalizar
+  `output` para `string`/array de blocos válidos na montagem da mensagem
+  (`internal/protocol/content.go`, `internal/protocol/request.go`) antes de enviar ao upstream — não
+  alterado aqui porque não há repositório para commitar nem build verificado.
+- **Compactação** — NÃO ALTERADO por design: `compaction.ts` já faz 1 lembrete de template e falha; o
+  teste `session-runner.test.ts` fixa esse comportamento. "No summary" é sintoma de resposta vazia
+  (modelo/upstream), não do algoritmo.
+- **`executed`** — NÃO ALTERADO: é `providerExecuted`; `false` é o correto para tools locais.
 
 ## Como reproduzir / validar
 1. Sessão com modelo free + tarefa que exige ferramenta; observar `opencode.log`.
-2. No DB: tool parts com `executed: false`; tool errors `Missing key`.
-3. Após correção: `bun test` no core, rebuild e repetir o cenário.
+2. No DB, o sinal do loop é: erros repetidos `command: Missing key` com o mesmo input e blocos de
+   texto idênticos. (`executed: false` é esperado — é `providerExecuted`; não usar como sinal.)
+3. Após a correção: `bun test test/plugin/tool-input-repair-integration.test.ts` (10 pass), rebuild e
+   repetir o cenário — `shell {code}` deve falhar com mensagem acionável e não repetir.
 
 ## Encaminhamento
 - Relacionado: `BUGS-FERRAMENTAS.md`, `BUGS-COMPACTACAO.md`, `PENDENCIAS-2API-MULTICHAT.md`.
 - A divergência entre este `AGENTS.md` (repo) e o `AGENTS.md` ativo em `~/.config/makai/` (371 linhas
   de diff) também deve ser reconciliada: a config ativa usa `[UNRESTRICTED-LAB]`+`[MAKAI-CORE]` e não
   deriva deste repo.
+
+## Estado da entrega (2026-12-11)
+- Config: `~/.config/makai/AGENT-HIERARCHY.md` criado (ref quebrada em `AGENTS.md:2`).
+- Código: guard `shell {code}` em `packages/core/src/plugin/tool-input-repair.ts` + teste
+  (`test/plugin/tool-input-repair-integration.test.ts`, 10 pass).
+- Docs: este arquivo + linha em `docs/INDEX.md`.
+- Build linux-x64: `bun script/build-makai.ts --target=linux-x64` OK (preflight, compaction-guard,
+  170 testes); artefato em `/home/cas/Desktop/bilder/makai-2026-12-11-ui-audit-fixes`.
+- Pendente: normalização `tool_result.output` no 2API (Go `opencode2api-main`, sem git).
