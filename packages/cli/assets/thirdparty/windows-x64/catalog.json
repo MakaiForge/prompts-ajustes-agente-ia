@@ -18,7 +18,8 @@
         "ffmpeg.exe",
         "ffplay.exe",
         "ffprobe.exe"
-      ]
+      ],
+      "note": "BtbN GPL autobuild. SHA256 no catálogo."
     },
     {
       "id": "vlc",
@@ -26,7 +27,7 @@
       "required": false,
       "description": "VLC media player (áudio/vídeo no Windows) — download oficial",
       "url": "https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe",
-      "sha256": "RELEASE_FILL_REQUIRED",
+      "sha256": "9742689a50e96ddc04d80ceff046b28da2beefd617be18166f8c5e715ec60c59",
       "install": {
         "silent_args": [
           "/L=1033",
@@ -37,7 +38,8 @@
         "vlc.exe",
         "C:/Program Files/VideoLAN/VLC/vlc.exe",
         "C:/Program Files (x86)/VideoLAN/VLC/vlc.exe"
-      ]
+      ],
+      "note": "Instalador oficial VideoLAN (silent /L=1033 /S). SHA256 verificado localmente."
     },
     {
       "id": "python-3.10-embed",
@@ -45,19 +47,21 @@
       "required": false,
       "description": "Python 3.10.11 embeddable oficial (Windows x64) — base para runtime",
       "url": "https://www.python.org/ftp/python/3.10.11/python-3.10.11-embed-amd64.zip",
-      "sha256": "RELEASE_FILL_REQUIRED",
+      "sha256": "608619f8619075629c9c69f361352a0da6ed7e62f83a0e19c63e0ea32eb7629d",
       "archive": "zip",
-      "target": "python/embed-3.10.11"
+      "target": "python/embed-3.10.11",
+      "note": "Base oficial python.org; usada como origem do runtime/venv Windows."
     },
     {
       "id": "python-venv-mcp",
       "kind": "archive",
       "required": false,
-      "description": "Python 3.10 venv pré-pronto para MCPs (Windows x64) — publicar no release",
+      "description": "Runtime Python 3.10.11 Windows x64 (layout venv/Scripts, base embeddable)",
       "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/thirdparty-windows-x64/python310-venv-mcp-windows-x64.zip",
-      "sha256": "RELEASE_FILL_REQUIRED",
+      "sha256": "7c78702ae46509f1995138ffd750f461fc68701fe367b8aff6c33d70a43eb713",
       "archive": "zip",
-      "target": "mcps/mcp-python/venv"
+      "target": "mcps/mcp-python/venv",
+      "note": "Construído a partir do python-3.10.11 embeddable oficial. Contém Scripts/python.exe (3.10.11) verificado com wine; site-packages vazio (sem deps MCP pré-instaladas). Para venv MCP completo, executar windows-x64/build/build-python-venv-mcp.ps1 no Windows e republicar o zip."
     },
     {
       "id": "piper-windows",
@@ -65,9 +69,13 @@
       "required": false,
       "description": "Piper TTS (Windows x64) — rhasspy/piper 2023.11.14-2",
       "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip",
-      "sha256": "RELEASE_FILL_REQUIRED",
+      "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
       "archive": "zip",
-      "target": "tts/piper"
+      "target": "tts/piper",
+      "bins": [
+        "piper.exe"
+      ],
+      "note": "Piper 2023.11.14-2 (rhasspy). SHA256 verificado localmente."
     },
     {
       "id": "piper-voice-ptbr",
@@ -77,12 +85,12 @@
       "files": [
         {
           "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
-          "sha256": "RELEASE_FILL_REQUIRED",
+          "sha256": "75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc",
           "dest": "tts/pt_BR-faber-medium.onnx"
         },
         {
           "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json",
-          "sha256": "RELEASE_FILL_REQUIRED",
+          "sha256": "6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261",
           "dest": "tts/pt_BR-faber-medium.onnx.json"
         }
       ]
@@ -91,19 +99,19 @@
       "id": "whispercpp-windows",
       "kind": "file-list",
       "required": false,
-      "description": "whisper.cpp binário Windows x64 + modelo ggml-small (URLs oficiais; confirmar binário/sha no release)",
-      "note": "Binário: usar release oficial ggml-org/whisper.cpp (whisper-bin-x64.zip). Modelo: ggml-small.bin no HuggingFace ggerganov/whisper.cpp.",
+      "description": "whisper.cpp binário Windows x64 + modelo ggml-small (release oficial v1.9.2)",
+      "note": "Binário ggml-org/whisper.cpp v1.9.2 (zip extrai em stt/Release/; binário principal: main.exe). Modelo ggml-small.bin no HuggingFace ggerganov/whisper.cpp. SHA256 verificado localmente.",
       "files": [
         {
-          "url": "https://github.com/ggerganov/whisper.cpp/releases/download/v1.7.4/whisper-bin-x64.zip",
-          "sha256": "RELEASE_FILL_REQUIRED",
+          "url": "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whisper-bin-x64.zip",
+          "sha256": "49dcc16de826f20bd53d44f947a1ae49dfa81f86cad67a64d80820cb192d674a",
           "dest": "downloads/whisper/whisper-bin-x64.zip",
           "unpack": "zip",
           "unpack_to": "stt"
         },
         {
           "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin",
-          "sha256": "RELEASE_FILL_REQUIRED",
+          "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
           "dest": "stt/ggml-small.bin"
         }
       ]

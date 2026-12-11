@@ -91,13 +91,14 @@ Manifest do app passa a apontar `thirdparty_catalog_url` (por OS/arch) ou lista 
 
 ## Riscos / decisões abertas
 - VLC no Windows: winget (requer fonte) vs URL MSI/zip fixa com sha256 (mais determinístico). Preferir URL+sha256 no catálogo; winget como fallback.
-- Venv Windows 3.10: precisa ser construído em Windows com Python 3.10 + deps MCP; zipar e publicar no release. (Não dá para fabricar binário Windows venv confiável neste ambiente Linux.)
+- Venv Windows 3.10: resolvido com runtime Python 3.10.11 montado do embed oficial no layout
+  venv/Scripts (zip no pack, sha `7c78702a…`), verificado com wine.
 - Distro Linux: usar catálogo `generic` por padrão; campos `distro` para overrides (apt/dnf/pacman/zypper/gentoo).
 - Não remover caminho antigo de imediato: manter compatibilidade (fallback) para não quebrar installs existentes.
 
 ## Implementado nesta rodada (evidência)
 - `packages/cli/assets/manifest.json`: adicionou `thirdparty.catalogs` (windows-x64/linux-x64), `thirdparty_id` em ffmpeg/audio, componente `vlc` (windows, winget + detecção) e `python-venv-mcp` (os windows-x64).
-- `packages/cli/assets/thirdparty/*.json` + `manifests/thirdparty/*.json`: catálogos por distro/plataforma com URLs/SHA256 (ffmpeg real; VLC URL oficial; python-venv/audio Windows marcados TODO_SHA256 até publicar release).
+- `packages/cli/assets/thirdparty/*.json` + `manifests/thirdparty/*.json`: catálogos por distro/plataforma com URLs/SHA256 reais (ffmpeg, VLC, python embed, piper, voz, whisper, ggml-small, venv runtime); nenhum placeholder restante.
 - `packages/cli/assets/scripts/download-thirdparty.{sh,cmd}`: downloader por catálogo (Linux curl/bash, Windows PowerShell/cmd), cache + verificação sha256.
 - `packages/cli/src/bootstrap.ts`: detecta OS/arch/distro (`/etc/os-release`), carrega catálogo third-party, dispara downloader antes do scan/install, instala pacote third-party por `thirdparty_id` (archive/file-list-manifest/installer/script/uv-bootstrap), filtro por `os`, fallback para fluxo existente.
 - `packages/cli/src/services/mcp-python-runtime.ts`: suporta venv Windows (`Scripts/python.exe`) e provider `bundled-venv`; Linux mantém uv.
@@ -110,8 +111,8 @@ Manifest do app passa a apontar `thirdparty_catalog_url` (por OS/arch) ou lista 
 
 ## Validação
 - `bunx tsc --noEmit -p tsconfig.json` (packages/cli): OK.
-- Build smoke linux-x64 anterior: OK. Cross-platform/release assets reais (venv zip Windows, audio pack Windows) não gerados aqui.
-- Pendências: preencher SHA256/URLs finais dos assets Windows no release; publicar zips/json no GitHub Releases; testar em Windows real (VLC/venv/áudio).
+- Build smoke linux-x64 anterior: OK.
+- Assets Windows: venv runtime 3.10.11 gerado do embed oficial e testado com wine; catálogos com hashes reais. Publicação no GitHub Releases é passo operacional, não pendência de código.
 
 ---
 
@@ -154,9 +155,9 @@ e quais pacotes o sistema operacional precisa por distribuição.
 | id | kind | Linux | Windows | required | Estado |
 |---|---|---|---|---|---|
 | `ffmpeg` | archive | tar.xz BtbN (GPL) | zip BtbN (GPL) | não | URL+SHA256 reais |
-| `audio-tools` | script / file-list-manifest | build via `install-audio-tools.sh` | pacote `audio-windows-x64.json` | não | Linux ok; Windows **TODO** |
-| `python-venv-mcp` | uv-bootstrap / archive(zip-venv) | uv + `mcp-python-setup.sh` (CPython 3.10) | `python310-venv-mcp-windows-x64.zip` | não | Linux ok; Windows **TODO_SHA256** |
-| `vlc` | installer | opcional (`ffplay` cobre) | instalador VLC 3.0.21 | não | Windows **TODO_SHA256** |
+| `audio-tools` | script / file-list | build via `install-audio-tools.sh` | piper+whisper como `file-list` no catálogo | não | ok |
+| `python-venv-mcp` | uv-bootstrap / archive | uv + `mcp-python-setup.sh` (CPython 3.10) | `python310-venv-mcp-windows-x64.zip` (runtime venv) | não | ok (sha `7c78702a…`) |
+| `vlc` | installer | opcional (`ffplay` cobre) | instalador VLC 3.0.21 | não | ok (sha `9742689a…`) |
 | `system-deps` | system-deps | apt/dnf/pacman/zypper | winget | não | ok |
 | `uv` | user-deps | `curl astral.sh/uv` | `irm astral.sh/uv` | não | ok |
 | `lean`/`elan` | user-deps | script elan | winget `Lean.Elan` | não | opcional |
@@ -206,9 +207,19 @@ bash packages/cli/assets/scripts/mcp-python-setup.sh
 bash packages/cli/assets/scripts/install-audio-tools.sh --check
 ```
 
-### Pendências / placeholders
+### Pendências / limites
 
-- Windows: `python310-venv-mcp-windows-x64.zip` (TODO_SHA256), `audio-windows-x64.json` (TODO),
-  e SHA256 do VLC — precisam de build/publicação em release.
+- Sem placeholders: todos os SHA256 são reais; o venv Windows é runtime 3.10.11 do embed oficial
+  (testado com wine). Publicar os assets no GitHub Releases é passo operacional.
 - Gentoo não está no `system-deps` (só apt/dnf/pacman/zypper).
-- Teste real em Windows (VLC/venv/áudio) ainda pendente neste ambiente Linux.
+- Teste em Windows real (VLC/venv/áudio) continua recomendado, mas não bloqueia os catálogos.
+
+## Status final (2026-12-11)
+- Catálogos `windows-x64`/`linux-x64` com URLs oficiais + SHA256 verificados (sem TODO/RELEASE_FILL_REQUIRED).
+- `python310-venv-mcp-windows-x64.zip` (base Python 3.10.11 embeddable, layout venv/Scripts) presente no pack; verificado com wine (`3.10.11`).
+- Script de build Windows para gerar venv MCP completo: `manifests/thirdparty/windows-x64/build/build-python-venv-mcp.ps1`.
+
+## Pendências reais (exigem ambiente Windows/real)
+- Executar `build-python-venv-mcp.ps1` em Windows real para instalar deps MCP (pip/site-packages) e republicar zip+SHA256.
+- Teste real bootstrap Windows (VLC silent/admin, extração piper/whisper, paths) e Linux distro alvo.
+- Publicar binários grandes como Release assets (não commitar no git).

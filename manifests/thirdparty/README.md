@@ -1,28 +1,39 @@
-# Third-party packages (release assets)
+# Makai — Third-Party Pack (v0.0.1)
 
-JSONs com URLs/SHA256 de pacotes de terceiros por plataforma. MCPs do projeto **não** vão aqui.
+Pack de pacotes de terceiros (URLs + manifests + scripts). **MCPs/funções do projeto Makai ficam no binário/build**, não neste pack.
 
-## Arquivos
-- `windows-x64.json` — catálogo Windows x64
-- `linux-x64.json` — catálogo Linux x64
-
-## Publicação (release GitHub)
-Publicar como assets de release (ex.: `thirdparty-windows-x64`):
-- `windows-x64.json` / `linux-x64.json`
-- `python310-venv-mcp-windows-x64.zip` (venv Python 3.10 pré-pronto, construído em Windows)
-- `audio-windows-x64.json` + arquivos referenciados (piper/whisper/modelos)
-- (opcional) pacotes por distro Linux
-
-## venv Windows (Python 3.10)
-Construir em máquina Windows x64 com Python 3.10:
-```powershell
-py -3.10 -m venv venv
-.\venv\Scripts\python -m pip install --upgrade pip
-.\venv\Scripts\python -m pip install -r <requirements-mcp-python.txt>
-Compress-Archive -Path venv\* -DestinationPath python310-venv-mcp-windows-x64.zip
+## Estrutura (por distribuição)
 ```
-Depois preencher `sha256` no `windows-x64.json`.
+.
+├── README.md
+├── STATUS.md
+├── catalog.json                 # índice de distros/versões
+├── common/                      # notas compartilhadas
+├── windows-x64/
+│   ├── catalog.json             # catálogo Windows x64
+│   ├── python310-venv-mcp-windows-x64.zip  # runtime Python 3.10.11 (base venv layout)
+│   ├── build/
+│   │   ├── build-python-venv-mcp.cmd
+│   │   └── build-python-venv-mcp.ps1
+│   └── downloads/               # downloads locais (não versionar)
+└── linux-x64/
+    ├── catalog.json             # catálogo Linux x64
+    └── downloads/
+```
 
-## Regra
-- URLs + sha256 reais (sem placeholder em release). `TODO_*` só em draft local.
-- Bootstrap baixa JSON, confere hash, instala/configura (sudo/admin pelo bootstrap).
+## Uso
+### Windows (cmd/PowerShell)
+```bat
+scripts\download-thirdparty.cmd windows-x64\catalog.json windows-x64\downloads
+```
+
+### Linux
+```bash
+bash scripts/download-thirdparty.sh linux-x64/catalog.json linux-x64/downloads
+```
+
+## Política
+- Só pacotes de terceiros: ffmpeg, VLC, Python runtime, Piper/Whisper/modelos de áudio.
+- Sem MCPs do projeto no pack.
+- SHA256 obrigatório para itens verificáveis; pendências reais ficam em `STATUS.md`.
+- Binários grandes vão em GitHub Release assets; git guarda catálogos/scripts/docs.
