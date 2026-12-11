@@ -169,3 +169,10 @@
 - `packages/desktop/src/main/ipc-handlers/app.ts`: handlers chamam CLI (`agent-lab status --json`, `doctor --json`) e retornam JSON parseado (null em falha).
 - Teste: `bun run --cwd packages/desktop typecheck` => 1 erro pré-existente não relacionado (`packages/app/src/shell/notifications/notification.tsx` TS2322 "warning"), sem erros nos arquivos alterados.
 - Limitação: sem consumidor UI/preload novo; read-only.
+
+## 2026-12-11 — UPD-003/UPD-004 motor mínimo download+verify+apply+rollback (local)
+- Implementado `packages/cli/src/services/update-service.ts`: loadManifest(file/file://https), downloadArtifact (file:///https/local), SHA256+size verify, staging, extract zip/tar.gz, atomic replace com backup, estado em `state/update-state.json`, rollback.
+- CLI: `update-center status/download/apply/rollback` (+ wiring em `commands.ts`/`index.ts`/handlers).
+- Guardas: `apply/rollback` exigem `--confirm`; sem target/manifest => erro claro.
+- Teste real (isolado `MAKAICODE_DATA_DIR=/tmp/makai-upd-test/data`): manifest local + zip file:// => download ok (sha256/size match), apply ok (target recebeu hello.txt), apply v2 ok com backup, rollback ok (restaurou hello v1), confirm guard ok.
+- Limitações: sem assinatura/origem confiável (só sha256 do manifesto); sem retomada; sem apply de binário/app self-update; sem UI; sem fetch https real testado nesta execução; bootstrap do CLI ainda imprime ruído no stdout.

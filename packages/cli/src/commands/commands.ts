@@ -189,7 +189,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       ],
     }),
     Spec.make("update-center", {
-      description: "Inspect update manifests (read-only; no download/install)",
+      description: "Check/download/apply updates from a manifest (apply requires --confirm)",
       commands: [
         Spec.make("validate-manifest", {
           description: "Validate a local release manifest file",
@@ -206,6 +206,43 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             current: Flag.String("current").pipe(Flag.withDescription("Current version (default: OPENCODE_VERSION)"), Flag.optional),
             os: Flag.Literals("os", ["linux", "windows", "macos"] as const).pipe(Flag.withDescription("Target OS"), Flag.optional),
             arch: Flag.Literals("arch", ["x64", "arm64"] as const).pipe(Flag.withDescription("Target arch"), Flag.optional),
+          },
+        }),
+        Spec.make("status", {
+          description: "Show last applied update state (read-only)",
+          params: {
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("download", {
+          description: "Download and verify artifact (sha256/size) without applying",
+          params: {
+            file: Argument.String("file").pipe(Argument.withDescription("Path to manifest JSON"), Argument.optional),
+            url: Flag.String("url").pipe(Flag.withDescription("Manifest URL (https/file). If omitted, uses MAKAI_UPDATE_MANIFEST_URL when set"), Flag.optional),
+            os: Flag.Literals("os", ["linux", "windows", "macos"] as const).pipe(Flag.withDescription("Target OS"), Flag.optional),
+            arch: Flag.Literals("arch", ["x64", "arm64"] as const).pipe(Flag.withDescription("Target arch"), Flag.optional),
+            artifact: Flag.String("artifact").pipe(Flag.withDescription("Artifact id"), Flag.optional),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("apply", {
+          description: "Download, verify, backup and apply update (requires --confirm)",
+          params: {
+            file: Argument.String("file").pipe(Argument.withDescription("Path to manifest JSON"), Argument.optional),
+            url: Flag.String("url").pipe(Flag.withDescription("Manifest URL (https/file). If omitted, uses MAKAI_UPDATE_MANIFEST_URL when set"), Flag.optional),
+            os: Flag.Literals("os", ["linux", "windows", "macos"] as const).pipe(Flag.withDescription("Target OS"), Flag.optional),
+            arch: Flag.Literals("arch", ["x64", "arm64"] as const).pipe(Flag.withDescription("Target arch"), Flag.optional),
+            artifact: Flag.String("artifact").pipe(Flag.withDescription("Artifact id"), Flag.optional),
+            target: Flag.String("target").pipe(Flag.withDescription("Target dir/file to apply"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm apply (required)"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("rollback", {
+          description: "Rollback last applied update (requires --confirm)",
+          params: {
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm rollback (required)"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
           },
         }),
       ],
