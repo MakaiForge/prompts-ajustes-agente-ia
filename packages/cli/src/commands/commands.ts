@@ -154,6 +154,17 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         }),
       ],
     }),
+    Spec.make("update-center", {
+      description: "Inspect update manifests (read-only; no download/install)",
+      commands: [
+        Spec.make("validate-manifest", {
+          description: "Validate a local release manifest file",
+          params: {
+            file: Argument.String("file").pipe(Argument.withDescription("Path to manifest JSON")),
+          },
+        }),
+      ],
+    }),
     Spec.make("opencode2api", {
       description: "Manage the local OpenCode2API gateway",
       commands: [

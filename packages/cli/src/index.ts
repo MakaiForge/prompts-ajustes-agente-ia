@@ -92,6 +92,9 @@ const Handlers = Runtime.handlers(Commands, {
   "agent-lab": {
     status: () => import("./commands/handlers/agent-lab/status"),
   },
+  "update-center": {
+    "validate-manifest": () => import("./commands/handlers/update-center/validate-manifest"),
+  },
   audio: {
     doctor: () => import("./commands/handlers/audio/doctor"),
     install: () => import("./commands/handlers/audio/install"),

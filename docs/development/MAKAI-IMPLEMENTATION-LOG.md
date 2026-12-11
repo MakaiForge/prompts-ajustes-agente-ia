@@ -110,3 +110,8 @@
 - `agent-lab status`: exibe conflitos/upstream/ahead-behind.
 - Teste: `--json` mostrou `conflicts: []`, `dirtyCount`, sem upstream (repo local sem remote).
 - Falta: aplicar guards em operações de escrita (ainda não implementadas).
+
+## 2026-12-11 — UPD-001 validador de manifesto (read-only)
+- `services/release-manifest.ts`: validação básica de manifesto (schemaVersion/canal/arch/os/sha256/size).
+- `makai update-center validate-manifest <file>`: comando read-only.
+- Teste: exemplo válido => OK; objeto inválido => erros.
