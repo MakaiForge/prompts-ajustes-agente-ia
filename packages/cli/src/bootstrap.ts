@@ -1158,19 +1158,21 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
     if (!root) return
     const manifest = readJson<Manifest>(path.join(root, "manifest.json"))
     if (!manifest) return
-    // Catálogo remoto opcional (repo público): adiciona componentes release-pack sem sobrescrever locais.
-    const catalogUrl = process.env.MAKAI_PACKS_MANIFEST_URL ?? "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/catalog.json"
-    try {
-      const r = await fetch(catalogUrl, { signal: AbortSignal.timeout(8000), headers: { "user-agent": "makai-bootstrap" } })
-      if (r.ok) {
-        const remote = await r.json() as any
-        const comps = (remote?.components ?? {}) as Record<string, ManifestComponent>
-        for (const [id, comp] of Object.entries(comps)) {
-          if (!manifest.components) manifest.components = {}
-          if (!manifest.components[id]) manifest.components[id] = comp
+    // Catálogo remoto opcional (dependências/packs extras, NÃO MCPs). Só usa se MAKAICODE_PACKS_MANIFEST_URL estiver definido.
+    const catalogUrl = process.env.MAKAICODE_PACKS_MANIFEST_URL
+    if (catalogUrl) {
+      try {
+        const r = await fetch(catalogUrl, { signal: AbortSignal.timeout(8000), headers: { "user-agent": "makai-bootstrap" } })
+        if (r.ok) {
+          const remote = await r.json() as any
+          const comps = (remote?.components ?? {}) as Record<string, ManifestComponent>
+          for (const [id, comp] of Object.entries(comps)) {
+            if (!manifest.components) manifest.components = {}
+            if (!manifest.components[id]) manifest.components[id] = comp
+          }
         }
-      }
-    } catch {}
+      } catch {}
+    }
 
     const sf = stateFile()
     const prev = readJson<State>(sf)

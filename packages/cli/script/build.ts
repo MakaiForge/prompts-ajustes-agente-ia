@@ -241,9 +241,8 @@ const wsReexportPlugin: BunPlugin = {
   },
 }
 
-// NOTE (MCPs/assets): por decisão 2026-12-11, build padrão NÃO embute assets/mcps pesados.
-// MCPs/ferramentas grandes são baixados sob demanda (manifesto/GitHub release).
-// --include-mcps reativa bundle legado/offline. Preserve cache por assinatura e mecanismo de cópia.
+// NOTE (MCPs/assets): MCPs embutidos por padrão (fazem parte do binário).
+// --skip-mcps gera build leve de debug (sem mcps).
 const bootstrapBaseSig = signature([
   path.join(dir, "assets", "manifest.json"),
   path.join(dir, "assets", "inventory.json"),

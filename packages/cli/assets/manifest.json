@@ -1,5 +1,5 @@
 {
-    "version": 8,
+    "version": 7,
     "name": "makai-bootstrap",
     "inventory": "inventory.json",
     "components": {
@@ -199,14 +199,6 @@
             ],
             "linux_cmd": "curl https://elan-init.sh -sSf | sh -s -- -y --default-toolchain stable",
             "windows_cmd": "winget install --id Lean.Elan -e --accept-source-agreements --accept-package-agreements"
-        },
-        "prompts-pack": {
-            "enabled": true,
-            "required": false,
-            "kind": "release-pack",
-            "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/prompts-pack.json",
-            "target": "packs/prompts-ajustes-agente-ia",
-            "description": "Pack público de prompts/agents/knowledge (MakaiForge/prompts-ajustes-agente-ia)."
         }
     },
     "mcp_catalog": "mcp/catalog.json"

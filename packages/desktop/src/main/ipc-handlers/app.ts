@@ -391,10 +391,13 @@ export const appHandlers = AppRpcs.toLayer(
           const wav = join(directory, "audio.wav")
           try {
             await writeFile(input, data)
-            const ffmpeg = existsSync(join(dataHome(), "bin", "ffmpeg")) ? join(dataHome(), "bin", "ffmpeg") : "ffmpeg"
+            const ffmpegName = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg"
+            const ffmpegLocal = join(dataHome(), "bin", ffmpegName)
+            const ffmpeg = existsSync(ffmpegLocal) ? ffmpegLocal : (process.env.MAKAICODE_FFMPEG_BIN ?? ffmpegName)
             await execFileAsync(ffmpeg, ["-y", "-i", input, "-ar", "16000", "-ac", "1", wav], { windowsHide: true })
             const stt = sttDirectory()
-            const binary = process.env.MAKAICODE_WHISPER_BIN ?? join(stt, "whisper-cli")
+            const whisperName = process.platform === "win32" ? "whisper-cli.exe" : "whisper-cli"
+            const binary = process.env.MAKAICODE_WHISPER_BIN ?? (existsSync(join(stt, whisperName)) ? join(stt, whisperName) : join(stt, "whisper-cli"))
             const model = process.env.MAKAICODE_WHISPER_MODEL ?? join(stt, "ggml-small.bin")
             if (!existsSync(binary) || !existsSync(model)) throw new Error(`Whisper local não encontrado em ${stt}`)
             const output = join(directory, "out")
@@ -441,7 +444,9 @@ export const appHandlers = AppRpcs.toLayer(
 )
 
 function dataHome() {
-  return process.env.MAKAICODE_DATA_DIR ?? join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local", "share"), "makai")
+  if (process.env.MAKAICODE_DATA_DIR) return process.env.MAKAICODE_DATA_DIR
+  if (process.platform === "win32") return join(process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local"), "makai")
+  return join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local", "share"), "makai")
 }
 
 function configHome() {
@@ -479,7 +484,10 @@ function ttsDirectory() {
 // The piper executable ships either as a venv entry point or a plain binary; prefer a real file.
 function piperBinary(tts: string) {
   if (process.env.MAKAICODE_TTS_PIPER) return process.env.MAKAICODE_TTS_PIPER
-  return [join(tts, "piper-venv", "bin", "piper"), join(tts, "piper", "piper")].find((path) => existsSync(path))
+  const names = process.platform === "win32"
+    ? [join(tts, "piper", "piper.exe"), join(tts, "piper.exe"), join(tts, "piper-venv", "Scripts", "piper.exe"), join(tts, "piper", "piper")]
+    : [join(tts, "piper-venv", "bin", "piper"), join(tts, "piper", "piper")]
+  return names.find((p) => existsSync(p))
 }
 
 function hasVoiceModel(tts: string) {
