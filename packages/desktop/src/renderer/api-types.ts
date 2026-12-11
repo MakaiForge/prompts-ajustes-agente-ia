@@ -146,6 +146,7 @@ export type ElectronAPI = {
     acknowledgePayg?: boolean
     organizationID?: string
   }): Promise<unknown>
+  openCode2ApiIdleTime(input?: { ms?: number }): Promise<unknown>
   wallpaperSettings(): Promise<{
     folder?: string
     folders?: string[]

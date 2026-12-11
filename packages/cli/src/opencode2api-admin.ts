@@ -501,6 +501,28 @@ export function adminOAuthDisconnect(opts: AdminOptions & { plan: OAuthPlan }) {
   }))
 }
 
+export function adminAuthSession(opts: AdminOptions = {}) {
+  return withSession(opts, async (session) => ({
+    ok: true as const,
+    session: await send(session, "GET", "/api/auth/session", undefined, timeoutMs(opts)),
+  }))
+}
+
+export function adminDebugModels(opts: AdminOptions = {}) {
+  return withSession(opts, async (session) => ({
+    ok: true as const,
+    models: await send(session, "GET", "/api/debug/models", undefined, timeoutMs(opts)),
+  }))
+}
+
+/** Consome quota real e aparece nas métricas do gateway — usar só com confirmação explícita. */
+export function adminDebugInference(opts: AdminOptions & { body: Json }) {
+  return withSession(opts, async (session) => ({
+    ok: true as const,
+    result: await send(session, "POST", "/api/debug/inference", opts.body, timeoutMs(opts)),
+  }))
+}
+
 const SECRET_FIELD = /pass(word)?|secret|token|authorization|cookie|x-csrf/i
 
 // Defensive copy: the gateway masks secrets, but a field added upstream must not

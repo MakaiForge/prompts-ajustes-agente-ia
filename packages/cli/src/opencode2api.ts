@@ -16,7 +16,13 @@ import os from "node:os"
 import path from "node:path"
 import { createHash, randomBytes } from "node:crypto"
 import { applyEdits, modify } from "jsonc-parser"
-import { openCode2ApiPresence, openCode2ApiPresenceSnapshot, startOpenCode2ApiPresenceSweeper } from "./opencode2api-presence"
+import {
+  formatIdleTime,
+  openCode2ApiPresence,
+  openCode2ApiPresenceSnapshot,
+  parseIdleTime,
+  startOpenCode2ApiPresenceSweeper,
+} from "./opencode2api-presence"
 
 type Config = {
   listen?: string
@@ -50,6 +56,33 @@ function configHomeDir() {
 export function serviceDir() {
   return process.env.MAKAICODE_OPENCODE2API_HOME ?? path.join(dataHome(), "opencode2api")
 }
+
+function presenceFile() {
+  return path.join(serviceDir(), "presence.json")
+}
+
+export function loadOpenCode2ApiIdleTime() {
+  try {
+    const raw = JSON.parse(readFileSync(presenceFile(), "utf8")) as { idleMs?: unknown }
+    if (typeof raw.idleMs === "number" && Number.isFinite(raw.idleMs) && raw.idleMs >= 0) return raw.idleMs
+  } catch {}
+  return undefined
+}
+
+export function saveOpenCode2ApiIdleTime(ms: number) {
+  const dir = serviceDir()
+  mkdirSync(dir, { recursive: true })
+  const file = presenceFile()
+  const tmp = file + ".tmp"
+  writeFileSync(tmp, JSON.stringify({ idleMs: Math.floor(ms), updatedAt: new Date().toISOString() }, null, 2) + "\n")
+  renameSync(tmp, file)
+  openCode2ApiPresence.setIdleMs(ms)
+  return ms
+}
+
+export function getOpenCode2ApiIdleTime() {
+  return loadOpenCode2ApiIdleTime() ?? openCode2ApiPresence.idleMs
+}
 function binName() { return process.platform === "win32" ? "opencode2api.exe" : "opencode2api" }
 function pidFile() { return path.join(serviceDir(), "opencode2api.pid") }
 function dataBin() { return path.join(dataHome(), "bin", binName()) }
@@ -71,8 +104,12 @@ function candidates() {
   ].filter((v): v is string => !!v)
 }
 
-function findBin() {
+export function findOpenCode2ApiBin() {
   for (const c of candidates()) { try { if (existsSync(c)) return c } catch {} }
+}
+
+function findBin() {
+  return findOpenCode2ApiBin()
 }
 
 function parseListen(addr: string | undefined, fallback: { host: string; port: number }) {
@@ -594,6 +631,10 @@ export async function ensureOpenCode2ApiForChat(opts?: { forceRestart?: boolean;
   // Presence is local bookkeeping only: it never pings the gateway and idle
   // expiry never stops it or interrupts a running stream. The sweeper is a
   // plain unref'd interval, started the first time the gateway is used.
+  if (!process.env.MAKAICODE_OPENCODE2API_IDLE_MS) {
+    const storedIdle = loadOpenCode2ApiIdleTime()
+    if (storedIdle !== undefined) openCode2ApiPresence.setIdleMs(storedIdle)
+  }
   if (opts?.sessionID) openCode2ApiPresence.touch(opts.sessionID)
   startOpenCode2ApiPresenceSweeper()
   const bin = findBin()

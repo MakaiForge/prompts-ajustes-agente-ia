@@ -122,6 +122,7 @@ export const api: ElectronAPI = {
     acknowledgePayg?: boolean
     organizationID?: string
   }) => invoke("AppOpenCode2ApiAdmin", input ?? {}),
+  openCode2ApiIdleTime: (input?: { ms?: number }) => invoke("AppOpenCode2ApiIdleTime", input ?? {}),
   wallpaperSettings: () =>
     invoke("AppWallpaperSettings").then((value) => ({
       ...value,

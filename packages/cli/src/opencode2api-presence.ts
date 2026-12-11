@@ -22,12 +22,22 @@ export interface PresenceExpiry {
 export class PresenceRegistry {
   private readonly seen = new Map<string, number>()
   private readonly listeners = new Set<(event: PresenceExpiry) => void>()
-  readonly idleMs: number
+  private _idleMs: number
   private readonly now: () => number
 
   constructor(options: PresenceOptions = {}) {
-    this.idleMs = options.idleMs ?? OPENCODE2API_IDLE_MS
+    this._idleMs = options.idleMs ?? OPENCODE2API_IDLE_MS
     this.now = options.now ?? Date.now
+  }
+
+  get idleMs() {
+    return this._idleMs
+  }
+
+  /** Updates the idle window. 0 disables expiry (presence stays until forgotten). */
+  setIdleMs(ms: number) {
+    if (!Number.isFinite(ms) || ms < 0) return
+    this._idleMs = Math.floor(ms)
   }
 
   /** Records local activity for a conversation. Performs no I/O. */
@@ -40,7 +50,8 @@ export class PresenceRegistry {
   isActive(sessionID: string) {
     const at = this.seen.get(sessionID)
     if (at === undefined) return false
-    return this.now() - at < this.idleMs
+    if (this._idleMs <= 0) return true
+    return this.now() - at < this._idleMs
   }
 
   lastSeenAt(sessionID: string) {
@@ -51,7 +62,8 @@ export class PresenceRegistry {
   remaining(sessionID: string) {
     const at = this.seen.get(sessionID)
     if (at === undefined) return 0
-    return Math.max(0, this.idleMs - (this.now() - at))
+    if (this._idleMs <= 0) return Number.POSITIVE_INFINITY
+    return Math.max(0, this._idleMs - (this.now() - at))
   }
 
   forget(sessionID: string) {
@@ -69,10 +81,11 @@ export class PresenceRegistry {
 
   /** Drops expired entries; returns how many were removed and notifies listeners. */
   sweep() {
+    if (this._idleMs <= 0) return 0
     const now = this.now()
     let removed = 0
     for (const [sessionID, at] of this.seen) {
-      if (now - at >= this.idleMs) {
+      if (now - at >= this._idleMs) {
         this.seen.delete(sessionID)
         removed++
         for (const listener of this.listeners) {
@@ -86,10 +99,11 @@ export class PresenceRegistry {
   }
 
   active() {
+    if (this._idleMs <= 0) return [...this.seen.keys()]
     const now = this.now()
     const result: string[] = []
     for (const [sessionID, at] of this.seen) {
-      if (now - at < this.idleMs) result.push(sessionID)
+      if (now - at < this._idleMs) result.push(sessionID)
     }
     return result
   }
@@ -140,12 +154,31 @@ export class PresenceSweeper {
 
 function idleFromEnv() {
   const raw = process.env.MAKAICODE_OPENCODE2API_IDLE_MS
-  if (!raw) return OPENCODE2API_IDLE_MS
+  if (!raw) return undefined
   const parsed = Number(raw)
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : OPENCODE2API_IDLE_MS
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
 }
 
-export const openCode2ApiPresence = new PresenceRegistry({ idleMs: idleFromEnv() })
+export function parseIdleTime(value: string) {
+  const text = value.trim().toLowerCase()
+  if (text === "off" || text === "disabled" || text === "0") return 0
+  const m = text.match(/^(\d+)\s*(ms|s|m|h)?$/)
+  if (!m) return undefined
+  const n = Number(m[1])
+  const unit = m[2] ?? "m"
+  const ms = unit === "ms" ? n : unit === "s" ? n * 1000 : unit === "h" ? n * 3600_000 : n * 60_000
+  return Number.isFinite(ms) && ms >= 0 ? ms : undefined
+}
+
+export function formatIdleTime(ms: number) {
+  if (ms <= 0) return "off"
+  if (ms % 3600_000 === 0) return `${ms / 3600_000}h`
+  if (ms % 60_000 === 0) return `${ms / 60_000}m`
+  if (ms % 1000 === 0) return `${ms / 1000}s`
+  return `${ms}ms`
+}
+
+export const openCode2ApiPresence = new PresenceRegistry({ idleMs: idleFromEnv() ?? OPENCODE2API_IDLE_MS })
 
 export const openCode2ApiPresenceSweeper = new PresenceSweeper(openCode2ApiPresence, {
   intervalMs: Number(process.env.MAKAICODE_OPENCODE2API_SWEEP_MS) > 0
@@ -166,6 +199,7 @@ export function stopOpenCode2ApiPresenceSweeper() {
 export function openCode2ApiPresenceSnapshot() {
   return {
     idleMs: openCode2ApiPresence.idleMs,
+    idle: formatIdleTime(openCode2ApiPresence.idleMs),
     active: openCode2ApiPresence.active(),
     tracked: openCode2ApiPresence.size(),
     sweeperRunning: openCode2ApiPresenceSweeper.running,

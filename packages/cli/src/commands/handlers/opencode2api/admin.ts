@@ -6,8 +6,11 @@ import { Runtime } from "../../../framework/runtime"
 import {
   AdminError,
   adminAccount,
+  adminAuthSession,
   adminAvailability,
   adminConfig,
+  adminDebugInference,
+  adminDebugModels,
   adminKeys,
   adminKeysCreate,
   adminKeysDelete,
@@ -133,6 +136,9 @@ async function run(verb: string, input: any) {
       return adminLogin(base)
     case "logout":
       return adminLogout(base)
+    case "session":
+    case "auth-session":
+      return adminAuthSession(base)
     case "config":
       return adminConfig(base)
     case "config-set":
@@ -182,6 +188,10 @@ async function run(verb: string, input: any) {
         model: required(model, "--model"),
         manual: parseBoolRequired(Option.getOrUndefined(input.manual) as string | undefined, "--manual"),
       })
+    case "debug-models":
+      return adminDebugModels(base)
+    case "debug-inference":
+      return adminDebugInference({ ...base, body: readBody(file) })
     case "oauth-status":
       return adminOAuthStatus({ ...base, plan: plan(Option.getOrUndefined(input.plan) as string | undefined) })
     case "oauth-start":

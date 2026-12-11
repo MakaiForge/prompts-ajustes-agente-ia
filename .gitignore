@@ -92,3 +92,6 @@ docs/opencode2api/projetos/opencode-loophole/
 .env.*
 !.env.example
 /tmp/makai/
+
+# Broken plugin snapshots (huge node_modules, not source; left on disk only)
+packages/cli/assets/unrestricted/plugins/*.broken-*/

@@ -181,6 +181,11 @@ export const AppOpenCode2ApiAdmin = Rpc.make("AppOpenCode2ApiAdmin", {
   success: Schema.Unknown,
 })
 
+export const AppOpenCode2ApiIdleTime = Rpc.make("AppOpenCode2ApiIdleTime", {
+  payload: { ms: Schema.optional(Schema.Number) },
+  success: Schema.Unknown,
+})
+
 export const AppBootstrapStatus = Rpc.make("AppBootstrapStatus", { success: BootstrapStatus })
 
 export const AppAgentLabStatus = Rpc.make("AppAgentLabStatus", {

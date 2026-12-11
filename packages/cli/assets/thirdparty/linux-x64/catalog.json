@@ -27,7 +27,8 @@
       "required": false,
       "description": "Piper + whisper.cpp + modelos (Linux, via script local)",
       "linux_script": "scripts/install-audio-tools.sh",
-      "note": "Fallback: build/download via script. Pacote pré-pronto pode substituir este item no catálogo."
+      "note": "Fallback: build/download via script em background. Pacote pré-pronto pode substituir este item no catálogo.",
+      "background": true
     },
     {
       "id": "python-venv-mcp",

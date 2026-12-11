@@ -81,3 +81,38 @@ documentado como pendente (repo Go sem git). Detalhes em "Correções" e "Estado
 - Build linux-x64: `bun script/build-makai.ts --target=linux-x64` OK (preflight, compaction-guard,
   170 testes); artefato em `/home/cas/Desktop/bilder/makai-2026-12-11-ui-audit-fixes`.
 - Pendente: normalização `tool_result.output` no 2API (Go `opencode2api-main`, sem git).
+
+## Regressão do AGENTS.md ativo + restauração (2026-12-11, tarde)
+
+### Sintoma
+O AGENTS.md **ativo** (`~/.config/makai/AGENTS.md`) perdeu as regras anti-loop e a seção
+inteira `## Qualidade de execução (evidência e correção)` — o agente voltou a se comportar como
+antes (loop de tool-repair, fabricação de resultado, patch de sintoma). O commit `898cfda`
+tinham adicionado a regra no repo, mas a config ativa foi sobrescrita depois por outra fonte
+(marca `insp: criterium/opencode-lab prompt/shared` na linha que substituiu o bloco).
+
+### Evidência
+- `diff packages/cli/assets/unrestricted/AGENTS.md ~/.config/makai/AGENTS.md` → 2 blocos
+  faltando no ativo: (1) linhas anti-loop detalhadas (`Falha de ferramenta / anti-loop`,
+  `pseudo-chamadas XML`, `Diagnóstico de app GUI`), (2) seção `## Qualidade de execução`
+  completa (Não fabricar / Premissa errada / Reutilizar / Causa-raiz / Cirúrgico /
+  Verificação reportada / 2 correções falhadas / Correção vira regra).
+- O asset de build (`packages/cli/assets/unrestricted/AGENTS.md`) estava correto; o ativo é
+  que divergia → o build shipsava certo, mas o ambiente rodava errado.
+
+### Correção aplicada
+1. Adicionada a regra que faltava em ambos: **Contrato `shell` vs `execute` (anti-loop)**
+   (`shell` exige `{command}`; `execute` exige `{code}`; nunca `shell{code}`).
+2. `cp packages/cli/assets/unrestricted/AGENTS.md ~/.config/makai/AGENTS.md` — sync total.
+3. Verificação: `diff` → 0 (env == assets); grep das 4 regras → 4/4 presentes.
+
+### Verificação (pequenos testes)
+- `bun test test/plugin/tool-input-repair-integration.test.ts` → **10 pass, 0 fail, 26 expects**
+  (guard `shell {code}` + neutralização `TASK_COMPLETE`).
+- Sync AGENTS.md env ↔ assets → idênticos.
+- Rebuild linux-x64 para embutir o asset atualizado: ver "Estado da entrega".
+
+### Lição (regra concreta)
+Sincronização de AGENTS.md deve ser **asset → ativo** (fonte canônica = asset versionado no
+build), nunca o contrário, e o `diff` env↔assets vira check de regressão obrigatório após
+qualquer toque em prompt.

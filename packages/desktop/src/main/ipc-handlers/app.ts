@@ -259,6 +259,21 @@ export const appHandlers = AppRpcs.toLayer(
               return Effect.succeed({ ok: false, message })
             }),
           ),
+      AppOpenCode2ApiIdleTime: ({ ms }) =>
+        Effect.tryPromise(async () => {
+          const dir = join(dataHome(), "opencode2api")
+          const file = join(dir, "presence.json")
+          if (typeof ms === "number" && Number.isFinite(ms) && ms >= 0) {
+            await mkdir(dir, { recursive: true })
+            const tmp = file + ".tmp"
+            await writeFile(tmp, JSON.stringify({ idleMs: Math.floor(ms), updatedAt: new Date().toISOString() }, null, 2) + "\n")
+            await rename(tmp, file)
+            return { ok: true, idleMs: Math.floor(ms) }
+          }
+          const raw = await readFile(file, "utf8").then((t) => JSON.parse(t)).catch(() => undefined) as any
+          const idleMs = typeof raw?.idleMs === "number" ? raw.idleMs : 180000
+          return { ok: true, idleMs }
+        }).pipe(Effect.orDie),
       AppBootstrapStatus: () =>
         Effect.tryPromise(async () => {
           const data = dataHome()

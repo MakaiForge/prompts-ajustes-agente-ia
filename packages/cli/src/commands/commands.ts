@@ -345,9 +345,30 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         }),
         Spec.make("diagnose", {
           description: "Diagnose OpenCode2API (ports, auth, models, keys/anon status)",
+          aliases: ["diagnostics"],
         }),
         Spec.make("recover", {
           description: "Check health and auto-restart OpenCode2API if unhealthy",
+        }),
+        Spec.make("version", {
+          description: "Show the OpenCode2API binary version and service paths",
+        }),
+        Spec.make("logs", {
+          description: "Show recent OpenCode2API gateway logs",
+          params: {
+            lines: Flag.String("lines").pipe(Flag.withAlias("n"), Flag.withDescription("Number of lines"), Flag.optional),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Print raw JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("idle-time", {
+          description: "Get or set the per-conversation idle timer (default 3m; off disables)",
+          params: {
+            value: Argument.String("value").pipe(
+              Argument.withDescription("Value: status | off | <ms|s|m|h> (e.g. 3m)"),
+              Argument.optional,
+            ),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Print raw JSON"), Flag.withDefault(false)),
+          },
         }),
         Spec.make("setup", {
           description: "Configuração interativa do 2API (chave OpenCode + senha WebUI + config Makai)",
@@ -394,7 +415,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           params: {
             verb: Argument.String("verb").pipe(
               Argument.withDescription(
-                "snapshot | login | logout | config | config-set | reveal | account | monitor | logs | quotas | rotation | rotation-set | rotation-select | keys | keys-create | keys-update | keys-delete | models | models-probe | models-restore | models-manual | oauth-status | oauth-start | oauth-poll | oauth-cancel | oauth-disconnect | reload | proxy-check",
+                "snapshot | login | logout | session | config | config-set | reveal | account | monitor | logs | quotas | rotation | rotation-set | rotation-select | keys | keys-create | keys-update | keys-delete | models | models-probe | models-restore | models-manual | debug-models | debug-inference | oauth-status | oauth-start | oauth-poll | oauth-cancel | oauth-disconnect | reload | proxy-check",
               ),
               Argument.optional,
             ),

@@ -60,9 +60,19 @@ await run(
 )
 
 // 4) Testes do core (tools/plugin) - o build so segue se verde.
-step(4, "testes do core")
+step(4, "testes")
 if (has("--skip-tests")) console.log("(pulado por --skip-tests)")
-else await run("bun test src/tool/plugin/ src/plugin/", path.join(dir, "packages/core"))
+else {
+  await run("bun test src/tool/plugin/ src/plugin/", path.join(dir, "packages/core"))
+  await run(
+    "bun test test/opencode2api-presence.test.ts test/opencode2api-admin.test.ts",
+    path.join(dir, "packages/cli"),
+  )
+  await run(
+    "bun test test/plugin/provider/claude-agent/language-model/error.test.ts",
+    path.join(dir, "packages/core"),
+  )
+}
 
 // 5) Build por alvo. Cada alvo carrega so os nativos daquela plataforma+libc.
 step(5, "build")

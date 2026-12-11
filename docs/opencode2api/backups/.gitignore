@@ -1,0 +1,5 @@
+# Backups do 2API contêm segredos (server_keys, zen_keys, password_hash, sessão).
+# Nunca commitar os .zip; apenas a documentação (.md) é versionada.
+*
+!.gitignore
+!*.md

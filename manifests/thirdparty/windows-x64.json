@@ -64,25 +64,19 @@
       "note": "Construído a partir do python-3.10.11 embeddable oficial. Contém Scripts/python.exe (3.10.11) verificado com wine; site-packages vazio (sem deps MCP pré-instaladas). Para venv MCP completo, executar windows-x64/build/build-python-venv-mcp.ps1 no Windows e republicar o zip."
     },
     {
-      "id": "piper-windows",
-      "kind": "archive",
-      "required": false,
-      "description": "Piper TTS (Windows x64) — rhasspy/piper 2023.11.14-2",
-      "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip",
-      "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
-      "archive": "zip",
-      "target": "tts/piper",
-      "bins": [
-        "piper.exe"
-      ],
-      "note": "Piper 2023.11.14-2 (rhasspy). SHA256 verificado localmente."
-    },
-    {
-      "id": "piper-voice-ptbr",
+      "id": "audio-tools",
       "kind": "file-list",
       "required": false,
-      "description": "Voz Piper pt_BR-faber-medium (onnx + json)",
+      "description": "Piper (TTS pt_BR) + whisper.cpp (STT) offline — Windows x64",
+      "note": "Piper 2023.11.14-2 + voz pt_BR faber medium + whisper.cpp v1.9.2 (main.exe em stt/Release/) + ggml-small. SHA256 verificados.",
       "files": [
+        {
+          "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip",
+          "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
+          "dest": "downloads/thirdparty/piper_windows_amd64.zip",
+          "unpack": "zip",
+          "unpack_to": "tts"
+        },
         {
           "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
           "sha256": "75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc",
@@ -92,20 +86,11 @@
           "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json",
           "sha256": "6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261",
           "dest": "tts/pt_BR-faber-medium.onnx.json"
-        }
-      ]
-    },
-    {
-      "id": "whispercpp-windows",
-      "kind": "file-list",
-      "required": false,
-      "description": "whisper.cpp binário Windows x64 + modelo ggml-small (release oficial v1.9.2)",
-      "note": "Binário ggml-org/whisper.cpp v1.9.2 (zip extrai em stt/Release/; binário principal: main.exe). Modelo ggml-small.bin no HuggingFace ggerganov/whisper.cpp. SHA256 verificado localmente.",
-      "files": [
+        },
         {
           "url": "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whisper-bin-x64.zip",
           "sha256": "49dcc16de826f20bd53d44f947a1ae49dfa81f86cad67a64d80820cb192d674a",
-          "dest": "downloads/whisper/whisper-bin-x64.zip",
+          "dest": "downloads/thirdparty/whisper-bin-x64.zip",
           "unpack": "zip",
           "unpack_to": "stt"
         },

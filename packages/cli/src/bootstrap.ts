@@ -549,7 +549,7 @@ function runThirdPartyDownloader(catalogPath: string, opts?: BootstrapOpts, root
   return { ok: r.status === 0, detail: r.status === 0 ? `downloads em ${dest}` : `downloader falhou (exit ${r.status})` }
 }
 
-async function installThirdPartyPackage(pkg: ThirdPartyPackage, state: State, opts?: BootstrapOpts) {
+async function installThirdPartyPackage(pkg: ThirdPartyPackage, state: State, opts?: BootstrapOpts, root?: string) {
   const id = pkg.id
   if (pkg.kind === "file-list-manifest" && pkg.url) {
     await installFileListPack(pkg.url, id, state, opts)
@@ -650,8 +650,23 @@ async function installThirdPartyPackage(pkg: ThirdPartyPackage, state: State, op
     return
   }
   if (pkg.kind === "script" && pkg.linux_script && process.platform !== "win32") {
-    const script = path.join(dataHome(), "scripts", pkg.linux_script.replace(/^scripts\//, ""))
-    if (!existsSync(script)) throw new Error(`script não encontrado: ${script}`)
+    const name = pkg.linux_script.replace(/^scripts\//, "")
+    const candidates = [
+      path.join(dataHome(), "scripts", name),
+      path.join(dataHome(), "scripts", "local", name),
+      ...(root ? [path.join(root, "scripts", name)] : []),
+    ]
+    const script = candidates.find((p) => existsSync(p))
+    if (!script) throw new Error(`script não encontrado: ${name}`)
+    if ((pkg as any).background) {
+      const logDir = path.join(dataHome(), "log")
+      mkdirSync(logDir, { recursive: true })
+      const logFile = path.join(logDir, `${id}-bootstrap.log`)
+      const child = Bun.spawn(["bash", script], { env: { ...process.env, MAKAICODE_DATA_DIR: dataHome() }, detached: true, stdin: "ignore", stdout: "ignore", stderr: "ignore" })
+      try { child.unref() } catch {}
+      state.components[id] = { ok: true, at: new Date().toISOString(), detail: `background (${pkg.linux_script}); log: ${logFile}`, version: state.version, skipped: true }
+      return
+    }
     const r = spawnSync("bash", [script], { stdio: "inherit", env: { ...process.env, MAKAICODE_DATA_DIR: dataHome() } })
     if (r.status !== 0) throw new Error(`script falhou: ${pkg.linux_script}`)
     state.components[id] = { ok: true, at: new Date().toISOString(), detail: pkg.linux_script, version: state.version }
@@ -1186,7 +1201,7 @@ async function installComponent(root: string, id: string, comp: ManifestComponen
     const pkg = thirdPartyPkg(tp.catalog, tpId)
     if (pkg && (pkg.url || pkg.kind === "file-list-manifest" || pkg.kind === "script" || pkg.kind === "uv-bootstrap")) {
       emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `third-party (${tp.distro.distro}/${tp.distro.key})${tp.source ? ` via ${path.basename(tp.source)}` : ""}` })
-      await installThirdPartyPackage(pkg, state, opts)
+      await installThirdPartyPackage(pkg, state, opts, root)
       return
     }
   }
