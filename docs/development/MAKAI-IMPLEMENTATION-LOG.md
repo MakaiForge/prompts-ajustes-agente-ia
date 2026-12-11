@@ -184,3 +184,8 @@
 - CLI: `agent-lab remote-add/remote-set-url/fetch/pull/push`.
 - Smoke local (bare repo + clone file://): sem confirm bloqueado; fetch ok; pull ok; push ok; add-dup bloqueado.
 - Limitações: sem UI; sem listagem GitHub API; sem teste push no fork remoto (fork sem remote por regra).
+
+## 2026-12-11 — UI/IPC wiring real (mínimo)
+- IPC desktop: adicionado `AppUpdateCenterStatus` e wired `AppAgentLabStatus/AppDoctorStatus/AppUpdateCenterStatus` em renderer/api/types/platform e app platform type.
+- Onboarding (`makai-onboarding.tsx`): abas Update/Agent Lab passaram a consumir status real via platform IPC (fallback seguro) e mostrar ações CLI reais (check/download/apply/rollback/fetch/pull/push).
+- Limitações: sem botões de ação destrutiva na UI (apenas leitura/status + comandos explícitos); sem stream de progresso em tempo real; sem tela dedicada separada fora do onboarding.

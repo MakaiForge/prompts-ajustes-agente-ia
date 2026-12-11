@@ -275,6 +275,17 @@ export const appHandlers = AppRpcs.toLayer(
           }),
           Effect.catch(() => Effect.succeed(null)),
         ),
+      AppUpdateCenterStatus: () =>
+        desktopCli.run(["update-center", "status", "--json"]).pipe(
+          Effect.map((out) => {
+            try {
+              return JSON.parse(out)
+            } catch {
+              return null
+            }
+          }),
+          Effect.catch(() => Effect.succeed(null)),
+        ),
       AppSetOpenCode2ApiPassword: ({ password }) =>
         desktopCli.run(["opencode2api", "password", "--set", password]).pipe(Effect.orDie, Effect.asVoid),
       AppOpenCode2ApiSnapshot: () =>

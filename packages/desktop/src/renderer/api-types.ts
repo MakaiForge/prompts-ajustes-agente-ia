@@ -118,6 +118,9 @@ export type ElectronAPI = {
     error?: string
   } | null>
   bootstrapStatus(): Promise<BootStatus>
+  agentLabStatus(cwd?: string): Promise<unknown>
+  doctorStatus(): Promise<unknown>
+  updateCenterStatus(): Promise<unknown>
   setOpenCode2ApiPassword(password: string): Promise<void>
   openCode2ApiSnapshot(): Promise<{ config: unknown; logs: readonly string[] }>
   wallpaperSettings(): Promise<{

@@ -243,6 +243,15 @@ type PlatformBase = {
   /** Bootstrap components and gateway files, for the first-launch boot screen (desktop only) */
   bootstrapStatus?(): Promise<BootStatus>
 
+  /** Agent Lab local git/knowledge status (desktop only) */
+  agentLabStatus?(cwd?: string): Promise<unknown>
+
+  /** Doctor status (desktop only) */
+  doctorStatus?(): Promise<unknown>
+
+  /** Update center local state (desktop only) */
+  updateCenterStatus?(): Promise<unknown>
+
   /** Wallpaper rotation settings, read from the CLI data dir (desktop only) */
   wallpaperSettings?(): Promise<WallpaperSettings>
 

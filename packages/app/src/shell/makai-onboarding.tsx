@@ -101,6 +101,9 @@ export function DialogMakaiWelcome() {
   const [status] = createResource(loadStatus)
   const [credentials] = createResource(() => platform.opencode2ApiCredentials?.() ?? Promise.resolve(null))
   const [boot, { refetch: refetchBoot }] = createResource(() => platform.bootstrapStatus?.() ?? Promise.resolve(undefined))
+  const [lab, { refetch: refetchLab }] = createResource(() => (platform.agentLabStatus ? platform.agentLabStatus() : Promise.resolve(undefined)))
+  const [doctor] = createResource(() => (platform.doctorStatus ? platform.doctorStatus() : Promise.resolve(undefined)))
+  const [upd, { refetch: refetchUpd }] = createResource(() => (platform.updateCenterStatus ? platform.updateCenterStatus() : Promise.resolve(undefined)))
   const [updated, setUpdated] = createSignal<Login>()
   const [password, setPassword] = createSignal("")
   const [confirm, setConfirm] = createSignal("")
@@ -239,23 +242,35 @@ export function DialogMakaiWelcome() {
 
         <Show when={tab() === "update"}>
           <div class="relative mt-4 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-4">
-            <div class="text-[13px] font-[560] text-white">Makai Update Servers</div>
-            <div class="mt-1 text-[11px] leading-5 text-white/55">Estado real local. Verificação/download só quando solicitado (sem progresso simulado).</div>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[13px] font-[560] text-white">Makai Update / Download</div>
+                <div class="mt-1 text-[11px] leading-5 text-white/55">Estado real local. Download/apply só com confirmação; sem progresso simulado.</div>
+              </div>
+              <button type="button" class="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] text-white/70 hover:bg-white/[0.08]" onClick={() => { void refetchUpd() }}>Atualizar</button>
+            </div>
             <div class="mt-3 grid grid-cols-2 gap-3">
               <div class="rounded-lg border border-white/10 bg-black/15 px-3 py-3">
-                <Row label="Versão local" ok={!!platform.version}>{platform.version ?? "desconhecida"}</Row>
-                <Row label="Canal" ok={true}>local/dev (detectado pelo build)</Row>
-                <Row label="Plataforma" ok={true}>{platform.platform}</Row>
-                <Row label="Última verificação" ok={false} pending={true}>não executada nesta sessão</Row>
+                {(() => {
+                  const s = (upd() as any)?.state
+                  return <>
+                    <Row label="Versão local" ok={!!platform.version}>{platform.version ?? "desconhecida"}</Row>
+                    <Row label="Plataforma" ok={true}>{platform.platform}</Row>
+                    <Row label="Último apply" ok={!!s} pending={upd.loading}>{s ? `${s.product}@${s.version} (${s.channel})` : (upd.loading ? "lendo..." : "nenhum")}</Row>
+                    <Row label="Artefato" ok={!!s?.artifactId} pending={upd.loading}>{s?.artifactId ?? "—"}</Row>
+                    <Row label="SHA256" ok={!!s?.sha256} pending={upd.loading}>{s?.sha256 ? String(s.sha256).slice(0, 12) + "…" : "—"}</Row>
+                  </>
+                })()}
               </div>
               <div class="rounded-lg border border-white/10 bg-black/15 px-3 py-3">
-                <div class="text-[11px] font-[560] text-white/80">Ações reais</div>
+                <div class="text-[11px] font-[560] text-white/80">Ações reais (CLI)</div>
                 <div class="mt-2 space-y-1 text-[11px] text-white/55">
-                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai upgrade</code> — atualiza Makai (canal/método detectado)</div>
-                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai bootstrap run</code> — repara componentes locais</div>
-                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai bootstrap python</code> — prepara CPython 3.10 MCP (uv)</div>
+                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai update-center check &lt;manifest&gt;</code></div>
+                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai update-center download &lt;manifest&gt; --json</code></div>
+                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai update-center apply &lt;manifest&gt; --target ... --confirm</code></div>
+                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai update-center rollback --confirm</code></div>
                 </div>
-                <div class="mt-3 text-[10px] text-white/40">Download/validação/rollback de releases: usar fluxo de upgrade real; sem barra falsa.</div>
+                <div class="mt-3 text-[10px] text-white/40">Manifesto file/file://https. SHA256 verificado. Sem install sem --confirm.</div>
               </div>
             </div>
           </div>
@@ -263,23 +278,40 @@ export function DialogMakaiWelcome() {
 
         <Show when={tab() === "agentlab"}>
           <div class="relative mt-4 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-4">
-            <div class="text-[13px] font-[560] text-white">Makai Agent Lab</div>
-            <div class="mt-1 text-[11px] leading-5 text-white/55">Estado local de conhecimento/agentes (provisionado pelo bootstrap). Sync Git remoto só quando configurado.</div>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[13px] font-[560] text-white">Makai Agent Lab</div>
+                <div class="mt-1 text-[11px] leading-5 text-white/55">Estado local real (git/knowledge). Operações remotas só com confirmação explícita.</div>
+              </div>
+              <button type="button" class="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] text-white/70 hover:bg-white/[0.08]" onClick={() => { void refetchLab(); void refetchBoot() }}>Atualizar</button>
+            </div>
             <div class="mt-3 grid grid-cols-2 gap-3">
               <div class="rounded-lg border border-white/10 bg-black/15 px-3 py-3">
-                <Row label="Config home" ok={!!boot()?.dataHome}>{boot() ? "detectado" : "desconhecido"}</Row>
-                <Row label="Data home" ok={!!boot()?.dataHome}>{boot()?.dataHome ?? "desconhecido"}</Row>
-                <Row label="Knowledge/INDEX" ok={boot()?.components?.some((c) => c.id === "unrestricted" && c.ok) ?? false} pending={!boot()}> {boot()?.components?.find((c)=>c.id==="unrestricted")?.ok ? "provisionado" : "pendente/verificar"} </Row>
-                <Row label="MCP gerenciado" ok={boot()?.components?.some((c) => c.id.startsWith("mcp-") && c.ok) ?? false} pending={!boot()}>estado via bootstrap</Row>
+                {(() => {
+                  const s = lab() as any
+                  const k = s?.knowledge
+                  return <>
+                    <Row label="Repo Git" ok={!!s?.isGitRepo} pending={lab.loading}>{s?.isGitRepo ? (s?.branch ?? "ok") : (lab.loading ? "lendo..." : "não detectado")}</Row>
+                    <Row label="HEAD" ok={!!s?.head} pending={lab.loading}>{s?.head ?? "—"}</Row>
+                    <Row label="Origin" ok={!!s?.origin} pending={lab.loading}>{s?.origin ?? "sem remote"}</Row>
+                    <Row label="Dirty" ok={!s?.dirtyCount} pending={lab.loading}>{typeof s?.dirtyCount === "number" ? String(s.dirtyCount) : "—"}</Row>
+                    <Row label="Ahead/Behind" ok={(s?.ahead ?? 0) === 0 && (s?.behind ?? 0) === 0} pending={lab.loading}>{s ? `${s?.ahead ?? 0}/${s?.behind ?? 0}` : "—"}</Row>
+                    <Row label="Knowledge" ok={!!k?.index && !!k?.selector} pending={lab.loading}>{k ? (k.index && k.selector ? "INDEX+selector ok" : "incompleto") : "—"}</Row>
+                  </>
+                })()}
               </div>
               <div class="rounded-lg border border-white/10 bg-black/15 px-3 py-3">
-                <div class="text-[11px] font-[560] text-white/80">Ações reais</div>
+                <div class="text-[11px] font-[560] text-white/80">Ações reais (CLI)</div>
                 <div class="mt-2 space-y-1 text-[11px] text-white/55">
-                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai bootstrap status</code> — estado dos recursos</div>
-                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai doctor</code> — diagnóstico</div>
-                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">git -C &lt;config&gt; status</code> — sync manual (quando repo configurado)</div>
+                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai agent-lab status --json</code></div>
+                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai agent-lab fetch origin --confirm</code></div>
+                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai agent-lab pull origin --confirm</code></div>
+                  <div><code class="rounded bg-black/20 px-1 py-0.5 text-white/75">makai agent-lab push origin --confirm</code></div>
                 </div>
-                <div class="mt-3 text-[10px] text-white/40">Sem sync Git automático não configurado; sem execução automática de código do repo.</div>
+                <div class="mt-3 text-[10px] text-white/40">Sem push automático. Sem remote automático. Confirmação obrigatória.</div>
+                <Show when={lab() && ((lab() as any).guards?.issues?.length ?? 0) > 0}>
+                  <div class="mt-2 text-[10px] text-amber-200/80">Guardas: {(((lab() as any).guards?.issues) ?? []).join(", ")}</div>
+                </Show>
               </div>
             </div>
           </div>

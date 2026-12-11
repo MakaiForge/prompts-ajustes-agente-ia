@@ -166,6 +166,8 @@ export const AppAgentLabStatus = Rpc.make("AppAgentLabStatus", {
 
 export const AppDoctorStatus = Rpc.make("AppDoctorStatus", { success: Schema.NullOr(Schema.Unknown) })
 
+export const AppUpdateCenterStatus = Rpc.make("AppUpdateCenterStatus", { success: Schema.NullOr(Schema.Unknown) })
+
 export const AppSetOpenCode2ApiPassword = Rpc.make("AppSetOpenCode2ApiPassword", {
   payload: { password: Schema.String },
 })
@@ -240,6 +242,7 @@ export const AppRpcs = RpcGroup.make(
   AppBootstrapStatus,
   AppAgentLabStatus,
   AppDoctorStatus,
+  AppUpdateCenterStatus,
   AppSetOpenCode2ApiPassword,
   AppOpenCode2ApiSnapshot,
   AppWallpaperSettings,
