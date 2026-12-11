@@ -75,7 +75,7 @@ export function readUpdateConfig() {
     config: {
       schemaVersion: 1 as const,
       manifestUrl: process.env.MAKAI_UPDATE_MANIFEST_URL ?? cfg.manifestUrl ?? DEFAULT_PROMPTS_MANIFEST_URL,
-      target: process.env.MAKAI_UPDATE_TARGET ?? cfg.target,
+      target: process.env.MAKAI_UPDATE_TARGET ?? cfg.target ?? path.join(dataHome(), "packs", "prompts-ajustes-agente-ia"),
       channel: (process.env.MAKAI_UPDATE_CHANNEL as UpdateConfig["channel"]) ?? cfg.channel,
       autoSync: (process.env.MAKAI_UPDATE_AUTOSYNC as UpdateConfig["autoSync"]) ?? cfg.autoSync ?? "manual",
     } satisfies UpdateConfig,
