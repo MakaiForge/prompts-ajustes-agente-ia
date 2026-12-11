@@ -409,7 +409,14 @@ function installMcpBundle(root: string, id: string, comp: ManifestComponent) {
   }
   const wrapperDir = path.join(dataHome(), "scripts", "local", "mcp-bin")
   mkdirSync(wrapperDir, { recursive: true })
-  for (const name of ["aleph-mcp", "gsd-mcp"]) {
+  // Derive launcher names from the component's own JS entries. Writing a fixed ["aleph-mcp","gsd-mcp"]
+  // list made every later mcp-bundle (code-quality, web-dev) overwrite the extras launchers with its
+  // own id, so the wrapper ended up pointing at a non-existent <id>/bin/aleph-mcp.js.
+  const bundleBins = (Array.isArray(comp.bins) ? comp.bins : comp.bins?.[platformKey()]) ?? []
+  for (const bin of bundleBins) {
+    if (!bin.endsWith(".js")) continue
+    if (!existsSync(path.join(dst, bin))) continue
+    const name = bin.slice(0, -3)
     const wrapper = path.join(wrapperDir, name + ".sh")
     writeFileSync(
       wrapper,
@@ -417,7 +424,7 @@ function installMcpBundle(root: string, id: string, comp: ManifestComponent) {
         "#!/usr/bin/env bash",
         "set -euo pipefail",
         'DH="${MAKAICODE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/makai}"',
-        'exec "${MAKAICODE_BUN:-bun}" run "$DH/mcps/' + id + '/bin/' + name + '.js" "$@"',
+        'exec "${MAKAICODE_BUN:-bun}" run "$DH/mcps/' + id + '/bin/' + bin + '" "$@"',
         "",
       ].join("\n"),
     )

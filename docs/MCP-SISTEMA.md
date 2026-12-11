@@ -69,6 +69,15 @@ Se o MCP for hand-rolled (sem SDK), implemente:
 
 Exemplo real: `packages/cli/assets/mcps/system-tools/system-tools-mcp.ts`.
 
+### 3.1 Falhas de conexão conhecidas (2026-12-11)
+
+- `Module not found .../mcps/web-dev/bin/*-mcp.js`: launcher de extras clobberado pelo bootstrap;
+  ver `docs/OTIMIZACOES.md` (2026-12-11). O bundle real vive em `mcps/extras/bin/`.
+- `missing required resultType`: o servidor anuncia `2026-07-28` mas responde no formato legado.
+  Incluir `resultType:"complete"` (e `ttlMs`/`cacheScope` em `tools/list`).
+- `Received a response for an unknown message ID: notifications/initialized`: o servidor respondeu a
+  uma notificação; ignorar métodos `notifications/*` (sem `id`).
+
 ### 4. Registrar no catálogo
 1. `packages/cli/assets/mcp/catalog.json`: `id`, `name`, `description`, `type`, `default_enabled`, `platforms`.
 2. `packages/cli/src/bootstrap.ts`: adicionar o par id → binário/script no catálogo de install (como
@@ -85,6 +94,22 @@ Exemplo real: `packages/cli/assets/mcps/system-tools/system-tools-mcp.ts`.
 ### 6. Documentar
 - Atualizar este arquivo e `docs/MCP.md` (comando, env, paths, troubleshooting).
 - Registrar correções em `docs/OTIMIZACOES.md` no formato sintoma/causa/correção/verificação.
+
+## Backup, rastreabilidade e rollback (operador)
+
+Antes de alterar MCP, ferramentas, agentes ou ativação contextual, o runbook pessoal desta máquina
+está em `docs/MCP-BACKUP-ROLLBACK.md`. Ele cobre:
+
+- mapa **fonte vs. gerado**: `catalog.json`/`mcps/**`/`bootstrap.ts` são fonte; `managed.json` e
+  `state/*.json` são gerados e não devem ser editados à mão;
+- o que preservar (fontes, configs, knowledge, `AGENTS.md`) e o que excluir (segredos, logs, caches,
+  `node_modules`, bancos/WAL);
+- hashes/manifesto, plano de rollback em 6 passos (identificar → parar só o afetado → restaurar
+  caminhos → verificar perms/deps/integridade → confirmar MCPs → validar descoberta/execução) e
+  teste em cópia isolada.
+
+Regra: backup garante reversibilidade, não autoriza mudança destrutiva. Reinstalação limpa via
+Debootstrap reprovisiona o runtime; o backup preserva customizações, não substitui o bootstrap.
 
 ## O que falta para “MCP pronto”
 

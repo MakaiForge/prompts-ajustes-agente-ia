@@ -185,6 +185,7 @@ Subagentes disponíveis: `explore` (busca só-leitura), `general` (multi-etapa),
 avisa e continua → não pergunta se pode seguir para a próxima fase.
 
 ## MCPs integrados (fork) — análise/engenharia
+- **Antes de alterar MCP/agente/plugin/ativação:** seguir `docs/MCP-BACKUP-ROLLBACK.md` (fonte vs. gerado, o que excluir por segredo, hashes, rollback em 6 passos, teste em cópia isolada).
 - `dev-intel` (source MCP, `packages/cli/assets/mcps/dev-intel/`): inventário de repo, mapa/busca de símbolos, diagnósticos (ruff/pyright/biome/eslint/tsc/semgrep/git quando presentes), preview de diff (não aplica), memória persistente JSONL e learning com evidência (`$MAKAICODE_DATA_DIR/dev-intel/`).
 - `eng-tools` (source MCP, `packages/cli/assets/mcps/eng-tools/`): registro/detecção de ferramentas (which/version), capability map (reuso dos MCPs existentes), workflow templates e recomendação tarefa→MCP (read-only).
 - `gf-gfx` (source MCP, `packages/cli/assets/mcps/gf-gfx/`): análise gráfica GF (NIF/KF/SMP/FSM/DDS/BSG/XMF), scan resiliente com checkpoint, export OBJ; read-only, nunca modifica cliente original.

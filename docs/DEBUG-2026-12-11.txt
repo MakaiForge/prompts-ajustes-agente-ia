@@ -1,0 +1,34 @@
+DEBUG/VALIDAÇÃO — 2026-12-11 (Makai)
+
+## 1) Consistência env ↔ fork assets ↔ repo prompts-ajustes-agente-ia
+- Comando: diff -rq em agents/ commands/ knowledge/ plugins/ AGENTS.md
+- Resultado: sem diferenças (env == fork/packages/cli/assets/unrestricted == /tmp/prompts-ajustes-agente-ia).
+
+## 2) Manifest / build assets
+- packages/cli/assets/manifest.json v8: OK, todos files/dirs existem (script Python).
+- bootstrap.ts: instala dirs/files do manifest (installConfigPack/verifyComponent). Correção prévia: installMcpBundle deriva launchers dos bins .js reais (evita clobber aleph/gsd por web-dev).
+- build.ts: copia assets/unrestricted inteiro para dist.
+
+## 3) Testes
+- `cd packages/cli && bun test src/bootstrap.test.ts` => 3 pass, 0 fail, 4 expects.
+- `bun test` completo em packages/cli (background anterior) => falhou por erro externo ACP/OpenCode quota 402 (balance empty), não por regressão do patch.
+
+## 4) Knowledge index/refs
+- Bug: knowledge/INDEX.md tinha 338 referências quebradas (nomes soltos sem subpasta).
+- Correção: normalização automática para paths reais (únicos + contexto de seção para ambíguos). Commitado/pushado.
+- Após correção: 5 refs restantes quebradas (fora da árvore knowledge/, não resolvíveis dentro de knowledge): docs/RELATORIO.md, docs/formatos-gf.md, docs/particulas.md, docs/validacao-completa.md, docs/MAKAI-FORK-IMPLEMENTACAO-REGISTRO.md.
+- selector.md / INDEX-RUSSO.md / research/INDEX.md: refs verificadas após correções anteriores.
+
+## 5) Vazamento de chat/contexto (auditoria rápida por evidência)
+- Session store/history/blob são chaveados por sessionID (packages/core/src/session/store.ts, blob.ts, instructions.ts inFlight map por SessionID). Não achei evidência de mistura de mensagens entre sessões por ID.
+- "leaked-tool-call" no runner NÃO é vazamento de chat; é detecção de tool call vazada como texto pelo modelo para recuperação (nudge).
+- Risco real esperado/por design: memória home/thatch persiste entre conversas (declarado no código) — isso é persistência intencional, não vazamento acidental de conteúdo de outra sessão.
+- Não executei teste E2E multi-sessão concorrente; limite: auditoria estática + inspeção pontual.
+
+## 6) Mudanças de build/versão
+- Manifest v8 (fonte de build/bootstrap) atualizado.
+- Artefatos dist cross-platform não rebuildados aqui (custo/toolchain); build smoke local recomendado: `cd packages/cli && bun run build --single`.
+
+## 7) Higiene git (fork)
+- Fork contém mudanças pré-existentes não minhas: AGENTS.md(root), docs/CONFIG-MAP.md, docs/INDEX.md, docs/MCP-SISTEMA.md, docs/OTIMIZACOES.md, packages/cli/src/bootstrap.ts, deleções packages/cli/assets/scripts/mcp-python-setup.ps1 e scripts/package-mcp-packs.sh, e untracked docs/MCP-BACKUP-ROLLBACK.md + broken plugin backup dir.
+- Não apagar/commitar o broken backup dir sem confirmação.

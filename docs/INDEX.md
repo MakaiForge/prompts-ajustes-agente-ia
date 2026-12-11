@@ -18,6 +18,7 @@ melhorar o fork. Cada item traz o que o documento cobre e quando abri-lo.
 ## Configuração e caminhos
 - **LINKS-SIMBOLICOS.md** — regra de "nenhum caminho absoluto de máquina"; config/bootstrap/scripts simbólicos.
 - **MCP.md** / **MCP-SISTEMA.md** — MCP: onde está no código e como o sistema funciona.
+- **MCP-BACKUP-ROLLBACK.md** — runbook pessoal do operador (não upstream): mapa source/runtime/config/descoberta, o que entra no backup, tratamento de segredos, hashes, plano de rollback em 6 passos e teste em cópia isolada.
 - **MCP-AVALIACAO-GF.md** - avaliacao MCP a MCP (2026-12-07): correcoes (gf-tools, traducao), GrandFantasia (cliente, makai.dll, traducao PT), erros observados e a sonda generica `mcp-probe.ts`.
 - **MCP-GF-DADOS.md** - tools de dados do GrandFantasia no MCP gf-tools (gf_data.py): leitura (personagem, inventario, item, NPC, loja, cena, colecao, lookup) e escrita com dry_run+confirm (correio com registro na colecao, gold, loja, spawn de NPC com C_Npc/T_Npc do cliente, publicacao no updater), config portavel, encoding Big5, bugs corrigidos e verificacao.
 - **GF-ARQUIVO-FANTASIAS.md** - diagnostico do arquivo de fantasias (collection): camadas S/C_Collection + S/C_Item + banco + updater + ZoneServer, achados no 761 (kind vazio, fantasias sem item), a tool `gf_collection_audit` e a correcao proposta.

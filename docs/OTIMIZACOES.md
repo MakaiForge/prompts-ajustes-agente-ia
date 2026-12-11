@@ -375,3 +375,52 @@ em seguida para o total final.
   repetido nas várias línguas). `editor.tsx` concentra editor, ditado e barras: candidato a extrair
   `useDictation` para um módulo próprio.
 
+## 2026-12-11 — MCP: ativação, wrappers extras e protocolo moderno
+
+**Sintoma**: ao ativar por contexto, `aleph` e `gsd` falhavam com
+`Module not found ".../mcps/web-dev/bin/aleph-mcp.js"`; `system-tools` falhava com
+`Invalid result for tools/list: missing required resultType`; `makaicode-tools` gerava
+`Received a response for an unknown message ID: ... notifications/initialized`.
+
+**Causa**:
+1. `installMcpBundle()` (`packages/cli/src/bootstrap.ts`) gravava sempre os launchers
+   `aleph-mcp.sh`/`gsd-mcp.sh` para *qualquer* componente `mcp-bundle`, usando o `id` do
+   componente corrente. Como o manifest instala `extras` → `code-quality` → `web-dev`, o último
+   (`web-dev`) sobrescrevia os wrappers, que passavam a apontar para
+   `<DATA>/mcps/web-dev/bin/{aleph,gsd}-mcp.js` (inexistente). O bundle real sempre existiu em
+   `<DATA>/mcps/extras/bin/`.
+2. Os servidores hand-rolled `system-tools` e `shell-tools` anunciavam `2026-07-28` em
+   `server/discover`, mas respondiam `tools/list`/`tools/call`/`ping` no formato legado. O cliente
+   MCP 2.4.0, na era *modern*, exige `resultType:"complete"` em todo resultado e, para métodos
+   cacheáveis (`tools/list`), também `ttlMs` e `cacheScope`.
+3. `makaicode-tools` tratava `notifications/initialized` como requisição e respondia com erro
+   (`id` ausente), o que o cliente reporta como resposta para ID desconhecido.
+
+**Correção**:
+- `packages/cli/src/bootstrap.ts`: derivar os launchers dos próprios `comp.bins` terminados em `.js`
+  (e só quando o arquivo foi instalado), em vez de uma lista fixa. Assim só `extras` cria
+  `aleph/gsd` e nenhum bundle posterior clobbera.
+- `packages/cli/assets/mcps/system-tools/system-tools-mcp.ts` e
+  `packages/cli/assets/mcps/shell-tools/shell-tools-mcp.ts`: em requisição modern, incluir
+  `resultType:"complete"` em `server/discover`, `ping` e `tools/call`; em `tools/list`, acrescentar
+  `ttlMs:0` e `cacheScope:"private"`. O caminho legado (`2024-11-05`) fica inalterado.
+- `packages/cli/assets/mcps/makaicode-tools/makaicode-tools-mcp.ts`: ignorar notificações
+  (`id === undefined || method.startsWith("notifications/")`).
+
+**Verificação (ambiente vivo)**:
+- Probe moderno direto: `server/discover` e `tools/list` retornam `resultType=complete`,
+  `ttlMs=0`, `cacheScope=private`, 6 tools.
+- `aleph`/`gsd` via wrapper corrigido: `initialize` OK (6 e 4 tools).
+- `makaicode-tools`: notificação não gera resposta; `tools/list` = 4 tools.
+- Fim a fim (`mcp_focus_session`): 3 de 21 ativos — aleph 6, gsd 4, system-tools 6 (~1,1k tokens);
+  `cpu_usage()` e `aleph_search()` executaram; `keep: []` voltou a 0.
+- `linux` (mcp-python 1.7.0): `tools/list` = 23 tools; a lentidão de import gera avisos, não falha.
+
+**Sincronização de build**: os fontes corrigidos também foram propagados para
+`packages/cli/.cache/bootstrap-assets/{linux-x64,linux-arm64,windows-x64}/mcps/...` e
+`packages/cli/dist/cli-{linux-x64,windows-x64}/assets/mcps/...` (diff vazio vs. fonte).
+
+**Origem dos pacotes**: em `packages/cli/assets/mcp/catalog.json`, `system-tools`, `aleph`, `gsd` e
+`makaicode-tools` têm `source: fork` — não há repositório externo a baixar, a correção é no fork.
+`linux`/`gdb`/`ghidra` são `external-stdio` (venv do mcp-python, já instalados e funcionais).
+
