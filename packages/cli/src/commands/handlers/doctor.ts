@@ -94,6 +94,10 @@ export default Runtime.handler(
     lines.push(`mcp_linux_server ${py.linuxMcpServer ? "ok" : "missing"} ${py.linuxMcpServer ?? "not-found"}`)
     lines.push(`mcp_python_runtime ${py.ok ? "ok" : "fail"} ${py.detail}`)
 
+    const { getAgentLabStatus } = yield* Effect.promise(() => import("../../services/agent-lab"))
+    const lab = getAgentLabStatus(process.cwd())
+    lines.push(`agent_lab_git ${lab.isGitRepo ? "ok" : "missing"} branch=${lab.branch ?? "?"} dirty=${lab.dirtyCount} conflicts=${lab.conflicts.length}`)
+
     const logFile = path.join(dh, "log", "opencode.log")
     if (existsSync(logFile)) {
       const errorLines = readFileSync(logFile, "utf8").split(/\r?\n/).filter((line) => line.includes("level=ERROR"))
