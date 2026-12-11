@@ -1,205 +1,213 @@
 {
-  "version": 7,
-  "name": "makai-bootstrap",
-  "inventory": "inventory.json",
-  "components": {
-    "unrestricted": {
-      "enabled": true,
-      "kind": "agent-pack",
-      "files": [
-        "unrestricted/agents/unrestricted.md",
-        "unrestricted/commands/unrestricted.md",
-        "unrestricted/plugins/unrestricted-boost.ts",
-        "unrestricted/agents/analista.md",
-        "unrestricted/agents/redteam.md",
-        "unrestricted/AGENTS.md",
-        "unrestricted/commands/2api-status.md",
-        "unrestricted/commands/2api-restart.md",
-        "unrestricted/commands/2api-health.md",
-        "unrestricted/commands/2api-recover.md",
-        "unrestricted/commands/lean-status.md",
-        "unrestricted/commands/lean-verify.md",
-        "unrestricted/commands/audit-repo.md",
-        "unrestricted/commands/audit-knowledge.md",
-        "unrestricted/agents/code-reviewer.md",
-        "unrestricted/agents/architecture-analyst.md",
-        "unrestricted/agents/knowledge-auditor.md",
-        "unrestricted/agents/lean-specialist.md",
-        "unrestricted/agents/quality-engineer.md",
-        "unrestricted/knowledge/agents/lean-audit.md",
-        "unrestricted/commands/audit.md"
-      ],
-      "dirs": [
-        "unrestricted/knowledge"
-      ]
+    "version": 8,
+    "name": "makai-bootstrap",
+    "inventory": "inventory.json",
+    "components": {
+        "unrestricted": {
+            "enabled": true,
+            "kind": "agent-pack",
+            "files": [
+                "unrestricted/agents/unrestricted.md",
+                "unrestricted/commands/unrestricted.md",
+                "unrestricted/plugins/unrestricted-boost.ts",
+                "unrestricted/agents/analista.md",
+                "unrestricted/agents/redteam.md",
+                "unrestricted/AGENTS.md",
+                "unrestricted/commands/2api-status.md",
+                "unrestricted/commands/2api-restart.md",
+                "unrestricted/commands/2api-health.md",
+                "unrestricted/commands/2api-recover.md",
+                "unrestricted/commands/lean-status.md",
+                "unrestricted/commands/lean-verify.md",
+                "unrestricted/commands/audit-repo.md",
+                "unrestricted/commands/audit-knowledge.md",
+                "unrestricted/agents/code-reviewer.md",
+                "unrestricted/agents/architecture-analyst.md",
+                "unrestricted/agents/knowledge-auditor.md",
+                "unrestricted/agents/lean-specialist.md",
+                "unrestricted/agents/quality-engineer.md",
+                "unrestricted/knowledge/agents/lean-audit.md",
+                "unrestricted/commands/audit.md"
+            ],
+            "dirs": [
+                "unrestricted/knowledge"
+            ]
+        },
+        "opencode-defaults": {
+            "enabled": true,
+            "kind": "config-pack",
+            "dirs": [
+                "opencode-defaults/agents",
+                "opencode-defaults/commands",
+                "opencode-defaults/skills",
+                "opencode-defaults/scripts",
+                "opencode-defaults/glossaries",
+                "opencode-defaults/themes",
+                "opencode-defaults/plugins"
+            ],
+            "files": [
+                "opencode-defaults/mcp-index.json",
+                "opencode-defaults/opencode.jsonc",
+                "opencode-defaults/opencode-fallback.jsonc",
+                "opencode-defaults/CONFIG-MAP.md",
+                "opencode-defaults/requirements.txt"
+            ]
+        },
+        "scripts": {
+            "enabled": true,
+            "kind": "script-pack",
+            "dirs": [
+                "scripts/local",
+                "mcp-bin"
+            ],
+            "files": [
+                "scripts/install-audio-tools.sh",
+                "scripts/install-audio-tools.ts",
+                "scripts/mcp-health.ts",
+                "scripts/mcp-audit.mjs"
+            ]
+        },
+        "audio": {
+            "enabled": true,
+            "required": false,
+            "kind": "audio-tools",
+            "description": "Piper (TTS pt_BR) + whisper.cpp (STT) offline — áudio local. Instala em segundo plano se faltar."
+        },
+        "opencode2api": {
+            "enabled": true,
+            "kind": "managed-service",
+            "platforms": {
+                "linux-x64": "opencode2api/linux-x64/opencode2api",
+                "windows-x64": "opencode2api/windows-x64/opencode2api.exe"
+            }
+        },
+        "ffmpeg": {
+            "enabled": true,
+            "required": false,
+            "kind": "audio-runtime",
+            "description": "FFmpeg/FFplay static build for audio/video playback and capture",
+            "license": "GPL-3.0 (BtbN FFmpeg Builds)",
+            "url": {
+                "linux-x64": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-07-13-42/ffmpeg-N-129635-g8f9c584491-linux64-gpl.tar.xz",
+                "windows-x64": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-07-13-42/ffmpeg-N-129635-g8f9c584491-win64-gpl.zip"
+            },
+            "sha256": {
+                "linux-x64": "6cdb03e6e4d88783bba5d66662d7924afa770dc19310de79889a61f90f98bc63",
+                "windows-x64": "c6fe68c4734a325adb3cf4c11aa464751712b5afbbb6eab40fe8f29b5c57bdef"
+            },
+            "bins": {
+                "linux-x64": [
+                    "ffmpeg",
+                    "ffplay",
+                    "ffprobe"
+                ],
+                "windows-x64": [
+                    "ffmpeg.exe",
+                    "ffplay.exe",
+                    "ffprobe.exe"
+                ]
+            }
+        },
+        "extras": {
+            "enabled": true,
+            "kind": "mcp-bundle",
+            "description": "MCPs extras (aleph: contexto/busca/codigo em projetos grandes; gsd: fases/estado de planejamento)",
+            "bins": [
+                "aleph-mcp",
+                "aleph-mcp.js",
+                "gsd-mcp",
+                "gsd-mcp.js"
+            ]
+        },
+        "code-quality": {
+            "enabled": true,
+            "kind": "mcp-bundle",
+            "description": "ESLint MCP (lint de arquivos para o agente corrigir)"
+        },
+        "web-dev": {
+            "enabled": true,
+            "kind": "mcp-bundle",
+            "description": "Lighthouse MCP (auditoria de performance/acessibilidade/SEO)"
+        },
+        "system-deps": {
+            "enabled": true,
+            "required": false,
+            "kind": "system-deps",
+            "description": "Dependências externas opcionais (instaladas via gerenciador do SO com popup/autorização).",
+            "bin": [
+                "git",
+                "python3"
+            ],
+            "linux": {
+                "apt": [
+                    "git",
+                    "python3",
+                    "curl",
+                    "unzip",
+                    "ripgrep"
+                ],
+                "dnf": [
+                    "git",
+                    "python3",
+                    "curl",
+                    "unzip",
+                    "ripgrep"
+                ],
+                "pacman": [
+                    "git",
+                    "python",
+                    "curl",
+                    "unzip",
+                    "ripgrep"
+                ],
+                "zypper": [
+                    "git",
+                    "python3",
+                    "curl",
+                    "unzip",
+                    "ripgrep"
+                ]
+            },
+            "windows": {
+                "winget": [
+                    "Git.Git",
+                    "Python.Python.3.12"
+                ]
+            }
+        },
+        "uv": {
+            "enabled": true,
+            "required": false,
+            "kind": "user-deps",
+            "description": "uv/uvx (Astral) para MCPs Python como lean-lsp-mcp. Instala em espaço do usuário (sem sudo).",
+            "bin": [
+                "uv",
+                "uvx"
+            ],
+            "linux_cmd": "curl -LsSf https://astral.sh/uv/install.sh | sh",
+            "windows_cmd": "irm https://astral.sh/uv/install.ps1 | iex"
+        },
+        "lean": {
+            "enabled": true,
+            "required": false,
+            "kind": "user-deps",
+            "description": "Lean 4 toolchain via elan (opcional, verificação formal). Instala em espaço do usuário (sem sudo).",
+            "bin": [
+                "elan",
+                "lean",
+                "lake"
+            ],
+            "linux_cmd": "curl https://elan-init.sh -sSf | sh -s -- -y --default-toolchain stable",
+            "windows_cmd": "winget install --id Lean.Elan -e --accept-source-agreements --accept-package-agreements"
+        },
+        "prompts-pack": {
+            "enabled": true,
+            "required": false,
+            "kind": "release-pack",
+            "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/prompts-pack.json",
+            "target": "packs/prompts-ajustes-agente-ia",
+            "description": "Pack público de prompts/agents/knowledge (MakaiForge/prompts-ajustes-agente-ia)."
+        }
     },
-    "opencode-defaults": {
-      "enabled": true,
-      "kind": "config-pack",
-      "dirs": [
-        "opencode-defaults/agents",
-        "opencode-defaults/commands",
-        "opencode-defaults/skills",
-        "opencode-defaults/scripts",
-        "opencode-defaults/glossaries",
-        "opencode-defaults/themes",
-        "opencode-defaults/plugins"
-      ],
-      "files": [
-        "opencode-defaults/mcp-index.json",
-        "opencode-defaults/opencode.jsonc",
-        "opencode-defaults/opencode-fallback.jsonc",
-        "opencode-defaults/CONFIG-MAP.md",
-        "opencode-defaults/requirements.txt"
-      ]
-    },
-    "scripts": {
-      "enabled": true,
-      "kind": "script-pack",
-      "dirs": [
-        "scripts/local",
-        "mcp-bin"
-      ],
-      "files": [
-        "scripts/install-audio-tools.sh",
-        "scripts/install-audio-tools.ts",
-        "scripts/mcp-health.ts",
-        "scripts/mcp-audit.mjs"
-      ]
-    },
-    "audio": {
-      "enabled": true,
-      "required": false,
-      "kind": "audio-tools",
-      "description": "Piper (TTS pt_BR) + whisper.cpp (STT) offline — áudio local. Instala em segundo plano se faltar."
-    },
-    "opencode2api": {
-      "enabled": true,
-      "kind": "managed-service",
-      "platforms": {
-        "linux-x64": "opencode2api/linux-x64/opencode2api",
-        "windows-x64": "opencode2api/windows-x64/opencode2api.exe"
-      }
-    },
-    "ffmpeg": {
-      "enabled": true,
-      "required": false,
-      "kind": "audio-runtime",
-      "description": "FFmpeg/FFplay static build for audio/video playback and capture",
-      "license": "GPL-3.0 (BtbN FFmpeg Builds)",
-      "url": {
-        "linux-x64": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-07-13-42/ffmpeg-N-129635-g8f9c584491-linux64-gpl.tar.xz",
-        "windows-x64": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-07-13-42/ffmpeg-N-129635-g8f9c584491-win64-gpl.zip"
-      },
-      "sha256": {
-        "linux-x64": "6cdb03e6e4d88783bba5d66662d7924afa770dc19310de79889a61f90f98bc63",
-        "windows-x64": "c6fe68c4734a325adb3cf4c11aa464751712b5afbbb6eab40fe8f29b5c57bdef"
-      },
-      "bins": {
-        "linux-x64": [
-          "ffmpeg",
-          "ffplay",
-          "ffprobe"
-        ],
-        "windows-x64": [
-          "ffmpeg.exe",
-          "ffplay.exe",
-          "ffprobe.exe"
-        ]
-      }
-    },
-    "extras": {
-      "enabled": true,
-      "kind": "mcp-bundle",
-      "description": "MCPs extras (aleph: contexto/busca/codigo em projetos grandes; gsd: fases/estado de planejamento)",
-      "bins": [
-        "aleph-mcp",
-        "aleph-mcp.js",
-        "gsd-mcp",
-        "gsd-mcp.js"
-      ]
-    },
-    "code-quality": {
-      "enabled": true,
-      "kind": "mcp-bundle",
-      "description": "ESLint MCP (lint de arquivos para o agente corrigir)"
-    },
-    "web-dev": {
-      "enabled": true,
-      "kind": "mcp-bundle",
-      "description": "Lighthouse MCP (auditoria de performance/acessibilidade/SEO)"
-    },
-    "system-deps": {
-      "enabled": true,
-      "required": false,
-      "kind": "system-deps",
-      "description": "Dependências externas opcionais (instaladas via gerenciador do SO com popup/autorização).",
-      "bin": [
-        "git",
-        "python3"
-      ],
-      "linux": {
-        "apt": [
-          "git",
-          "python3",
-          "curl",
-          "unzip",
-          "ripgrep"
-        ],
-        "dnf": [
-          "git",
-          "python3",
-          "curl",
-          "unzip",
-          "ripgrep"
-        ],
-        "pacman": [
-          "git",
-          "python",
-          "curl",
-          "unzip",
-          "ripgrep"
-        ],
-        "zypper": [
-          "git",
-          "python3",
-          "curl",
-          "unzip",
-          "ripgrep"
-        ]
-      },
-      "windows": {
-        "winget": [
-          "Git.Git",
-          "Python.Python.3.12"
-        ]
-      }
-    },
-    "uv": {
-      "enabled": true,
-      "required": false,
-      "kind": "user-deps",
-      "description": "uv/uvx (Astral) para MCPs Python como lean-lsp-mcp. Instala em espaço do usuário (sem sudo).",
-      "bin": [
-        "uv",
-        "uvx"
-      ],
-      "linux_cmd": "curl -LsSf https://astral.sh/uv/install.sh | sh",
-      "windows_cmd": "irm https://astral.sh/uv/install.ps1 | iex"
-    },
-    "lean": {
-      "enabled": true,
-      "required": false,
-      "kind": "user-deps",
-      "description": "Lean 4 toolchain via elan (opcional, verificação formal). Instala em espaço do usuário (sem sudo).",
-      "bin": [
-        "elan",
-        "lean",
-        "lake"
-      ],
-      "linux_cmd": "curl https://elan-init.sh -sSf | sh -s -- -y --default-toolchain stable",
-      "windows_cmd": "winget install --id Lean.Elan -e --accept-source-agreements --accept-package-agreements"
-    }
-  },
-  "mcp_catalog": "mcp/catalog.json"
+    "mcp_catalog": "mcp/catalog.json"
 }

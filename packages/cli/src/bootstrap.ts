@@ -1,4 +1,4 @@
-import { chmodSync, cpSync, existsSync, linkSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
+import { chmodSync, copyFileSync, cpSync, existsSync, linkSync, lstatSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
 import os from "node:os"
 import path from "node:path"
@@ -28,6 +28,9 @@ type ManifestComponent = {
   bins?: string[] | Record<string, string[]>
   license?: string
   description?: string
+  manifestUrl?: string
+  artifactId?: string
+  target?: string
 }
 
 type Manifest = {
@@ -477,6 +480,46 @@ async function sha256File(file: string) {
 }
 
 async function installDownloadComponent(_root: string, id: string, comp: ManifestComponent, state: State, opts?: BootstrapOpts) {
+  if (comp.manifestUrl) {
+    const { loadManifest, downloadArtifact } = await import("./services/update-service")
+    const osName = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux"
+    const arch = process.arch === "arm64" ? "arm64" : "x64"
+    emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `verificando manifesto ${comp.manifestUrl}` })
+    const loaded = await loadManifest(comp.manifestUrl)
+    const dl = await downloadArtifact({ manifest: loaded.manifest, os: osName as any, arch: arch as any, artifactId: comp.artifactId })
+    const target = comp.target ? (path.isAbsolute(comp.target) ? comp.target : path.join(dataHome(), comp.target)) : path.join(dataHome(), "components", id)
+    mkdirSync(path.dirname(target), { recursive: true })
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "makai-pack-"))
+    try {
+      const fmt = dl.artifact.format ?? (dl.file.endsWith(".zip") ? "zip" : dl.file.endsWith(".tar.gz") ? "tar.gz" : "raw")
+      if (fmt === "zip") {
+        const r = spawnSync("unzip", ["-oq", dl.file, "-d", tmp], { stdio: "ignore" })
+        if (r.status !== 0) throw new Error(`extract failed for ${id}`)
+      } else if (fmt === "tar.gz") {
+        const r = spawnSync("tar", ["-xzf", dl.file, "-C", tmp], { stdio: "ignore" })
+        if (r.status !== 0) throw new Error(`extract failed for ${id}`)
+      } else {
+        mkdirSync(target, { recursive: true })
+        copyFileSync(dl.file, path.join(target, path.basename(dl.file)))
+      }
+      if (fmt === "zip" || fmt === "tar.gz") {
+        const entries = readdirSync(tmp)
+        const payload = entries.length === 1 && statSync(path.join(tmp, entries[0]!)).isDirectory() ? path.join(tmp, entries[0]!) : tmp
+        const backupRoot = path.join(dataHome(), "updates", "backups")
+        mkdirSync(backupRoot, { recursive: true })
+        if (existsSync(target)) {
+          const backup = path.join(backupRoot, path.basename(target) + "-" + Date.now())
+          renameSync(target, backup)
+        }
+        mkdirSync(path.dirname(target), { recursive: true })
+        try { renameSync(payload, target) } catch { cpSync(payload, target, { recursive: true }) }
+      }
+    } finally {
+      try { rmSync(tmp, { recursive: true, force: true }) } catch {}
+    }
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: target, version: state.version }
+    return
+  }
   const url = pickPlatform(comp.url)
   if (!url) return
   const expected = pickPlatform(comp.sha256)
@@ -786,7 +829,7 @@ async function installComponent(root: string, id: string, comp: ManifestComponen
     state.components[id] = { ok: true, at: new Date().toISOString(), skipped: true, detail: "disabled", version: state.version }
     return
   }
-  if (comp.url) { await installDownloadComponent(root, id, comp, state, opts); return }
+  if (comp.url || comp.manifestUrl) { await installDownloadComponent(root, id, comp, state, opts); return }
   const kind = comp.kind ?? id
   if (kind === "managed-service" || id === "opencode2api") { installManagedBinaries(root, comp, id, state); return }
   if (kind === "system-deps") {
@@ -994,6 +1037,10 @@ function verifyComponent(root: string, id: string, comp: ManifestComponent): { o
     if (kind === "mcp-bundle") {
       const dir = path.join(dh, "mcps")
       return existsSync(dir) ? { ok: true, detail: "ok" } : { ok: false, detail: "missing mcps" }
+    }
+    if (comp.manifestUrl) {
+      const target = comp.target ? (path.isAbsolute(comp.target) ? comp.target : path.join(dh, comp.target)) : path.join(dh, "components", id)
+      return existsSync(target) ? { ok: true, detail: "ok" } : { ok: false, detail: `missing ${path.basename(target)}` }
     }
     if (comp.url) {
       const binSpec = pickPlatform(comp.bin) ?? pickPlatform(comp.bins)
