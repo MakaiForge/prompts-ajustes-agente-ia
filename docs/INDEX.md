@@ -43,6 +43,7 @@ melhorar o fork. Cada item traz o que o documento cobre e quando abri-lo.
 - **OTIMIZACOES.md** — registro contínuo de otimizações/correções (sintoma, causa, correção, verificação).
 - **CORRECOES-SERVICO-UPDATER-CLI.md** — correções de serviço (porta explícita), updater/uninstall (caminho do binário) e ambiente de teste do CLI.
 - **BUGS-UI.md** / **BUGS-COMPACTACAO.md** / **BUGS-FERRAMENTAS.md** — bugs de interface, de compactação e de ferramentas que não respondem (fluxo real, causa, correção, pendências).
+- **BUGS-AGENTE-LOOP-TOOLREPAIR-2026-12-11.md** — sessão que "para no meio do raciocínio": loop de tool-repair (`shell` recebendo `code`, `bash`→`shell` repetido), nomes de tool corrompidos, erro 2API `input/10/output`, compactação sem summary e anomalia `executed:false`; causa raiz e correções.
 - **BUGS-UI-WALLPAPER-ANIMADO.md** — foto animada desligava a transparência: `data-makai-wallpaper-active` não era posto no ramo animado de `applyDom` nem em `nextWallpaper`; correção em `wallpaper.tsx` + teste de regressão.
 - **GPU-ACELERACAO.md** — GPU/aceleração no Electron (X11 e Wayland).
 - **IA-LOCAL-OTIMIZACAO-RX580.md** — IA local (Qwen3.5-9B-Uncensored no Ollama): modelo de raciocínio, otimização do serviço (flash attention, KV q8_0, contexto) com medição antes/depois, e uso da RX 580 via Vulkan como VRAM extra (verificado: 19.6 GiB somando as duas placas); o que resolve (capacidade) e o que não (velocidade).
