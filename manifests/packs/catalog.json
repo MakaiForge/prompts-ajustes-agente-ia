@@ -34,6 +34,141 @@
       "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/opencode2api.json",
       "target": "bin",
       "description": "OpenCode2API binário por plataforma. (desativado até publicar assets x64)."
+    },
+    "mcp-dev-intel": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-dev-intel-linux-x64",
+      "target": "mcps/dev-intel",
+      "description": "MCP/pack dev-intel (x64 linux/windows) via release."
+    },
+    "mcp-electron-tools": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-electron-tools-linux-x64",
+      "target": "mcps/electron-tools",
+      "description": "MCP/pack electron-tools (x64 linux/windows) via release."
+    },
+    "mcp-evals": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-evals-linux-x64",
+      "target": "mcps/evals",
+      "description": "MCP/pack evals (x64 linux/windows) via release."
+    },
+    "mcp-extras": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-extras-linux-x64",
+      "target": "mcps/extras",
+      "description": "MCP/pack extras (x64 linux/windows) via release."
+    },
+    "mcp-forge-tools": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-forge-tools-linux-x64",
+      "target": "mcps/forge-tools",
+      "description": "MCP/pack forge-tools (x64 linux/windows) via release."
+    },
+    "mcp-fork-tools": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-fork-tools-linux-x64",
+      "target": "mcps/fork-tools",
+      "description": "MCP/pack fork-tools (x64 linux/windows) via release."
+    },
+    "mcp-gf-gfx": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-gf-gfx-linux-x64",
+      "target": "mcps/gf-gfx",
+      "description": "MCP/pack gf-gfx (x64 linux/windows) via release."
+    },
+    "mcp-makai-forger-download": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-makai-forger-download-linux-x64",
+      "target": "mcps/makai-forger-download",
+      "description": "MCP/pack makai-forger-download (x64 linux/windows) via release."
+    },
+    "mcp-makai-forger-proton": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-makai-forger-proton-linux-x64",
+      "target": "mcps/makai-forger-proton",
+      "description": "MCP/pack makai-forger-proton (x64 linux/windows) via release."
+    },
+    "mcp-makai-forger-system": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-makai-forger-system-linux-x64",
+      "target": "mcps/makai-forger-system",
+      "description": "MCP/pack makai-forger-system (x64 linux/windows) via release."
+    },
+    "mcp-python": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-python-linux-x64",
+      "target": "mcps/python",
+      "description": "MCP/pack python (x64 linux/windows) via release."
+    },
+    "mcp-system-tools": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-system-tools-linux-x64",
+      "target": "mcps/system-tools",
+      "description": "MCP/pack system-tools (x64 linux/windows) via release."
+    },
+    "mcp-traducao": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-traducao-linux-x64",
+      "target": "mcps/traducao",
+      "description": "MCP/pack traducao (x64 linux/windows) via release."
+    },
+    "mcp-web-tools": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-web-tools-linux-x64",
+      "target": "mcps/web-tools",
+      "description": "MCP/pack web-tools (x64 linux/windows) via release."
+    },
+    "mcp-wine-tools": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-wine-tools-linux-x64",
+      "target": "mcps/wine-tools",
+      "description": "MCP/pack wine-tools (x64 linux/windows) via release."
     }
   }
 }
