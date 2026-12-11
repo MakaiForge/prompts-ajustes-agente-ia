@@ -8,7 +8,7 @@
  * - Não embutir Build Lab/ferramentas internas no artefato.
  *
  * LEMBRETE CRÍTICO (não esquecer):
- * - Release = CLI COMPLETO, SEM `--skip-mcps`. `--skip-mcps` só debug local.
+ * - Release padrão: SEM MCPs pesados embutidos (download sob demanda via manifesto/GitHub). Use --include-mcps para build offline/legado.
  * - Agents/AGENTS.md/knowledge/tools/MCPs novos devem estar no manifest+assets antes do build.
  * - Depois do build CLI, copiar binário para `packages/desktop/resources/makai-cli(.exe)` antes de empacotar desktop.
  * - Ver docs/BUILD-RELEASE-RULES.md e docs/BUILD-INVENTORY.md.
@@ -59,7 +59,9 @@ const baselineFlag = process.argv.includes("--baseline")
 const requestedTarget = process.env.OPENCODE_TARGET
 const skipInstall = process.argv.includes("--skip-install")
 const skipWebUi = process.argv.includes("--skip-web-ui")
-const skipMcps = process.argv.includes("--skip-mcps")
+// Default: não embutir MCPs pesados (baixados sob demanda pelo bootstrap/download).
+// Use --include-mcps para embutir assets/mcps (build legado/offline).
+const skipMcps = !process.argv.includes("--include-mcps")
 const solidPlugin = createSolidTransformPlugin()
 const highlights = Script.preview ? undefined : embed(process.env.OPENCODE_RELEASE_NOTES)
 const releaseAssets = new Map<string, Promise<Map<string, string>>>()
@@ -239,17 +241,9 @@ const wsReexportPlugin: BunPlugin = {
   },
 }
 
-// NOTE (GF-GFX / MCPs embutidos) — NÃO REMOVER, NÃO "LIMPAR", NÃO REESCREVER POR "SIMPLIFICAÇÃO".
-// Este bloco empacota assets/mcps no bootstrap do binário (distribuição para todos os usuários).
-// - gf-gfx (packages/cli/assets/mcps/gf-gfx): MCP read-only de análise gráfica Grand Fantasia
-//   (NIF/KF/SMP/FSM/DDS/BSG/XMF; scan resiliente JSONL+checkpoint; export OBJ; selftest).
-//   Scripts/docs bundled; depende só de GF_CLIENT_ROOT e (deep NIF/export) GF_GFX_PYFFI.
-// - port-tools: MCP de relink/recomp (server.json+README rastreados; binários grandes ficam fora do git).
-// - NÃO apagar: skipMcps, signature(), tarGzParallel(), BUILD_CORES/log(), a lista assets/mcps em
-//   bootstrapBaseSig, nem a cópia assets/mcps -> stage (hardlink com fallback cp -a) / --skip-mcps.
-// - .gitignore: libera gf-gfx/** e port-tools/server.json+README; mantém __pycache__/binários ignorados.
-// - bunfig.toml ignora **/assets/** nos testes (fixtures MCP/vitest não são teste do CLI).
-// Se alterar o empacotamento, preserve o cache por assinatura e a inclusão de assets/mcps.
+// NOTE (MCPs/assets): por decisão 2026-12-11, build padrão NÃO embute assets/mcps pesados.
+// MCPs/ferramentas grandes são baixados sob demanda (manifesto/GitHub release).
+// --include-mcps reativa bundle legado/offline. Preserve cache por assinatura e mecanismo de cópia.
 const bootstrapBaseSig = signature([
   path.join(dir, "assets", "manifest.json"),
   path.join(dir, "assets", "inventory.json"),

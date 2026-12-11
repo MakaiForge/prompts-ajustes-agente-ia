@@ -216,3 +216,8 @@
 - `update-center config`: default manifest público (prompts-ajustes-agente-ia raw). `check` usa config/env/default.
 - Desktop/App: IPC `AppUpdateCenterCheck` (CLI check) + botão "Verificar atualizações" em Configurações (read-only; download/apply via CLI --confirm).
 - `scripts/check-secrets.sh`: ignora test/fixtures para reduzir falso positivo; ok.
+
+## 2026-12-11 — Build sem MCPs embutidos por padrão
+- `packages/cli/script/build.ts`: padrão agora **não** embute `assets/mcps` (pesado). Use `--include-mcps` para build offline/legado.
+- Motivo: binário menor; MCPs/ferramentas baixados sob demanda via manifesto/download.
+- Repo prompts público atualizado com estrutura real (agents/commands/skills/knowledge/AGENTS.md/docs/manifests).
