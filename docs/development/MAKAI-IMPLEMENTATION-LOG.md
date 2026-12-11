@@ -150,3 +150,7 @@
 - `services/agent-lab.ts`: `commitLocal()` (confirm obrigatório, mensagem obrigatória, bloqueia conflitos, bloqueia sem staged salvo --all explícito).
 - `makai agent-lab commit <message> --confirm [--all] [--cwd]` (sem push/amend).
 - Testes (repo temp /tmp): sem confirm bloqueado; commit staged ok; mensagem vazia bloqueada; sem staged bloqueado; --all explícito ok.
+
+## 2026-12-11 — GIT-002 init local seguro
+- `makai agent-lab init --confirm [--cwd]` (sem remote).
+- Testes temp dir: sem confirm bloqueia; init ok; re-init bloqueado.

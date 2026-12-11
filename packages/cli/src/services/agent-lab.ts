@@ -131,3 +131,12 @@ export function commitLocal(cwd: string, message: string, opts: { confirm: boole
   if (r.code !== 0) return { ok: false, message: "falha ao criar commit", stdout: r.out, stderr: r.err }
   return { ok: true, message: "commit criado", stdout: r.out, stderr: r.err }
 }
+
+export function initLocalRepo(cwd: string, opts: { confirm: boolean }): AgentLabWriteResult {
+  if (!opts.confirm) return { ok: false, message: "confirmação obrigatória: passe --confirm" }
+  const s = getAgentLabStatus(cwd)
+  if (s.isGitRepo) return { ok: false, message: "já é um repositório git" }
+  const r = git(cwd, ["init"])
+  if (r.code !== 0) return { ok: false, message: "falha ao inicializar repositório git", stdout: r.out, stderr: r.err }
+  return { ok: true, message: "repositório git inicializado", stdout: r.out, stderr: r.err }
+}

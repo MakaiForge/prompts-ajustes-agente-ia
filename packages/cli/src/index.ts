@@ -93,6 +93,7 @@ const Handlers = Runtime.handlers(Commands, {
     status: () => import("./commands/handlers/agent-lab/status"),
     "branch-create": () => import("./commands/handlers/agent-lab/branch-create"),
     commit: () => import("./commands/handlers/agent-lab/commit"),
+    init: () => import("./commands/handlers/agent-lab/init"),
   },
   "update-center": {
     "validate-manifest": () => import("./commands/handlers/update-center/validate-manifest"),

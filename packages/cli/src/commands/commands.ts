@@ -173,6 +173,13 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             all: Flag.Boolean("all").pipe(Flag.withDescription("Stage tracked modified/deleted files (-a); explicit opt-in"), Flag.withDefault(false)),
           },
         }),
+        Spec.make("init", {
+          description: "Initialize a local git repository (requires --confirm; no remote)",
+          params: {
+            cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm local write operation"), Flag.withDefault(false)),
+          },
+        }),
       ],
     }),
     Spec.make("update-center", {
