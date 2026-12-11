@@ -9,9 +9,13 @@ export default Runtime.handler(
   Effect.fn("cli.agent-lab.init")(function* (input) {
     const cwd = Option.getOrElse(input.cwd, () => process.cwd())
     const result = initLocalRepo(cwd, { confirm: input.confirm })
-    process.stdout.write(`${result.ok ? "ok" : "error"} ${result.message}${EOL}`)
-    if (result.stdout) process.stdout.write(result.stdout + EOL)
-    if (result.stderr) process.stdout.write(result.stderr + EOL)
+    if ((input as any).json) {
+      process.stdout.write(JSON.stringify(result, null, 2) + EOL)
+    } else {
+      process.stdout.write(`${result.ok ? "ok" : "error"} ${result.message}${EOL}`)
+      if (result.stdout) process.stdout.write(result.stdout + EOL)
+      if (result.stderr) process.stdout.write(result.stderr + EOL)
+    }
     if (!result.ok) process.exitCode = 1
   }),
 )

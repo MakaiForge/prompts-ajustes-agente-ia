@@ -165,6 +165,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
             confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm local write operation"), Flag.withDefault(false)),
             checkout: Flag.Boolean("checkout").pipe(Flag.withDescription("Checkout the new branch after creation"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
           },
         }),
         Spec.make("commit", {
@@ -174,6 +175,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
             confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm local write operation"), Flag.withDefault(false)),
             all: Flag.Boolean("all").pipe(Flag.withDescription("Stage tracked modified/deleted files (-a); explicit opt-in"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
           },
         }),
         Spec.make("init", {
@@ -181,6 +183,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           params: {
             cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
             confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm local write operation"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
           },
         }),
       ],
@@ -192,6 +195,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           description: "Validate a local release manifest file",
           params: {
             file: Argument.String("file").pipe(Argument.withDescription("Path to manifest JSON")),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
           },
         }),
         Spec.make("check", {
