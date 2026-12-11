@@ -976,8 +976,17 @@ function verifyComponent(root: string, id: string, comp: ManifestComponent): { o
     if (kind === "config-pack") {
       const cfg = configHome()
       const files = comp.files ?? []
-      const missing = files.filter((f) => !existsSync(path.join(cfg, path.basename(f))))
-      return missing.length ? { ok: false, detail: `missing: ${missing.slice(0,3).join(",")}` } : { ok: true, detail: "ok" }
+      const missingFiles = files.filter((f) => {
+        const target = f.replace(/^opencode-defaults\//, "").replace(/^unrestricted\//, "")
+        return !existsSync(path.join(cfg, target))
+      })
+      const dirs = comp.dirs ?? []
+      const missingDirs = dirs.filter((d) => {
+        const target = d.replace(/^opencode-defaults\//, "").replace(/^unrestricted\//, "")
+        return !existsSync(path.join(cfg, target))
+      })
+      const missing = [...missingFiles, ...missingDirs]
+      return missing.length ? { ok: false, detail: `missing: ${missing.slice(0, 3).join(",")}` } : { ok: true, detail: "ok" }
     }
     if (kind === "script-pack") {
       return existsSync(path.join(dh, "scripts", "local")) ? { ok: true, detail: "ok" } : { ok: false, detail: "missing scripts/local" }
@@ -995,9 +1004,18 @@ function verifyComponent(root: string, id: string, comp: ManifestComponent): { o
     }
     if (kind === "agent-pack") {
       const cfg = configHome()
+      const files = comp.files ?? []
+      const missingFiles = files.filter((f) => {
+        const target = f.replace(/^opencode-defaults\//, "").replace(/^unrestricted\//, "")
+        return !existsSync(path.join(cfg, target))
+      })
       const dirs = comp.dirs ?? []
-      const ok = dirs.every((d) => existsSync(path.join(cfg, path.basename(d))))
-      return ok ? { ok: true, detail: "ok" } : { ok: false, detail: "missing dirs" }
+      const missingDirs = dirs.filter((d) => {
+        const target = d.replace(/^opencode-defaults\//, "").replace(/^unrestricted\//, "")
+        return !existsSync(path.join(cfg, target))
+      })
+      const missing = [...missingFiles, ...missingDirs]
+      return missing.length ? { ok: false, detail: `missing: ${missing.slice(0, 3).join(",")}` } : { ok: true, detail: "ok" }
     }
     return { ok: true, detail: "ok" }
   } catch (e) {

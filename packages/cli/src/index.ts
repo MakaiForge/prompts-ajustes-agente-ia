@@ -40,9 +40,13 @@ process.env.MAKAICODE_DATA_DIR ??= path.join(process.env.XDG_DATA_HOME ?? path.j
 process.env.MAKAICODE_CONFIG_DIR ??= process.env.OPENCODE_CONFIG_DIR ?? path.join(process.env.XDG_CONFIG_HOME ?? path.join(os.homedir(), ".config"), "makai")
 
 ensurePluginRuntime()
-void import("./bootstrap")
-  .then((m) => m.bootstrapMakai({ quiet: true }))
-  .catch(() => {})
+{
+  const state = path.join(process.env.MAKAICODE_DATA_DIR!, "state", "bootstrap.json")
+  const firstBoot = process.env.MAKAICODE_BOOTSTRAP_DISABLE !== "1" && !await Bun.file(state).exists()
+  const run = import("./bootstrap").then((m) => m.bootstrapMakai({ quiet: true }))
+  if (firstBoot) await run.catch(() => {})
+  else void run.catch(() => {})
+}
 
 if (process.env.OPENCODE_SSH_ASKPASS_PORT) {
   const { askpass } = await import("./ssh-askpass")
