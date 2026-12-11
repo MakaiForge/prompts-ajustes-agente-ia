@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "name": "makai-thirdparty-pack",
+  "version": "0.0.1",
+  "updated": "2026-12-11",
+  "distros": [
+    {"id":"windows-x64","os":"windows","arch":"x64","catalog":"windows-x64/catalog.json"},
+    {"id":"linux-x64","os":"linux","arch":"x64","catalog":"linux-x64/catalog.json"}
+  ],
+  "notes": [
+    "MCPs/funções do projeto ficam no binário/build do Makai.",
+    "Binários grandes publicados como Release assets; git guarda manifests/scripts/docs."
+  ]
+}
