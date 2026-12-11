@@ -92,3 +92,8 @@ Método (honesto)
 ## Melhorias implementadas (avaliadas)
 - Úteis: seção Qualidade de execução no AGENTS.md; confirmacao-entendimento mais forte; session-continuity aprendizado concreto; manifest v8 dirs (corrige envio de MDs); registro de adoção.
 - Não comprovadas por bateria independente: redução real de falhas em modelos free/pequenos (faltou harness).
+
+## Ajuste aplicado após bateria (autorizado)
+- Erro: agente criou/pushou repo GitHub errado sem confirmação de destino (`MakaiForge/Makai_coder`), violando expectativa de autorização para ação externa persistente.
+- Ajuste: `knowledge/agents/permissions.md` ganhou regra explícita — antes de criar/deletar repo, adicionar remote, push/force-push, PR/release/publicar: confirmar destino exato (owner/repo/branch/remote), nunca assumir por nome parecido, nunca criar repo remoto sem pedido explícito.
+- Aplicado em: ambiente `/home/cas/.config/makai`, fork `Makai_coder` (assets+runtime), repo `MakaiForge/prompts-ajustes-agente-ia`.
