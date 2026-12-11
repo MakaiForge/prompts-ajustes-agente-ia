@@ -82,3 +82,13 @@
   - `bun run src/index.ts doctor` => `mcp_python_runtime ok ok`.
   - `bun run src/index.ts bootstrap status` => `ok resource mcp_python_runtime ok`.
 - Estado: RUNTIME-010/011/012/014 = TESTING (mínimo funcional local). Falta instalação limpa, Windows, schema formal.
+
+## 2026-12-11 — Agent Lab Git local (read-only mínimo)
+- Tarefa: LAB-001/GIT-001 (início mínimo, read-only, sem push/fetch/write).
+- Alterações:
+  - `packages/cli/src/commands/commands.ts`: adiciona `agent-lab status`.
+  - `packages/cli/src/commands/handlers/agent-lab/status.ts`: status git read-only (branch/head/remotes/dirty) + presença knowledge/AGENTS.
+  - `packages/cli/src/index.ts`: registra handler.
+- Teste:
+  - `bun run src/index.ts agent-lab status` => mostrou repo/branch/head/dirty/remotes/knowledge reais.
+- Limitações: sem serviço compartilhado separado, sem log/diff, sem UI/IPC, sem operações de escrita.

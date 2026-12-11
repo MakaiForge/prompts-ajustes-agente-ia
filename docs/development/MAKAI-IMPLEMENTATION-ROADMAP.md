@@ -59,8 +59,8 @@ Fonte oficial de verdade para implementação incremental do Makai (Bootstrap, R
 ## FASE 4 — Agent Lab: Git local
 | ID | Descrição | Estado | Prioridade | Dependências | Arquivos | Implementação | Testes obrigatórios | Critérios de aceitação | Evidências | Pendências | Commit |
 |---|---|---|---:|---|---|---|---|---|---|---|---|
-| LAB-001 | Definir modelo de estado Agent Lab local | TODO | P1 | FASE1 | novo `services/agent-lab/*` | repo path, branch, dirty, ahead/behind, last sync | teste schema | estado serializável | - | - | - |
-| GIT-001 | Serviço Git local tipado (status/branch/log/diff) | TODO | P1 | LAB-001 | service + CLI | comandos git tipados, sem shell arbitrário | repo fixture local | leitura correta | - | - | - |
+| LAB-001 | Definir modelo de estado Agent Lab local | TESTING | P1 | FASE1 | `packages/cli/src/commands/handlers/agent-lab/status.ts` (mínimo) | repo path, branch, dirty, remotes, knowledge presence (read-only) | smoke CLI | estado real exibido | `makai agent-lab status` ok (2026-12-11) | extrair serviço tipado compartilhado | working tree |
+| GIT-001 | Serviço Git local tipado (status/branch/log/diff) | IN_PROGRESS | P1 | LAB-001 | service + CLI | status/branch/head/remotes/dirty read-only; falta log/diff/serviço separado | repo fixture local | leitura correta | smoke local ok | falta log/diff/JSON schema/serviço compartilhado | working tree |
 | GIT-002 | Operações Git locais seguras (init/branch/commit) | TODO | P2 | GIT-001 | service + CLI | confirmação para destrutivas | testes repo temp | sem sobrescrever alterações | - | - | - |
 | GIT-003 | Proteção contra dirty/conflicts | TODO | P1 | GIT-001 | service | bloquear operações perigosas | testes dirty/conflict | erros claros | - | - | - |
 

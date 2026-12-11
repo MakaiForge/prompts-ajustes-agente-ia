@@ -140,6 +140,17 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         }),
       ],
     }),
+    Spec.make("agent-lab", {
+      description: "Inspect local Agent Lab / repository state (read-only)",
+      commands: [
+        Spec.make("status", {
+          description: "Show local git/config knowledge status (read-only)",
+          params: {
+            cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
+          },
+        }),
+      ],
+    }),
     Spec.make("opencode2api", {
       description: "Manage the local OpenCode2API gateway",
       commands: [
