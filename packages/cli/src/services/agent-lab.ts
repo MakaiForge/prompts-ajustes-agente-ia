@@ -15,6 +15,7 @@ export type AgentLabStatus = {
   changes: string[]
   conflicts: string[]
   knowledge: { dir: string; exists: boolean; index: boolean; selector: boolean; agentsMd: boolean }
+  guards: { safeForLocalWrite: boolean; safeForPush: boolean; issues: string[] }
 }
 
 function git(cwd: string, args: string[]) {
@@ -39,6 +40,7 @@ export function getAgentLabStatus(cwd = process.cwd()): AgentLabStatus {
       selector: existsSync(path.join(knowledge, "selector.md")),
       agentsMd: existsSync(path.join(configHome, "AGENTS.md")),
     },
+    guards: { safeForLocalWrite: false, safeForPush: false, issues: ["not a git repository"] },
   }
   const inside = git(cwd, ["rev-parse", "--is-inside-work-tree"])
   if (inside.code !== 0 || inside.out !== "true") return base
@@ -53,6 +55,11 @@ export function getAgentLabStatus(cwd = process.cwd()): AgentLabStatus {
   const changes = status.out ? status.out.split(/\n/).filter(Boolean) : []
   const conflictFiles = conflicts.out ? conflicts.out.split(/\n/).filter(Boolean) : []
   const ab = aheadBehind.code === 0 ? aheadBehind.out.split(/\s+/).map((n) => Number(n)) : []
+  const issues: string[] = []
+  if (conflictFiles.length > 0) issues.push("conflicts present")
+  if (changes.length > 0) issues.push("working tree dirty")
+  if (origin.code !== 0) issues.push("origin remote missing")
+  if (upstream.code !== 0) issues.push("upstream missing")
   return {
     ...base,
     isGitRepo: true,
@@ -66,6 +73,11 @@ export function getAgentLabStatus(cwd = process.cwd()): AgentLabStatus {
     dirtyCount: changes.length,
     changes: changes.slice(0, 50),
     conflicts: conflictFiles.slice(0, 50),
+    guards: {
+      safeForLocalWrite: conflictFiles.length === 0,
+      safeForPush: conflictFiles.length === 0 && origin.code === 0,
+      issues,
+    },
   }
 }
 

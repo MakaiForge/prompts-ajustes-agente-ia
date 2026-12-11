@@ -134,3 +134,8 @@
 ## 2026-12-11 — Contrato JSON bootstrap status
 - `makai bootstrap status --json` retorna estado estruturado (state/progress/resources/pythonRuntime) para consumo futuro por IPC/UI.
 - Testes: `--json` OK (campos presentes); saída texto inalterada.
+
+## 2026-12-11 — GIT-003 guards read-only
+- `services/agent-lab.ts`: `guards.safeForLocalWrite/safeForPush/issues`.
+- `agent-lab status`: expõe guards no texto/JSON.
+- Teste: repo dirty sem origin/upstream => `safeForPush:false`, issues claras.

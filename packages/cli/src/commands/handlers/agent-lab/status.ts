@@ -36,6 +36,9 @@ export default Runtime.handler(
     lines.push(`knowledge_index ${s.knowledge.index ? "ok" : "missing"}`)
     lines.push(`knowledge_selector ${s.knowledge.selector ? "ok" : "missing"}`)
     lines.push(`agents_md ${s.knowledge.agentsMd ? "ok" : "missing"}`)
+    lines.push(`safe_local_write ${s.guards.safeForLocalWrite ? "yes" : "no"}`)
+    lines.push(`safe_push ${s.guards.safeForPush ? "yes" : "no"}`)
+    for (const issue of s.guards.issues) lines.push(`guard ${issue}`)
     if (s.changes.length) {
       lines.push("changes:")
       for (const line of s.changes.slice(0, 20)) lines.push(` ${line}`)
