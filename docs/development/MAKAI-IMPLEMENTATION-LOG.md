@@ -221,3 +221,10 @@
 - `packages/cli/script/build.ts`: padrão agora **não** embute `assets/mcps` (pesado). Use `--include-mcps` para build offline/legado.
 - Motivo: binário menor; MCPs/ferramentas baixados sob demanda via manifesto/download.
 - Repo prompts público atualizado com estrutura real (agents/commands/skills/knowledge/AGENTS.md/docs/manifests).
+
+## 2026-12-11 — Fechamento (máximo possível neste ambiente)
+- Bootstrap: merge catálogo remoto público + install release-pack (manifestUrl/artifactId/target) + emerge/gentoo; build default sem mcps embutidos.
+- Update: `apply-pack` seletivo para ~/.config/makai (backup, confirm); IPC/UI botão aplicar pack.
+- Repo público `MakaiForge/prompts-ajustes-agente-ia`: releases `v0.0.2` (prompts-pack x64 linux/windows) e `components-v0.0.1` (15+3 packs MCP). Catalogo `manifests/packs/catalog.json`.
+- Smoke: apply-pack real ok (baixou release, verificou SHA256, copiou dirs selecionados, backup criado).
+- Não feito por bloqueio real: assinatura (sem chave privada), upload de packs gigantes (grandfantasia/computer/rea-mcp), self-update binário completo/CI/Windows real, push do fork.
