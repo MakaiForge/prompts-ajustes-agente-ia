@@ -199,3 +199,9 @@
 - Documentado `docs/development/AGENT-KNOWLEDGE-UPDATE-FLOW.md` (backup zip local, teste, delete zip, doc, commit seletivo, sem segredo).
 - `github-ops.md` atualizado com estado de auth (`gh` configurado) e fluxo de atualização.
 - Repo prompts recebeu `docs/AGENT-KNOWLEDGE-UPDATE-FLOW.md` (push `d1ddcc6`).
+
+## 2026-12-11 — Sync config + higiene
+- `update-center config/sync`: config persistida em `state/update-config.json` (manifestUrl/target/channel/autoSync) com env override; sync check/apply com `--confirm`.
+- `update-service`: resume básico (Range/.part), lock anti-concorrência, cleanup de .part em falha SHA256.
+- Higiene: `.gitignore` reforçado; `scripts/check-secrets.sh` adicionado.
+- Smoke: config write/read ok; apply via config/manifest local ok (target /tmp isolado).

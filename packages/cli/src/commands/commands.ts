@@ -293,6 +293,25 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
           },
         }),
+        Spec.make("sync", {
+          description: "Check/apply update using configured manifest URL/target (apply requires --confirm)",
+          params: {
+            url: Flag.String("url").pipe(Flag.withDescription("Manifest URL/file (overrides config/env)"), Flag.optional),
+            target: Flag.String("target").pipe(Flag.withDescription("Target dir/file (overrides config/env)"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Apply if update available (required for apply)"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("config", {
+          description: "Show/set update-center config (manifestUrl/target/channel/autoSync)",
+          params: {
+            manifestUrl: Flag.String("manifest-url").pipe(Flag.withDescription("Manifest URL/file"), Flag.optional),
+            target: Flag.String("target").pipe(Flag.withDescription("Default apply target"), Flag.optional),
+            channel: Flag.Literals("channel", ["stable","beta","dev"] as const).pipe(Flag.withDescription("Channel"), Flag.optional),
+            autoSync: Flag.Literals("auto-sync", ["manual","startup"] as const).pipe(Flag.withDescription("Auto sync policy"), Flag.optional),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
       ],
     }),
     Spec.make("opencode2api", {

@@ -83,3 +83,12 @@ docs/opencode2api/projetos/jasonxu-opencode2api/
 docs/opencode2api/projetos/llm-keypool/
 docs/opencode2api/projetos/nvidia-hub/
 docs/opencode2api/projetos/opencode-loophole/
+
+# local secrets/backups (never commit)
+*.pem
+*.key
+*.p12
+*.pfx
+.env.*
+!.env.example
+/tmp/makai/

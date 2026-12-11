@@ -35,10 +35,57 @@ function readJson<T>(file: string): T | undefined {
   try { return JSON.parse(readFileSync(file, "utf8")) as T } catch { return undefined }
 }
 
+function withUpdateLock<T>(fn: () => Promise<T>): Promise<T> {
+  const lock = path.join(updateCacheDir(), "update.lock")
+  ensureDir(path.dirname(lock))
+  if (existsSync(lock)) {
+    try {
+      const age = Date.now() - statSync(lock).mtimeMs
+      if (age < 10 * 60 * 1000) throw new Error(`update lock ativo (${lock}); aguarde ou remova se estiver stale`)
+    } catch (e) {
+      if (String(e).includes("update lock ativo")) throw e
+    }
+    try { rmSync(lock, { force: true }) } catch {}
+  }
+  writeFileSync(lock, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }) + "\n")
+  return fn().finally(() => { try { rmSync(lock, { force: true }) } catch {} })
+}
+
 export function updateStateFile() { return path.join(dataHome(), "state", "update-state.json") }
+export function updateConfigFile() { return path.join(dataHome(), "state", "update-config.json") }
 export function updateCacheDir() { return ensureDir(path.join(dataHome(), "updates")) }
 
 export function readUpdateState() { return readJson<UpdateState>(updateStateFile()) }
+
+export type UpdateConfig = {
+  schemaVersion: 1
+  manifestUrl?: string
+  target?: string
+  channel?: "stable" | "beta" | "dev"
+  autoSync?: "manual" | "startup"
+}
+
+export function readUpdateConfig() {
+  const file = updateConfigFile()
+  const cfg = readJson<UpdateConfig>(file) ?? { schemaVersion: 1 as const }
+  return {
+    configFile: file,
+    config: {
+      schemaVersion: 1 as const,
+      manifestUrl: process.env.MAKAI_UPDATE_MANIFEST_URL ?? cfg.manifestUrl,
+      target: process.env.MAKAI_UPDATE_TARGET ?? cfg.target,
+      channel: (process.env.MAKAI_UPDATE_CHANNEL as UpdateConfig["channel"]) ?? cfg.channel,
+      autoSync: (process.env.MAKAI_UPDATE_AUTOSYNC as UpdateConfig["autoSync"]) ?? cfg.autoSync ?? "manual",
+    } satisfies UpdateConfig,
+  }
+}
+
+export function writeUpdateConfig(next: Partial<UpdateConfig>) {
+  const cur = readUpdateConfig().config
+  const merged: UpdateConfig = { ...cur, ...next, schemaVersion: 1 }
+  writeJsonAtomic(updateConfigFile(), merged)
+  return merged
+}
 
 function fileFromUrl(url: string) {
   if (url.startsWith("file://")) return decodeURIComponent(url.slice("file://".length))
@@ -68,20 +115,49 @@ async function sha256File(file: string) {
   return h.digest("hex")
 }
 
-async function downloadToFile(url: string, dest: string, timeoutMs = 120000) {
+export type DownloadProgress = { phase: "download"; url: string; bytes: number; total?: number; resumed?: boolean }
+
+async function downloadToFile(url: string, dest: string, timeoutMs = 120000, onProgress?: (p: DownloadProgress) => void) {
   const local = fileFromUrl(url)
   if (local || (!/^https?:\/\//.test(url) && existsSync(url))) {
     const src = local ?? url
     copyFileSync(src, dest)
-    return { bytes: statSync(dest).size, source: src }
+    const bytes = statSync(dest).size
+    onProgress?.({ phase: "download", url, bytes, total: bytes })
+    return { bytes, source: src }
   }
   if (!/^https?:\/\//.test(url)) throw new Error(`unsupported source: ${url}`)
-  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "follow", headers: { "user-agent": "makai-update-center" } })
+
+  let offset = 0
+  if (existsSync(dest)) {
+    try { offset = statSync(dest).size } catch { offset = 0 }
+  }
+  const headers: Record<string, string> = { "user-agent": "makai-update-center" }
+  if (offset > 0) headers["range"] = `bytes=${offset}-`
+  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "follow", headers })
+  if (res.status === 416 && offset > 0) {
+    // already complete
+    const bytes = statSync(dest).size
+    onProgress?.({ phase: "download", url, bytes, total: bytes, resumed: true })
+    return { bytes, source: url }
+  }
   if (res.ok && res.body) {
+    const resumed = res.status === 206 && offset > 0
+    const mode = resumed ? "append" : "replace"
+    if (!resumed) offset = 0
+    const totalHeader = res.headers.get("content-length")
+    const total = totalHeader ? offset + Number(totalHeader) : undefined
     const ab = await res.arrayBuffer()
     const buf = Buffer.from(ab)
-    writeFileSync(dest, buf)
-    return { bytes: buf.length, source: url }
+    if (mode === "append") {
+      const { appendFileSync } = await import("node:fs")
+      appendFileSync(dest, buf)
+    } else {
+      writeFileSync(dest, buf)
+    }
+    const bytes = statSync(dest).size
+    onProgress?.({ phase: "download", url, bytes, total, resumed })
+    return { bytes, source: url }
   }
   // Private GitHub repo fallback: use gh auth if available (no token printed).
   const gh = (Bun.which("gh") ?? (existsSync("/usr/bin/gh") ? "/usr/bin/gh" : undefined))
@@ -91,7 +167,9 @@ async function downloadToFile(url: string, dest: string, timeoutMs = 120000) {
     const r = spawnSync(gh, ["api", `repos/${owner}/${repo}/zipball/${ref}`], { encoding: "buffer", timeout: timeoutMs, maxBuffer: 128 * 1024 * 1024 })
     if (r.status === 0 && r.stdout && (r.stdout as Buffer).length > 0) {
       writeFileSync(dest, r.stdout as Buffer)
-      return { bytes: (r.stdout as Buffer).length, source: `gh:${owner}/${repo}@${ref}` }
+      const bytes = (r.stdout as Buffer).length
+      onProgress?.({ phase: "download", url, bytes, total: bytes })
+      return { bytes, source: `gh:${owner}/${repo}@${ref}` }
     }
   }
   throw new Error(`download failed: HTTP ${res.status} ${url}`)
@@ -114,19 +192,27 @@ export async function downloadArtifact(input: {
   cacheDir?: string
   timeoutMs?: number
 }) {
-  const artifact = input.artifactId
-    ? input.manifest.artifacts.find((a) => a.id === input.artifactId) ?? null
-    : selectCompatibleArtifact(input.manifest, input.os, input.arch)
-  if (!artifact) throw new Error("no compatible artifact")
-  const dir = ensureDir(input.cacheDir ?? path.join(updateCacheDir(), "downloads"))
-  const name = `${artifact.id}-${artifact.sha256.slice(0, 12)}.${artifact.format ?? "bin"}`
-  const dest = path.join(dir, name)
-  const tmp = dest + ".part"
-  if (existsSync(tmp)) rmSync(tmp, { force: true })
-  const dl = await downloadToFile(artifact.url, tmp, input.timeoutMs ?? 120000)
-  const v = await verifyArtifact(tmp, artifact)
-  renameSync(tmp, dest)
-  return { artifact, file: dest, ...v, downloadedFrom: dl.source }
+  return withUpdateLock(async () => {
+    const artifact = input.artifactId
+      ? input.manifest.artifacts.find((a) => a.id === input.artifactId) ?? null
+      : selectCompatibleArtifact(input.manifest, input.os, input.arch)
+    if (!artifact) throw new Error("no compatible artifact")
+    const dir = ensureDir(input.cacheDir ?? path.join(updateCacheDir(), "downloads"))
+    const name = `${artifact.id}-${artifact.sha256.slice(0, 12)}.${artifact.format ?? "bin"}`
+    const dest = path.join(dir, name)
+    const tmp = dest + ".part"
+    // keep .part for resume when possible; remove only on size mismatch? we verify after
+    const dl = await downloadToFile(artifact.url, tmp, input.timeoutMs ?? 120000)
+    let v
+    try {
+      v = await verifyArtifact(tmp, artifact)
+    } catch (e) {
+      try { rmSync(tmp, { force: true }) } catch {}
+      throw e
+    }
+    renameSync(tmp, dest)
+    return { artifact, file: dest, ...v, downloadedFrom: dl.source }
+  })
 }
 
 function extractArchive(archive: string, format: string | undefined, outDir: string) {

@@ -16,10 +16,10 @@ Fonte: `MAKAI-IMPLEMENTATION-ROADMAP.md`, `MAKAI-IMPLEMENTATION-LOG.md`.
 - [x] Docs: fluxo backup zip/teste/doc/commit seletivo; regra de execução objetiva; github-ops.
 
 ## Fase A — Fechar update/download (segurança e robustez)
-- [ ] A1. Config de sync (`MAKAI_UPDATE_MANIFEST_URL`/config local) + comando `update-center sync` (usa manifesto/target por config; `--confirm` para apply).
-- [ ] A2. Download retomável + progresso real (bytes/%, etapa) + lock anti-concorrência.
+- [x] A1. Config de sync (`MAKAI_UPDATE_MANIFEST_URL`/config local) + comando `update-center sync/config` (usa manifesto/target por config; `--confirm` para apply).
+- [~] A2. Download parcial: Range resume básico + callback de progresso + lock + limpeza de .part em falha SHA256 (falta stream/progresso UI).
 - [ ] A3. Verificação de origem forte: assinatura (minisign/cosign/attestation) + política de confiança (pin chave/owner/repo).
-- [ ] A4. Aplicar pacote de prompts/knowledge no destino Makai (`~/.config/makai`/data) com backup/rollback e sem executar código do pacote.
+- [x] A4. Aplicar pacote zip/tar.gz em target com backup/rollback atômico (`update-center apply/sync --confirm`); sem execução de código do pacote. (destino/config por usuário)
 - [ ] A5. Teste real https público + teste falha de hash/interrupção/rollback automático.
 
 ## Fase B — Self-update do Makai (binário/app)
@@ -49,10 +49,10 @@ Fonte: `MAKAI-IMPLEMENTATION-ROADMAP.md`, `MAKAI-IMPLEMENTATION-LOG.md`.
 - [ ] E5. E2E MCP/Bootstrap/Update em ambiente limpo.
 
 ## Fase F — Higiene/segurança operacional
-- [ ] F1. Garantir `.gitignore` cobre dist/caches/binários/assets gerados grandes.
-- [ ] F2. Varredura de segredos antes de commit/push (token/senha/chave).
-- [ ] F3. Logs sem segredo; redaction em CLI/UI.
-- [ ] F4. Política de backup local antes de sync/apply de knowledge/agent.
+- [~] F1. `.gitignore` reforçado para segredos/keys/env; `dist/` e `assets/mcps/**` já cobertos (restam backups/zips rastreados históricos).
+- [x] F2. `scripts/check-secrets.sh` (scan padrões óbvios; sem imprimir segredo).
+- [~] F3. Fluxos novos não imprimem token; falta redaction global/auditoria completa.
+- [x] F4. Documentado em `docs/development/AGENT-KNOWLEDGE-UPDATE-FLOW.md` e `github-ops.md`.
 
 ## Decisões necessárias do usuário
 - [ ] Push do fork: qual remote/repo/visibilidade e quando.
