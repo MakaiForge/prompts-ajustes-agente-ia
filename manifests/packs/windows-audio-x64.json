@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "name": "windows-audio-x64",
+  "version": "0.0.1",
+  "os": "windows",
+  "arch": "x64",
+  "notes": "Dependências de áudio/TTS/STT para Windows x64. Baixadas das fontes oficiais; verificar SHA256 antes de instalar.",
+  "requires": [
+    "Microsoft Visual C++ Redistributable 2015-2022 x64 (vc_redist.x64) — geralmente necessário para piper/whisper no Windows limpo"
+  ],
+  "files": [
+    {
+      "id": "piper",
+      "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip",
+      "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
+      "archive": "zip",
+      "extractTo": "tts",
+      "description": "Piper TTS (Windows x64) + espeak-ng-data"
+    },
+    {
+      "id": "piper-voice-ptbr-faber",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
+      "sha256": "75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc",
+      "archive": "raw",
+      "dest": "tts/pt_BR-faber-medium.onnx",
+      "description": "Voz PT-BR faber medium (ONNX)"
+    },
+    {
+      "id": "piper-voice-ptbr-faber-json",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json?download=true",
+      "sha256": "6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261",
+      "archive": "raw",
+      "dest": "tts/pt_BR-faber-medium.onnx.json",
+      "description": "Metadados da voz PT-BR faber medium"
+    },
+    {
+      "id": "whisper-cpp-bin",
+      "url": "https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.2/whisper-bin-x64.zip",
+      "sha256": "b1514ebc099765e39fa37eb780b92a140a94c86bb0b3b3d98226b38825979732",
+      "archive": "zip",
+      "extractTo": "stt/_tmp_whisper",
+      "post": "flatten_whisper_release",
+      "description": "whisper.cpp binários Windows x64 (inclui whisper-cli.exe + DLLs)"
+    },
+    {
+      "id": "whisper-model-small",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin",
+      "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+      "archive": "raw",
+      "dest": "stt/ggml-small.bin",
+      "description": "Modelo Whisper small (ggml)"
+    },
+    {
+      "id": "ffmpeg-win64",
+      "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip",
+      "sha256": "57a5e49acc6388a2316baeef5ff964c9145e917c71cdc652802b2dec0038f5f0",
+      "archive": "zip",
+      "extractTo": "bin/_tmp_ffmpeg",
+      "post": "flatten_ffmpeg_bin",
+      "description": "FFmpeg/FFplay/FFprobe Windows x64 (BtbN GPL)"
+    }
+  ]
+}
