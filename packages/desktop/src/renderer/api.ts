@@ -97,6 +97,7 @@ export const api: ElectronAPI = {
   agentLabStatus: (cwd?: string) => invoke("AppAgentLabStatus", cwd ? { cwd } : undefined),
   doctorStatus: () => invoke("AppDoctorStatus"),
   updateCenterStatus: () => invoke("AppUpdateCenterStatus"),
+  updateCenterCheck: (input?: { url?: string }) => invoke("AppUpdateCenterCheck", input ?? {}),
   agentLabFetch: (input) => invoke("AppAgentLabFetch", input),
   agentLabPull: (input) => invoke("AppAgentLabPull", input),
   agentLabPush: (input) => invoke("AppAgentLabPush", input),

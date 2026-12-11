@@ -65,6 +65,8 @@ export type UpdateConfig = {
   autoSync?: "manual" | "startup"
 }
 
+const DEFAULT_PROMPTS_MANIFEST_URL = "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/prompts-pack.json"
+
 export function readUpdateConfig() {
   const file = updateConfigFile()
   const cfg = readJson<UpdateConfig>(file) ?? { schemaVersion: 1 as const }
@@ -72,7 +74,7 @@ export function readUpdateConfig() {
     configFile: file,
     config: {
       schemaVersion: 1 as const,
-      manifestUrl: process.env.MAKAI_UPDATE_MANIFEST_URL ?? cfg.manifestUrl,
+      manifestUrl: process.env.MAKAI_UPDATE_MANIFEST_URL ?? cfg.manifestUrl ?? DEFAULT_PROMPTS_MANIFEST_URL,
       target: process.env.MAKAI_UPDATE_TARGET ?? cfg.target,
       channel: (process.env.MAKAI_UPDATE_CHANNEL as UpdateConfig["channel"]) ?? cfg.channel,
       autoSync: (process.env.MAKAI_UPDATE_AUTOSYNC as UpdateConfig["autoSync"]) ?? cfg.autoSync ?? "manual",

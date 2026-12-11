@@ -2,13 +2,14 @@ import { EOL } from "node:os"
 import { Effect } from "effect"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
-import { readUpdateState, updateStateFile } from "../../../services/update-service"
+import { readUpdateConfig, readUpdateState, updateCacheDir, updateStateFile } from "../../../services/update-service"
 
 export default Runtime.handler(
   Commands.commands["update-center"].commands.status,
   Effect.fn("cli.update-center.status")(function* (input) {
     const state = readUpdateState()
-    const out = { stateFile: updateStateFile(), state: state ?? null }
+    const cfg = readUpdateConfig()
+    const out = { stateFile: updateStateFile(), cacheDir: updateCacheDir(), configFile: cfg.configFile, config: cfg.config, state: state ?? null }
     if (input.json) {
       process.stdout.write(JSON.stringify(out, null, 2) + EOL)
       return

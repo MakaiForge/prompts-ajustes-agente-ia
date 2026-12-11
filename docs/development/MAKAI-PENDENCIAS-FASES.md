@@ -16,9 +16,9 @@ Fonte: `MAKAI-IMPLEMENTATION-ROADMAP.md`, `MAKAI-IMPLEMENTATION-LOG.md`.
 - [x] Docs: fluxo backup zip/teste/doc/commit seletivo; regra de execução objetiva; github-ops.
 
 ## Fase A — Fechar update/download (segurança e robustez)
-- [x] A1. Config de sync (`MAKAI_UPDATE_MANIFEST_URL`/config local) + comando `update-center sync/config` (usa manifesto/target por config; `--confirm` para apply).
+- [x] A1. Config de sync (`MAKAI_UPDATE_MANIFEST_URL`/config local) + comando `update-center sync/config` (usa manifesto/target por config; `--confirm` para apply). Default público: `prompts-ajustes-agente-ia/manifests/prompts-pack.json`.
 - [~] A2. Download parcial: Range resume básico + callback de progresso + lock + limpeza de .part em falha SHA256 (falta stream/progresso UI).
-- [ ] A3. Verificação de origem forte: assinatura (minisign/cosign/attestation) + política de confiança (pin chave/owner/repo).
+- [ ] A3. Verificação de origem forte: assinatura (minisign/cosign) + chave pública no repo/app; chave privada só com publicador (fora do repo). Repo de prompts/knowledge é público (download sem token).
 - [x] A4. Aplicar pacote zip/tar.gz em target com backup/rollback atômico (`update-center apply/sync --confirm`); sem execução de código do pacote. (destino/config por usuário)
 - [ ] A5. Teste real https público + teste falha de hash/interrupção/rollback automático.
 
@@ -41,12 +41,12 @@ Fonte: `MAKAI-IMPLEMENTATION-ROADMAP.md`, `MAKAI-IMPLEMENTATION-LOG.md`.
 - [~] D4. Agent Lab: estado real + IPC fetch/pull/push pronto; falta UI de ações confirmadas/histórico.
 - [ ] D5. Paridade CLI/TUI: mesmas operações e códigos de saída.
 
-## Fase E — Distribuição/CI/testes
+## Fase E — Distribuição/CI/testes (Linux + Windows; sem Mac)
 - [ ] E1. CI: build/test/typecheck + geração de manifesto + SHA256 + assinatura.
-- [ ] E2. Publicação de releases/assets (GitHub Releases) por canal/OS/arch.
+- [ ] E2. Publicação de releases/assets (GitHub Releases) por canal/OS/arch (linux/windows).
 - [ ] E3. Teste instalação limpa (Linux) e upgrade real.
-- [ ] E4. Teste Windows/macOS (runtime/setup/update paths próprios).
-- [ ] E5. E2E MCP/Bootstrap/Update em ambiente limpo.
+- [ ] E4. Teste Windows (runtime/setup/update paths próprios). macOS fora de escopo.
+- [ ] E5. E2E MCP/Bootstrap/Update em ambiente limpo (Linux/Windows).
 
 ## Fase F — Higiene/segurança operacional
 - [~] F1. `.gitignore` reforçado para segredos/keys/env; `dist/` e `assets/mcps/**` já cobertos (restam backups/zips rastreados históricos).
@@ -54,8 +54,11 @@ Fonte: `MAKAI-IMPLEMENTATION-ROADMAP.md`, `MAKAI-IMPLEMENTATION-LOG.md`.
 - [~] F3. Fluxos novos não imprimem token; falta redaction global/auditoria completa.
 - [x] F4. Documentado em `docs/development/AGENT-KNOWLEDGE-UPDATE-FLOW.md` e `github-ops.md`.
 
-## Decisões necessárias do usuário
-- [ ] Push do fork: qual remote/repo/visibilidade e quando.
-- [ ] Assinatura: minisign, cosign ou GitHub attestation; onde guardar chave pública.
-- [ ] Auto-sync: manual, ao iniciar, ou agendado; qual manifesto/URL padrão.
-- [ ] Escopo de self-update: só prompts/knowledge/runtimes ou também binário/app.
+## Decisões (atualizadas)
+- [x] Repo prompts/knowledge público: `MakaiForge/prompts-ajustes-agente-ia` (pode baixar/verificar sem chave).
+- [x] Sem Mac: Linux + Windows apenas.
+- [x] Função de update na UI: “Verificar atualizações” (check/read-only) nas Configurações; download/apply só CLI com `--confirm`.
+- [ ] Push do fork: ainda sem remote/push (aguardar pedido explícito).
+- [ ] Assinatura: minisign ou cosign recomendado; **chave privada** fica só com o publicador (fora do git); **chave pública** vai no repo/app para verificar. Não usar token no binário.
+- [ ] Auto-sync: padrão manual (config suporta `manual|startup`; scheduler ainda não implementado).
+- [ ] Self-update: só prompts/knowledge/runtimes por enquanto; binário/app depois (B1-B4).

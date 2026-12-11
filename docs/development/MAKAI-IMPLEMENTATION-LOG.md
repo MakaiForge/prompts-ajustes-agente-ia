@@ -210,3 +210,9 @@
 - IPC tipado: `AppAgentLabFetch/Pull/Push` (confirm obrigatório, sem shell arbitrário).
 - Wiring desktop main+renderer+app platform.
 - Pendente: UI botões de confirmação/histórico; remote-add IPC.
+
+## 2026-12-11 — Check updates (UI/CLI) + decisões
+- Repo prompts público (MakaiForge/prompts-ajustes-agente-ia). Sem Mac (Linux/Windows only).
+- `update-center config`: default manifest público (prompts-ajustes-agente-ia raw). `check` usa config/env/default.
+- Desktop/App: IPC `AppUpdateCenterCheck` (CLI check) + botão "Verificar atualizações" em Configurações (read-only; download/apply via CLI --confirm).
+- `scripts/check-secrets.sh`: ignora test/fixtures para reduzir falso positivo; ok.

@@ -251,6 +251,7 @@ type PlatformBase = {
 
   /** Update center local state (desktop only) */
   updateCenterStatus?(): Promise<unknown>
+  updateCenterCheck?(input?: { url?: string }): Promise<unknown>
   agentLabFetch?(input?: { cwd?: string; remote?: string; confirm: boolean }): Promise<unknown>
   agentLabPull?(input?: { cwd?: string; remote?: string; confirm: boolean }): Promise<unknown>
   agentLabPush?(input?: { cwd?: string; remote?: string; confirm: boolean; setUpstream?: boolean }): Promise<unknown>

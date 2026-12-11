@@ -3,6 +3,7 @@ import { Effect, Option } from "effect"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
 import { checkUpdateFromManifest, fetchReleaseManifest, validateReleaseManifestFile } from "../../../services/release-manifest"
+import { readUpdateConfig } from "../../../services/update-service"
 import { OPENCODE_VERSION } from "../../../version"
 
 function detectOs(): "linux" | "windows" | "macos" {
@@ -23,7 +24,7 @@ export default Runtime.handler(
   Commands.commands["update-center"].commands.check,
   Effect.fn("cli.update-center.check")(function* (input) {
     const file = Option.getOrUndefined(input.file)
-    const url = Option.getOrUndefined(input.url) ?? process.env.MAKAI_UPDATE_MANIFEST_URL
+    const url = Option.getOrUndefined(input.url) ?? process.env.MAKAI_UPDATE_MANIFEST_URL ?? readUpdateConfig().config.manifestUrl
     let v
     let source = ""
     if (file) {

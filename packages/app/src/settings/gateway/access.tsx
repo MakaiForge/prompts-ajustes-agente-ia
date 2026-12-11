@@ -64,6 +64,29 @@ export function SettingsGatewayAccess() {
   const [snapshot, { refetch: refetchSnapshot }] = createResource(
     () => (platform.openCode2ApiSnapshot ? platform.openCode2ApiSnapshot() : Promise.resolve(undefined)),
   )
+  const [upd, { refetch: refetchUpd }] = createResource(() => platform.updateCenterStatus?.() ?? Promise.resolve(undefined))
+  const [updMsg, setUpdMsg] = createSignal<string>()
+  const [updBusy, setUpdBusy] = createSignal(false)
+  const checkUpdates = async () => {
+    if (!platform.updateCenterCheck) return
+    setUpdBusy(true)
+    setUpdMsg(undefined)
+    try {
+      const r = (await platform.updateCenterCheck()) as any
+      if (!r) { setUpdMsg("Sem resposta do update center."); return }
+      const latest = r.latestVersion ?? r.check?.latestVersion
+      const current = r.currentVersion ?? r.check?.currentVersion
+      if (r.updateAvailable === true || r.action === "check-only") setUpdMsg(`Atualização disponível: ${latest ?? "nova versão"} (atual: ${current ?? "?"}). Download/apply via CLI com --confirm.`)
+      else if (r.updateAvailable === false || r.action === "none") setUpdMsg(`Sem atualização. (atual: ${current ?? "?"}, remoto: ${latest ?? "?"})`)
+      else if (r.latestVersion) setUpdMsg(`Manifesto: ${latest} (atual: ${current ?? "?"}, comparação: ${r.comparison ?? "n/a"}).`)
+      else setUpdMsg(String(r.message ?? (r.ok ? "ok" : "verificação concluída")))
+      await refetchUpd()
+    } catch (e) {
+      setUpdMsg(e instanceof Error ? e.message : String(e))
+    } finally {
+      setUpdBusy(false)
+    }
+  }
 
   const webui = () => credentials()?.webui ?? DEFAULT_WEBUI
   const api = () => DEFAULT_API
@@ -250,6 +273,26 @@ export function SettingsGatewayAccess() {
               {(line) => <div>{line}</div>}
             </For>
           </pre>
+        </Show>
+      </Show>
+
+      <Show when={platform.updateCenterStatus || platform.updateCenterCheck}>
+        <SettingsRow
+          title="Atualizações Makai"
+          description="Verifica manifesto configurado (sem instalar). Download/apply só por CLI com --confirm."
+        >
+          <div class="flex items-center gap-2">
+            <Button size="small" variant="outline" onClick={() => void refetchUpd()}>Estado</Button>
+            <Button size="small" variant="contrast" onClick={() => void checkUpdates()} disabled={updBusy() || !platform.updateCenterCheck}>
+              {updBusy() ? "Verificando..." : "Verificar atualizações"}
+            </Button>
+          </div>
+        </SettingsRow>
+        <Show when={updMsg() || upd()}>
+          <div class="px-1 text-12-regular text-v2-text-text-muted">
+            <Show when={updMsg()}>{(m) => <div>{m()}</div>}</Show>
+            <Show when={(upd() as any)?.state}>{(s: any) => <div>Último apply: {s()?.product}@{s()?.version} ({s()?.channel})</div>}</Show>
+          </div>
         </Show>
       </Show>
     </div>

@@ -286,6 +286,13 @@ export const appHandlers = AppRpcs.toLayer(
           }),
           Effect.catch(() => Effect.succeed(null)),
         ),
+      AppUpdateCenterCheck: ({ url }) =>
+        desktopCli
+          .run(["update-center", "check", ...(url ? ["--url", url] : []), "--json"])
+          .pipe(
+            Effect.map((out) => { try { return JSON.parse(out) } catch { return { ok: false, message: out } } }),
+            Effect.catch((e) => Effect.succeed({ ok: false, message: String(e) })),
+          ),
       AppAgentLabFetch: ({ cwd, remote, confirm }) =>
         desktopCli
           .run(["agent-lab", "fetch", remote ?? "origin", ...(cwd ? ["--cwd", cwd] : []), ...(confirm ? ["--confirm"] : []), "--json"])
