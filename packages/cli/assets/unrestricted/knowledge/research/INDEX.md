@@ -9,6 +9,7 @@ Pesquisa técnica/científica ampla com fontes, verificação e citações. Pesq
 | `search-engines.md` | SearXNG/metabusca |
 | `crawling.md` | Crawl4AI/Playwright/extração |
 | `github-research.md` | inspecionar repos/readmes/licenças |
+| `github-ops.md` | configurar repo/remote/auth/push seguro (terminal) |
 | `source-verification.md` | verificar claims/divergências |
 | `citations.md` | registrar fontes/links/datas |
 

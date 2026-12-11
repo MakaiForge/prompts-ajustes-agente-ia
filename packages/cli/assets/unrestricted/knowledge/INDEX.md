@@ -56,6 +56,7 @@ Permissões e comunicação de mudanças: `agents/permissions.md`.
 | `search-engines.md` | SearXNG/web search |
 | `crawling.md` | Crawl4AI/Playwright/Unstructured |
 | `github-research.md` | pesquisa de repositórios |
+| `github-ops.md` | repo/remote/auth/push seguro (terminal) |
 | `source-verification.md` | verificação de fontes |
 | `citations.md` | citações |
 

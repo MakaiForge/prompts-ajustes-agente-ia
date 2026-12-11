@@ -2,6 +2,8 @@
 
 Task-based loading rules. Load the minimum useful set for the task, never everything.
 
+**Atalho:** ler `knowledge/INDEX-RUSSO.md` primeiro (tabela curta). Depois, se precisar, `knowledge/INDEX.md`.
+
 ## Regras de carga (por tarefa)
 
 | Tarefa | Carregar |
@@ -22,6 +24,7 @@ Task-based loading rules. Load the minimum useful set for the task, never everyt
 | Wayland / X11 / tema / painel | `linux/` (wayland, x11) |
 | Build Makai / distribuição | `makai/`, `cicd/` |
 | Comando/build/teste/download demorado / background / job / continuar após terminar | `protocols/background-jobs.md` |
+| GitHub repo / remote / auth / push / pull / release / sync | `research/github-ops.md` + `research/github-research.md` |
 
 ## Princípios
 - Antes de código não-trivial: sempre `protocols/confirmacao-entendimento.md` (entender → pesquisar → propor melhor → confirmar).
@@ -49,7 +52,7 @@ Task-based loading rules. Load the minimum useful set for the task, never everyt
 
 ## Pesquisa / Fontes / GitHub / Crawling
 - `research/INDEX.md`
-- `research/search-engines.md`, `research/crawling.md`, `research/github-research.md`, `research/source-verification.md`, `research/citations.md`
+- `research/search-engines.md`, `research/crawling.md`, `research/github-research.md`, `research/github-ops.md`, `research/source-verification.md`, `research/citations.md`
 
 ## Prompt Engineering / Skills / Segurança de Prompt
 - `prompt-engineering/INDEX.md`

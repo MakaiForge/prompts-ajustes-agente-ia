@@ -81,6 +81,36 @@ Sem nota MD + índice atualizado = build não documentada.
 - Builds/releases versionadas: manter entrada também em `../Makai-Build-Lab/CHANGELOG.md` e `../Makai-Build-Lab/knowledge/RELEASE_INDEX.md` quando o Build Lab estiver disponível.
 - Nunca deixar correção "só no chat": se foi corrigido, está no código + nota + commit local.
 
+## 6.3 Regra de execução objetiva (sem "bloqueio" genérico)
+
+Entrada = pedido. Saída = ação real + evidência.
+
+Ordem:
+1. Tipo da tarefa (`github`, `runtime`, `bootstrap`, `ui`, `mcp`, `build`, `debug`, `docs`).
+2. Ler `packages/cli/assets/unrestricted/knowledge/selector.md` (ou `~/.config/makai/knowledge/selector.md`) e pegar a linha da tarefa.
+3. Ler 1 arquivo indicado.
+4. Confirmar estado real com comando.
+5. Executar mudança mínima.
+6. Testar.
+7. Reportar arquivos/teste/bloqueio real.
+
+Se não fez 1-4, não dizer "bloqueio".
+
+Exemplo GitHub:
+```bash
+rg -n "GitHub repo / remote / auth / push" packages/cli/assets/unrestricted/knowledge/selector.md
+sed -n '1,120p' packages/cli/assets/unrestricted/knowledge/research/github-ops.md
+which git gh ssh
+git status
+git remote -v
+```
+
+Ferramenta faltante (ex.: `gh`):
+1. Detectar SO: `uname -s`; Linux: `cat /etc/os-release`.
+2. Mostrar comando de instalação para o SO detectado.
+3. Perguntar: "Posso executar a instalação agora?" Se precisar sudo, não pedir senha em chat; usar sudo no terminal/prompt ou pedir para o usuário rodar o comando.
+4. Só após confirmação executar; depois validar com `which gh` / `gh --version`.
+
 ## 7. Ferramentas que não respondem (anti-hang)
 
 - Se uma chamada de ferramenta não retornar resultado, NÃO repita a mesma chamada idêntica. **Variação trivial NÃO é ajuste** (só mudar `tail/head -N`, `2>&1`, aspas/timeout igual).
