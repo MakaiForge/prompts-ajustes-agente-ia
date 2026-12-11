@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "product": "makai-component",
+  "channel": "dev",
+  "version": "0.0.1",
+  "publishedAt": "2026-12-11T00:00:00Z",
+  "source": {
+    "repository": "https://github.com/MakaiForge/prompts-ajustes-agente-ia",
+    "commit": "",
+    "signature": "unsigned"
+  },
+  "artifacts": [
+    {
+      "id": "prompts-pack-main",
+      "kind": "knowledge",
+      "os": "linux",
+      "arch": "x64",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/archive/refs/heads/main.zip",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 0,
+      "format": "zip"
+    }
+  ]
+}
