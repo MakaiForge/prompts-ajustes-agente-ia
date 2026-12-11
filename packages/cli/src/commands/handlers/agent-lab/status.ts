@@ -9,6 +9,12 @@ export default Runtime.handler(
   Effect.fn("cli.agent-lab.status")(function* (input) {
     const cwd = Option.getOrElse(input.cwd, () => process.cwd())
     const s = getAgentLabStatus(cwd)
+    const log = input.log && s.isGitRepo ? getAgentLabLog(cwd, 10) : undefined
+    const diffStat = input.diff && s.isGitRepo ? getAgentLabDiffStat(cwd) : undefined
+    if (input.json) {
+      process.stdout.write(JSON.stringify({ ...s, log, diffStat }, null, 2) + EOL)
+      return
+    }
     const lines: string[] = []
     lines.push(`cwd ${s.cwd}`)
     lines.push(`git_repo ${s.isGitRepo ? "yes" : "no"}`)
@@ -30,13 +36,13 @@ export default Runtime.handler(
       lines.push("changes:")
       for (const line of s.changes.slice(0, 20)) lines.push(` ${line}`)
     }
-    if (input.log && s.isGitRepo) {
+    if (log?.length) {
       lines.push("log:")
-      for (const line of getAgentLabLog(cwd, 10)) lines.push(` ${line}`)
+      for (const line of log) lines.push(` ${line}`)
     }
-    if (input.diff && s.isGitRepo) {
+    if (diffStat?.length) {
       lines.push("diff_stat:")
-      for (const line of getAgentLabDiffStat(cwd)) lines.push(` ${line}`)
+      for (const line of diffStat) lines.push(` ${line}`)
     }
     process.stdout.write(lines.join(EOL) + EOL)
   }),
