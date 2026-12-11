@@ -339,7 +339,9 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
       await cp(path.join(dir, "assets", "inventory.json"), path.join(stage, "inventory.json"))
     }
     await mkdir(path.join(stage, "mcp"), { recursive: true })
-    await cp(path.join(dir, "assets", "mcp", "catalog.json"), path.join(stage, "mcp", "catalog.json"))
+    if (existsSync(path.join(dir, "assets", "mcp"))) {
+      await $`cp -a ${path.join(dir, "assets", "mcp")}/. ${path.join(stage, "mcp")}/`
+    }
     await $`cp -a ${path.join(dir, "assets", "unrestricted")} ${path.join(stage, "unrestricted")}`
     if (existsSync(path.join(dir, "assets", "opencode-defaults"))) {
       await $`cp -a ${path.join(dir, "assets", "opencode-defaults")} ${path.join(stage, "opencode-defaults")}`

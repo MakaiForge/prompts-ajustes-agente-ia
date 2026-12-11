@@ -35,3 +35,23 @@
   - TEST-002/TEST-004 dependem de ambiente/rede/instalação limpa.
 - Próxima tarefa recomendada (pequena, sem decisão externa):
   - RUNTIME-002 + TEST-003: garantir que o setup rastreado do MCP Python seja incluído no build/dist (inspecionar `packages/cli/script/build.ts` para `assets/scripts` e validar presença em dist; ajustar só se faltar), depois rodar build linux-x64 direcionado/inspeção de artefato. Se build completo for pesado, ao menos validar cópia de assets e registrar evidência.
+
+## 2026-12-11 — Execução RUNTIME-002 / RUNTIME-003 / TEST-003
+- Tarefa selecionada: RUNTIME-002 + TEST-003, depois RUNTIME-003 (recomendadas pelo roadmap; sem decisão externa).
+- Alterações:
+  - `packages/cli/script/build.ts`: stage de bootstrap agora copia `assets/mcp/` inteiro (não só `catalog.json`), garantindo inclusão de `python-runtime.json`.
+  - `packages/cli/src/commands/handlers/doctor.ts`: adiciona checks reais de `uv`, `mcp-python` setup, `venv` Python 3.10 e `linux-mcp-server`.
+- Testes/evidência:
+  - `bash -n` já validado para setup script (execução anterior).
+  - `bun run src/index.ts doctor` (packages/cli) => saída real mostrou: `uv ok /home/cas/.local/bin/uv`, `mcp_python_setup ok .../mcp-python-setup.sh`, `mcp_python_venv ok 3.10.22 .../venv/bin/python`, `mcp_linux_server ok .../linux-mcp-server`.
+  - Build linux-x64: `OPENCODE_CHANNEL=dev OPENCODE_VERSION=0.0.0-dev OPENCODE_TARGET=linux-x64 bun run --cwd packages/cli script/build.ts --skip-install` (OK). Dist verificado: `dist/cli-linux-x64/assets/scripts/mcp-python-setup.sh` e `dist/cli-linux-x64/assets/mcp/python-runtime.json` presentes e idênticos ao source.
+- Resultado:
+  - TEST-003 = DONE (evidência de build+dist).
+  - RUNTIME-002 = TESTING (build/dist ok; falta instalação limpa).
+  - RUNTIME-003 = TESTING (doctor validado em ambiente com runtime; falta cenário sem runtime/Windows).
+  - TEST-001 = TESTING (doctor smoke ok; falta smoke `bootstrap python`).
+- Bloqueios:
+  - TEST-002 E2E handshake MCP linux depende de execução real controlada no ambiente alvo.
+  - Instalação limpa não executada.
+- Próxima tarefa recomendada:
+  - RUNTIME-003 completar teste de cenário "sem runtime" (simulação segura por env/path) ou avançar para RUNTIME-014 (manifesto consumido) / RUNTIME-010 (contrato RuntimeManager). Alternativa prática: executar smoke `makai bootstrap python` (idempotente) e registrar evidência; depois definir contrato mínimo de estado do runtime.
