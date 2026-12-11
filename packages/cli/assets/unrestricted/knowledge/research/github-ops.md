@@ -59,3 +59,15 @@ Entrada: "configura repo github e sobe docs"
 2. `which gh` => vazio; `which git ssh` => ok.
 3. Decisão: usar SSH ou pedir token por stdin para gh; **não** fazer push ainda.
 4. Saída: remote configurado (se confirmado) + relatório; push pendente de confirmação explícita.
+
+## Estado de auth neste ambiente
+- `gh` instalado e autenticado (`gh auth status`).
+- `gh auth setup-git` configurado.
+- Não guardar token em repo/knowledge/AGENTS. Se auth quebrar, pedir ao usuário para rodar `gh auth login` (interativo) ou fornecer token via stdin.
+
+## Fluxo de atualização de knowledge/agent
+1. Backup zip local: `mkdir -p /tmp/makai/backups && zip -r /tmp/makai/backups/knowledge-$(date +%Y%m%d-%H%M%S).zip ~/.config/makai/knowledge ~/.config/makai/AGENTS.md`
+2. Editar/testar (selector -> doc -> comando prova).
+3. Se ok, apagar zip de backup.
+4. Documentar bug/causa/evidência.
+5. Commit seletivo (só docs/código relevante). Push só com pedido explícito.

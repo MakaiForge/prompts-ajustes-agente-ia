@@ -194,3 +194,8 @@
 - `update-service.ts`: fallback de download via `gh api repos/.../zipball/<ref>` quando URL GitHub privada falha no fetch (usa auth já configurada; sem token).
 - Teste real: manifest do repo `MakaiForge/prompts-ajustes-agente-ia` (privado, pin 4eeb419) baixado/verificado SHA256 via fallback gh (ok).
 - Repo prompts: manifesto corrigido para commit pinado + sha256 real; push `4d5f3ae`.
+
+## 2026-12-11 — Fluxo de atualização agent/knowledge
+- Documentado `docs/development/AGENT-KNOWLEDGE-UPDATE-FLOW.md` (backup zip local, teste, delete zip, doc, commit seletivo, sem segredo).
+- `github-ops.md` atualizado com estado de auth (`gh` configurado) e fluxo de atualização.
+- Repo prompts recebeu `docs/AGENT-KNOWLEDGE-UPDATE-FLOW.md` (push `d1ddcc6`).
