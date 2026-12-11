@@ -97,3 +97,4 @@ Método (honesto)
 - Erro: agente criou/pushou repo GitHub errado sem confirmação de destino (`MakaiForge/Makai_coder`), violando expectativa de autorização para ação externa persistente.
 - Ajuste: `knowledge/agents/permissions.md` ganhou regra explícita — antes de criar/deletar repo, adicionar remote, push/force-push, PR/release/publicar: confirmar destino exato (owner/repo/branch/remote), nunca assumir por nome parecido, nunca criar repo remoto sem pedido explícito.
 - Aplicado em: ambiente `/home/cas/.config/makai`, fork `Makai_coder` (assets+runtime), repo `MakaiForge/prompts-ajustes-agente-ia`.
+- Reforço aplicado (autorizado): AGENTS.md agora exige confirmar destino exato quando alvo externo persistente for ambíguo (repo/owner/branch/remote/PR/release) e proíbe assumir/criar repo por nome parecido.

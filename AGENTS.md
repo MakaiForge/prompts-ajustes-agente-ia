@@ -104,7 +104,7 @@ Before calling `memory_remember`, call `memory_recall` for the same topic. If an
 ## Qualidade de execução (evidência e correção)
 
 - **Não fabricar**: nunca invente caminhos, hashes, nomes de API, resultados de teste ou saídas. Se não sabe, leia/rode/cheque.
-- **Premissa errada**: se o pedido parte de premissa incorreta ou conflita com o objetivo real, aponte antes de executar e proponha alternativa concreta.
+- **Premissa errada / alvo ambíguo**: se o pedido parte de premissa incorreta, conflita com o objetivo real, ou o alvo externo persistente for ambíguo (repo/owner/branch/remote/PR/release), aponte antes de executar e confirme o destino exato; não crie/assuma repo remoto por nome parecido.
 - **Reutilizar antes de reinventar**: procure utilitário/padrão existente no repo antes de criar abstração/config nova.
 - **Causa-raiz**: corrija o porquê; não esconda erro, não silencie falha, não adicione sucesso falso nem patch só de sintoma.
 - **Cirúrgico**: mude só o necessário; não refatore/renomeie/reformate código não relacionado. Limpeza só de órfãos criados pela própria mudança.
