@@ -159,3 +159,7 @@
 - `packages/cli/src/services/operation-events.ts`: tipos compartilhados `OperationEvent/OperationState` + `makeOperationEvent()`.
 - Smoke: import bun ok, percent calculado.
 - Limitação: ainda não integrado ao bootstrap/updater/agent-lab/UI (aditivo, sem quebrar fluxo existente).
+
+## 2026-12-11 — doctor --json (contrato)
+- `makai doctor --json` retorna report estruturado (bootstrap/opencode2api/pythonRuntime/agentLab/lines).
+- Smoke: --json ok; texto preservado.

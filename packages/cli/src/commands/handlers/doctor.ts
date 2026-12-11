@@ -33,7 +33,7 @@ function readJson(file: string) {
 
 export default Runtime.handler(
   Commands.commands.doctor,
-  Effect.fn("cli.doctor")(function* () {
+  Effect.fn("cli.doctor")(function* (input) {
     const lines: string[] = []
     const dh = dataHome()
     const ch = configHome()
@@ -120,6 +120,19 @@ export default Runtime.handler(
     lines.push(`mcp_index ${existsSync(catalog) ? "ok" : "missing"} ${catalog}`)
     const managedMcp = path.join(dh, "mcp", "managed.json")
     lines.push(`mcp_managed ${existsSync(managedMcp) ? "ok" : "missing"} ${managedMcp}`)
-    process.stdout.write(lines.join(EOL) + EOL)
+    const report = {
+      dataHome: dh,
+      configHome: ch,
+      bootstrapStateFile: stateFile,
+      bootstrapState: state ?? null,
+      opencode2api: { bin: o2bin, config: o2cfg, info: o2info, listen: `${host}:${port}`, listening: up },
+      pythonRuntime: py,
+      agentLab: { isGitRepo: lab.isGitRepo, branch: lab.branch, dirtyCount: lab.dirtyCount, conflicts: lab.conflicts.length },
+      mcpIndex: catalog,
+      managedMcp,
+      lines,
+    }
+    if ((input as any).json) process.stdout.write(JSON.stringify(report, null, 2) + EOL)
+    else process.stdout.write(lines.join(EOL) + EOL)
   }),
 )

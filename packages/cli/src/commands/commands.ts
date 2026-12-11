@@ -122,6 +122,9 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
     }),
     Spec.make("doctor", {
       description: "Check Makai installation, components, MCP, opencode2api and audio health",
+      params: {
+        json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+      },
     }),
     Spec.make("bootstrap", {
       description: "Install or repair Makai managed components",
