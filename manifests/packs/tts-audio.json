@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "channel": "stable",
+  "publishedAt": "2026-12-11T00:00:00Z",
+  "source": {
+    "repo": "MakaiForge/prompts-ajustes-agente-ia",
+    "commit": "main"
+  },
+  "artifacts": [],
+  "product": "tts-audio",
+  "version": "0.0.0",
+  "notes": "TTS/STT (piper/whisper/voices) por plataforma (x64). Publicar assets e preencher artifacts."
+}

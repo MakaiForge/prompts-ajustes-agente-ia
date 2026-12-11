@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "name": "makai-packs-catalog",
+  "notes": "Catálogo remoto lido pelo bootstrap. Componentes release-pack são baixados/verificados sob demanda (x64). Linux: ubuntu/debian(apt), arch(pacman), fedora(dnf), opensuse(zypper), gentoo(emerge). Windows: winget.",
+  "components": {
+    "prompts-pack": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/prompts-pack.json",
+      "target": "packs/prompts-ajustes-agente-ia",
+      "description": "Prompts/agents/commands/skills/knowledge (público)."
+    },
+    "mcp-python-runtime-pack": {
+      "enabled": false,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/mcp-python-runtime.json",
+      "target": "mcps/mcp-python",
+      "description": "Runtime MCP Python (uv + venv + deps), por plataforma. (desativado até publicar assets x64)."
+    },
+    "tts-audio-pack": {
+      "enabled": false,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/tts-audio.json",
+      "target": "tts",
+      "description": "Piper/voices/STT (áudio) por plataforma. (desativado até publicar assets x64)."
+    },
+    "opencode2api-pack": {
+      "enabled": false,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/opencode2api.json",
+      "target": "bin",
+      "description": "OpenCode2API binário por plataforma. (desativado até publicar assets x64)."
+    }
+  }
+}
