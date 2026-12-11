@@ -189,3 +189,8 @@
 - IPC desktop: adicionado `AppUpdateCenterStatus` e wired `AppAgentLabStatus/AppDoctorStatus/AppUpdateCenterStatus` em renderer/api/types/platform e app platform type.
 - Onboarding (`makai-onboarding.tsx`): abas Update/Agent Lab passaram a consumir status real via platform IPC (fallback seguro) e mostrar ações CLI reais (check/download/apply/rollback/fetch/pull/push).
 - Limitações: sem botões de ação destrutiva na UI (apenas leitura/status + comandos explícitos); sem stream de progresso em tempo real; sem tela dedicada separada fora do onboarding.
+
+## 2026-12-11 — Update download fallback GitHub privado (gh auth)
+- `update-service.ts`: fallback de download via `gh api repos/.../zipball/<ref>` quando URL GitHub privada falha no fetch (usa auth já configurada; sem token).
+- Teste real: manifest do repo `MakaiForge/prompts-ajustes-agente-ia` (privado, pin 4eeb419) baixado/verificado SHA256 via fallback gh (ok).
+- Repo prompts: manifesto corrigido para commit pinado + sha256 real; push `4d5f3ae`.

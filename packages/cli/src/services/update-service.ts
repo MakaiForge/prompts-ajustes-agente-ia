@@ -76,12 +76,25 @@ async function downloadToFile(url: string, dest: string, timeoutMs = 120000) {
     return { bytes: statSync(dest).size, source: src }
   }
   if (!/^https?:\/\//.test(url)) throw new Error(`unsupported source: ${url}`)
-  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "follow" })
-  if (!res.ok || !res.body) throw new Error(`download failed: HTTP ${res.status} ${url}`)
-  const ab = await res.arrayBuffer()
-  const buf = Buffer.from(ab)
-  writeFileSync(dest, buf)
-  return { bytes: buf.length, source: url }
+  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "follow", headers: { "user-agent": "makai-update-center" } })
+  if (res.ok && res.body) {
+    const ab = await res.arrayBuffer()
+    const buf = Buffer.from(ab)
+    writeFileSync(dest, buf)
+    return { bytes: buf.length, source: url }
+  }
+  // Private GitHub repo fallback: use gh auth if available (no token printed).
+  const gh = (Bun.which("gh") ?? (existsSync("/usr/bin/gh") ? "/usr/bin/gh" : undefined))
+  const m = url.match(/^https:\/\/(?:(?:codeload|api)\.)?github\.com\/(?:repos\/)?([^/]+)\/([^/]+)\/(?:zipball|tarball|zip|archive\/refs\/heads)\/([^/]+?)(?:\.zip|\.tar\.gz)?$/)
+  if (gh && m) {
+    const [, owner, repo, ref] = m
+    const r = spawnSync(gh, ["api", `repos/${owner}/${repo}/zipball/${ref}`], { encoding: "buffer", timeout: timeoutMs, maxBuffer: 128 * 1024 * 1024 })
+    if (r.status === 0 && r.stdout && (r.stdout as Buffer).length > 0) {
+      writeFileSync(dest, r.stdout as Buffer)
+      return { bytes: (r.stdout as Buffer).length, source: `gh:${owner}/${repo}@${ref}` }
+    }
+  }
+  throw new Error(`download failed: HTTP ${res.status} ${url}`)
 }
 
 function verifyArtifact(file: string, artifact: ReleaseArtifact) {
