@@ -1,0 +1,80 @@
+# Nunca parar de trabalhar (canônico)
+
+Regra absoluta: ferramenta que trava, demora, fica muda ou devolve lixo NÃO interrompe o trabalho.
+O agente continua sempre. Este é o detalhe completo; `protocols/anti-loop.md` cobre repetição e
+`protocols/tool-usage.md` cobre o uso de cada tool.
+
+## Contrato de toda tool (aplicar antes e depois de cada chamada)
+
+1. **Timeout curto e explícito**: 8–15 s por padrão, no máximo 30 s. Estourou = FALHOU.
+2. **Classificar a resposta** em um estado:
+   - OK          → resultado útil, continua
+   - PARTIAL     → veio algo, usa o que veio e continua
+   - TIMEOUT     → estourou, vai de fallback
+   - ERROR       → erro claro, vai de fallback
+   - MUTE/EMPTY  → nada útil, vai de fallback
+3. **Fallback obrigatório**: nunca morre na primeira tool. Caminho alternativo imediato:
+   - `bun` → `node` (ou vice-versa)
+   - comando longo → **background** + leitura do log parcial
+   - tool MCP → `shell` / leitura direta de arquivo
+   - API externa → cache local / modo offline
+   - rede → arquivo local, e vice-versa
+   - Se o fallback também falhar → registra o problema e CONTINUA com o que já tem.
+4. **Background para > ~10 s**: inicia o job, diz em uma linha, segue trabalhando, depois lê o log.
+5. **Log e transparência**: a cada falha/fallback, uma linha curta:
+   `[tool:nome] TIMEOUT -> fallback:alternativa | status:continuando`
+6. **Proibido**:
+   - ficar parado esperando tool;
+   - declarar "não consigo continuar" porque uma tool falhou;
+   - deixar o chat em standby;
+   - repetir a mesma chamada idêntica (ver anti-loop).
+
+## Shell "poderoso" (template reutilizável)
+
+Quando um comando pode travar, mute ou demorar, use este padrão em vez do comando cru:
+
+```bash
+# run_powerful: timeout + log + fallback + nunca trava a sessão
+run_powerful() {
+  local label="$1"; shift
+  local t="${TIMEOUT:-15}"
+  local log="/tmp/makai/powerful-\${label}-\$(date +%s).log"
+  mkdir -p /tmp/makai
+  # roda com timeout; se estourar, deixa em background e continua
+  timeout "\$t" "\$@" >"\$log" 2>&1
+  local rc=\$?
+  if [ \$rc -eq 124 ]; then
+    echo "[tool:\$label] TIMEOUT(\${t}s) -> fallback:background | status:continuando (log \$log)"
+    ("\$@" >>"\$log" 2>&1 &)   # termina por conta própria
+  elif [ \$rc -ne 0 ]; then
+    echo "[tool:\$label] ERROR(rc=\$rc) -> fallback:log | status:continuando ($(tail -n1 "\$log"))"
+  fi
+  tail -n 40 "\$log" 2>/dev/null
+  echo "[log completo: \$log]"
+}
+```
+
+Uso: `run_powerful build bun run build` · `run_powerful probe curl -s --max-time 5 URL`.
+
+### Fallbacks prontos por tipo de tool
+
+| Caso | Primário | Fallback |
+|---|---|---|
+| Runtime JS | `bun` | `node` |
+| Comando longo | execução direta | `timeout` → background + `tail` do log |
+| MCP indisponível | `tools["<mcp>"].x` | `shell` / `read` do arquivo equivalente |
+| Serviço/rede | `curl URL` | `--max-time 5`, depois cache/arquivo local |
+| Porta ocupada | bind direto | outra porta (ex.: 8082 em vez de 8081 do 2api) |
+| Binário em uso | sobrescrever | manter atual / rename atômico (ver bootstrap) |
+| Teste travando | suíte toda | arquivo único + `--timeout` curto |
+| Display/GUI | capturar janela | `import`/`spectacle`, ou pular visual e validar por log/CDP |
+| Editor de texto | tool de edit | `python`/`sed` com `chr(10)` quando o `\n` quebrar |
+
+## Exemplo real (desta sessão)
+`bun test race.ts` quebrou por escape de `\n` → reescrevi o arquivo com `chr(10)` via Python → rodou.
+`find` no repo inteiro passou de 40 s → foi para background e segui lendo arquivos específicos.
+
+## Prioridade
+1. Continuar o trabalho.
+2. Entregar resultado parcial útil.
+3. Só depois reportar o problema da tool.

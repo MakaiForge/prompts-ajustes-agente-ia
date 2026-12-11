@@ -1,25 +1,18 @@
 # prompts-ajustes-agente-ia
 
-Repositório de prompts, regras, knowledge packs e manifestos para agentes Makai/OpenCode.
+Repositório público de **prompts, agentes, knowledge e documentação** do MakaiCode.
 
-## Objetivo
-- Centralizar prompts e ajustes de agentes.
-- Registrar auditorias e melhorias (fork, UI, runtime, update).
-- Publicar manifestos versionados para update/download/sync.
-- Permitir que o sistema de update baixe prompts/docs/knowledge aprovados.
+Objetivo: histórico auditável + fonte de atualização (manifesto/SHA256) para bootstrap/update.
 
-## Estrutura
-- `prompts/system/` — prompts de sistema e regras de execução.
-- `prompts/agents/` — prompts por agente.
-- `prompts/tasks/` — prompts de tarefas (auditoria, release, github, etc.).
-- `docs/audits/` — auditorias técnicas.
-- `docs/releases/` — notas de release/build.
-- `knowledge-packs/` — pacotes de knowledge para sync.
-- `manifests/` — manifestos de release/update (JSON).
-- `scripts/` — scripts de validação/publicação.
+## Uso rápido
+```bash
+python3 scripts/validate_manifest.py manifests/prompts-pack.json
+```
+
+## Conteúdo
+Ver `INDEX.md`.
 
 ## Regras
-- Sem segredos/tokens/senhas.
-- Toda mudança com nota em `docs/releases/`.
-- Manifesto deve conter versão, canal, sha256, arquivos e alvo.
-- Push só quando autorizado.
+- Sem segredos/tokens/chaves privadas.
+- Sem binários grandes/dist/caches.
+- Publicação de atualização = artefato + manifesto pinado (sha256/size/origem).
