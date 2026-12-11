@@ -71,3 +71,14 @@
 - `bootstrap status`: mostrou recursos ok + `uv ok` + `mcp_python_venv 3.10.22 ok`.
 - `doctor` com `MAKAICODE_DATA_DIR=/tmp/makai-empty` (ambiente sem state): bootstrap de primeiro boot rodou (comportamento esperado do entrypoint), doctor reportou `mcp_python_venv missing ...` enquanto preparo background estava em andamento. Evidência de detecção de runtime ausente.
 - Limpeza: diretórios temporários em /tmp (não persistentes).
+
+## 2026-12-11 — RuntimeManager mínimo (MCP Python)
+- Tarefa: RUNTIME-010/012/014 (mínimo, sem decisão externa).
+- Alterações:
+  - `packages/cli/src/services/mcp-python-runtime.ts`: resolve estado do runtime (manifest + uv + venv 3.10 + linux-mcp-server), persiste `state/runtimes.json`.
+  - `doctor.ts` e `bootstrap/status.ts`: usam resolver compartilhado.
+  - `bootstrap.ts`: registra `mcp-python-runtime` no state após preparo.
+- Testes:
+  - `bun run src/index.ts doctor` => `mcp_python_runtime ok ok`.
+  - `bun run src/index.ts bootstrap status` => `ok resource mcp_python_runtime ok`.
+- Estado: RUNTIME-010/011/012/014 = TESTING (mínimo funcional local). Falta instalação limpa, Windows, schema formal.

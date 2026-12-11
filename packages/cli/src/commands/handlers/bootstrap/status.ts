@@ -39,17 +39,12 @@ export default Runtime.handler(
       ["bootstrap_state_file", path.join(dataHome, "state", "bootstrap.json")],
     ]
     for (const [name, file] of checks) lines.push(`${existsSync(file) ? "ok" : "missing"} resource ${name} ${file}`)
-    const mcpPyRoot = path.join(dataHome, "mcps", "mcp-python")
-    const vpy = path.join(mcpPyRoot, "venv", "bin", "python")
-    const uv = process.env.MAKAICODE_UV && existsSync(process.env.MAKAICODE_UV) ? process.env.MAKAICODE_UV : (Bun.which("uv") ?? [path.join(process.env.HOME ?? "", ".local", "bin", "uv"), path.join(process.env.HOME ?? "", ".cargo", "bin", "uv")].find((c) => existsSync(c)))
-    lines.push(`${uv ? "ok" : "missing"} resource uv ${uv ?? "not-found"}`)
-    if (existsSync(vpy)) {
-      const r = Bun.spawnSync([vpy, "-c", "import sys; print('.'.join(map(str,sys.version_info[:3])))"], { stdout: "pipe", stderr: "ignore" })
-      const ver = new TextDecoder().decode(r.stdout).trim()
-      lines.push(`${r.exitCode === 0 && ver.startsWith("3.10.") ? "ok" : "fail"} resource mcp_python_venv ${ver || "unknown"} ${vpy}`)
-    } else {
-      lines.push(`missing resource mcp_python_venv ${vpy}`)
-    }
+    const { resolveMcpPythonRuntime } = yield* Effect.promise(() => import("../../../services/mcp-python-runtime"))
+    const py = resolveMcpPythonRuntime({ persist: true })
+    lines.push(`${py.uv ? "ok" : "missing"} resource uv ${py.uv ?? "not-found"}`)
+    lines.push(`${py.venvVersion?.startsWith(py.required + ".") ? "ok" : "missing"} resource mcp_python_venv ${py.venvVersion ?? "missing"} ${py.venvPython ?? ""}`.trim())
+    lines.push(`${py.linuxMcpServer ? "ok" : "missing"} resource mcp_linux_server ${py.linuxMcpServer ?? "not-found"}`)
+    lines.push(`${py.ok ? "ok" : "fail"} resource mcp_python_runtime ${py.detail}`)
     if (progress) lines.push(`last_progress ${progress.percent ?? "?"}% ${progress.phase ?? ""} ${progress.type} ${progress.component ?? ""} ${progress.status ?? ""} ${progress.message ?? ""}`.trim())
     process.stdout.write(lines.join(EOL) + EOL)
   }),

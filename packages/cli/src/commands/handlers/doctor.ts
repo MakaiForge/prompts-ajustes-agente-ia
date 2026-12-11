@@ -86,23 +86,13 @@ export default Runtime.handler(
 
     // Background failures otherwise only surface in the log: summarize them here so a report starts with evidence.
     // MCP Python runtime (CPython 3.10 gerenciado por uv, sem Python do sistema)
-    const uv = process.env.MAKAICODE_UV && existsSync(process.env.MAKAICODE_UV)
-      ? process.env.MAKAICODE_UV
-      : (Bun.which("uv") ?? [path.join(os.homedir(), ".local", "bin", "uv"), path.join(os.homedir(), ".cargo", "bin", "uv"), path.join(os.homedir(), ".pyenv", "bin", "uv")].find((p) => existsSync(p)))
-    lines.push(`uv ${uv ? "ok" : "missing"} ${uv ?? "not-found"}`)
-    const mcpPyRoot = path.join(dh, "mcps", "mcp-python")
-    const setup = [path.join(mcpPyRoot, "bin", "mcp-python-setup.sh"), path.join(process.cwd(), "packages", "cli", "assets", "scripts", "mcp-python-setup.sh")].find((p) => existsSync(p))
-    lines.push(`mcp_python_setup ${setup ? "ok" : "missing"} ${setup ?? path.join(mcpPyRoot, "bin", "mcp-python-setup.sh")}`)
-    const vpy = path.join(mcpPyRoot, "venv", "bin", "python")
-    if (existsSync(vpy)) {
-      const r = spawnSync(vpy, ["-c", "import sys; print('.'.join(map(str,sys.version_info[:3])))"], { encoding: "utf8" })
-      const ver = (r.stdout || "").trim()
-      lines.push(`mcp_python_venv ${r.status === 0 && ver.startsWith("3.10.") ? "ok" : "fail"} ${ver || "unknown"} ${vpy}`)
-      const srv = path.join(mcpPyRoot, "venv", "bin", "linux-mcp-server")
-      lines.push(`mcp_linux_server ${existsSync(srv) ? "ok" : "missing"} ${srv}`)
-    } else {
-      lines.push(`mcp_python_venv missing ${vpy}`)
-    }
+    const { resolveMcpPythonRuntime } = yield* Effect.promise(() => import("../../services/mcp-python-runtime"))
+    const py = resolveMcpPythonRuntime({ persist: true })
+    lines.push(`uv ${py.uv ? "ok" : "missing"} ${py.uv ?? "not-found"}`)
+    lines.push(`mcp_python_setup ${py.setupScript ? "ok" : "missing"} ${py.setupScript ?? "not-found"}`)
+    lines.push(`mcp_python_venv ${py.venvVersion?.startsWith(py.required + ".") ? "ok" : py.venvPython ? "fail" : "missing"} ${py.venvVersion ?? "missing"} ${py.venvPython ?? ""}`.trim())
+    lines.push(`mcp_linux_server ${py.linuxMcpServer ? "ok" : "missing"} ${py.linuxMcpServer ?? "not-found"}`)
+    lines.push(`mcp_python_runtime ${py.ok ? "ok" : "fail"} ${py.detail}`)
 
     const logFile = path.join(dh, "log", "opencode.log")
     if (existsSync(logFile)) {

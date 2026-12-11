@@ -1201,6 +1201,12 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
     } catch {}
     try { writeManagedMcpConfig() } catch {}
     try { prepareMcpPythonRuntime(opts, root) } catch {}
+    try {
+      const { resolveMcpPythonRuntime } = await import("./services/mcp-python-runtime")
+      const py = resolveMcpPythonRuntime({ assetsRoot: root, persist: true })
+      state.components["mcp-python-runtime"] = { ok: py.ok, at: py.checkedAt, detail: py.detail, version: manifest.version, skipped: !py.ok }
+      if (!py.ok) emit(opts, { type: "component", at: py.checkedAt, phase: "verify", component: "mcp-python-runtime", status: "pending", message: py.detail })
+    } catch {}
     state.updatedAt = new Date().toISOString()
     try { writeJson(sf, state) } catch {}
     emit(opts, { type: errors.length ? "error" : "done", at: new Date().toISOString(), phase: "verify", message: errors.length ? `${errors.length} component(s) failed` : (repaired ? `bootstrap pronto (${repaired} reparado(s))` : "bootstrap verificado"), total: totalScan, percent: 100 })
