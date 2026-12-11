@@ -14,13 +14,17 @@ export default Runtime.handler(
   Effect.fn("cli.bootstrap.python")(function* () {
     const data = process.env.MAKAICODE_DATA_DIR ?? path.join(process.env.XDG_DATA_HOME ?? path.join(process.env.HOME ?? "", ".local", "share"), "makai")
     const root = path.join(data, "mcps", "mcp-python")
-    const setup = path.join(root, "bin", "mcp-python-setup.sh")
+    const candidates = [
+      path.join(root, "bin", "mcp-python-setup.sh"),
+      path.join(process.cwd(), "packages", "cli", "assets", "scripts", "mcp-python-setup.sh"),
+    ]
+    const setup = candidates.find((p) => existsSync(p))
     const vpy = path.join(root, "venv", "bin", "python")
     const uv = process.env.MAKAICODE_UV && existsSync(process.env.MAKAICODE_UV) ? process.env.MAKAICODE_UV : which("uv")
     const lines: string[] = []
     lines.push(`data_home ${data}`)
     lines.push(`mcp_python_root ${root}`)
-    lines.push(`setup ${existsSync(setup) ? "ok" : "missing"} ${setup}`)
+    lines.push(`setup ${setup ? "ok" : "missing"} ${setup ?? candidates[0]}`)
     lines.push(`uv ${uv ?? "missing"}`)
     if (existsSync(vpy)) {
       const r = Bun.spawnSync([vpy, "-c", "import sys,platform; print(sys.version.split()[0]); print(platform.machine())"], { stdout: "pipe", stderr: "pipe" })
@@ -29,7 +33,7 @@ export default Runtime.handler(
     } else {
       lines.push(`venv_python missing ${vpy}`)
     }
-    if (!existsSync(setup)) {
+    if (!setup) {
       process.stdout.write(lines.join(EOL) + EOL)
       process.exitCode = 1
       return

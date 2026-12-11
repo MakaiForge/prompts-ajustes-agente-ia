@@ -1024,13 +1024,29 @@ function verifyComponent(root: string, id: string, comp: ManifestComponent): { o
 }
 
 
-function prepareMcpPythonRuntime(opts?: BootstrapOpts) {
+function prepareMcpPythonRuntime(opts?: BootstrapOpts, assetsRoot?: string) {
   if (process.platform === "win32") return
   const data = dataHome()
   const root = path.join(data, "mcps", "mcp-python")
-  const setup = path.join(root, "bin", "mcp-python-setup.sh")
+  const setupCandidates = [
+    assetsRoot ? path.join(assetsRoot, "scripts", "mcp-python-setup.sh") : undefined,
+    path.join(root, "bin", "mcp-python-setup.sh"),
+  ].filter((p): p is string => !!p)
+  const setup = setupCandidates.find((p) => existsSync(p))
   const venvPy = path.join(root, "venv", "bin", "python")
-  if (!existsSync(setup)) return
+  if (!setup) return
+  // Keep installed copy in sync with the tracked fix so wrappers use it.
+  try {
+    const installed = path.join(root, "bin", "mcp-python-setup.sh")
+    if (setup !== installed && existsSync(path.dirname(installed))) {
+      const a = readFileSync(setup, "utf8")
+      const b = existsSync(installed) ? readFileSync(installed, "utf8") : ""
+      if (a !== b) {
+        writeFileAtomic(installed, a)
+        try { chmodSync(installed, 0o755) } catch {}
+      }
+    }
+  } catch {}
   if (existsSync(venvPy)) {
     const r = spawnSync(venvPy, ["-c", "import sys; raise SystemExit(0 if sys.version_info[:2]==(3,10) else 1)"], { stdio: "ignore" })
     if (r.status === 0) return
@@ -1184,7 +1200,7 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
       syncMcps(root, manifest.version)
     } catch {}
     try { writeManagedMcpConfig() } catch {}
-    try { prepareMcpPythonRuntime(opts) } catch {}
+    try { prepareMcpPythonRuntime(opts, root) } catch {}
     state.updatedAt = new Date().toISOString()
     try { writeJson(sf, state) } catch {}
     emit(opts, { type: errors.length ? "error" : "done", at: new Date().toISOString(), phase: "verify", message: errors.length ? `${errors.length} component(s) failed` : (repaired ? `bootstrap pronto (${repaired} reparado(s))` : "bootstrap verificado"), total: totalScan, percent: 100 })
