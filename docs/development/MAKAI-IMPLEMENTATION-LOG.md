@@ -99,3 +99,8 @@
   - `agent-lab status`: flags `--log --diff`, usa serviço compartilhado.
 - Teste: `bun run src/index.ts agent-lab status --cwd <repo> --log --diff` OK.
 - Limitação: read-only; sem JSON; sem fetch/pull/push.
+
+## 2026-12-11 — UPD-001 schema de manifesto (contrato)
+- Criados `docs/development/schemas/makai-release-manifest.schema.json` e exemplo.
+- Validação: JSON parse + checks básicos obrigatórios OK (python stdlib). `jsonschema` não instalado no ambiente para validação completa.
+- Escopo: apenas contrato/documentação; sem download/install engine.
