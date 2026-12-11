@@ -169,6 +169,33 @@
       "artifactId": "mcp-wine-tools-linux-x64",
       "target": "mcps/wine-tools",
       "description": "MCP/pack wine-tools (x64 linux/windows) via release."
+    },
+    "mcp-code-quality": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-code-quality-linux-x64",
+      "target": "mcps/code-quality",
+      "description": "MCP/pack code-quality (x64 linux/windows) via release."
+    },
+    "mcp-port-tools": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-port-tools-linux-x64",
+      "target": "mcps/port-tools",
+      "description": "MCP/pack port-tools (x64 linux/windows) via release."
+    },
+    "mcp-web-dev": {
+      "enabled": true,
+      "required": false,
+      "kind": "release-pack",
+      "manifestUrl": "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/components-v0.0.1.json",
+      "artifactId": "mcp-web-dev-linux-x64",
+      "target": "mcps/web-dev",
+      "description": "MCP/pack web-dev (x64 linux/windows) via release."
     }
   }
 }

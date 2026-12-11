@@ -8,8 +8,30 @@
     "repo": "MakaiForge/prompts-ajustes-agente-ia",
     "release": "components-v0.0.1"
   },
-  "notes": "Packs MCP x64 (linux/windows). Packs grandes ficam em release separado.",
+  "notes": "Packs MCP x64 (linux/windows). Grandes (grandfantasia/computer/rea-mcp) pendentes.",
   "artifacts": [
+    {
+      "id": "mcp-code-quality-linux-x64",
+      "name": "mcp-code-quality-linux-x64-v0.0.1.zip",
+      "os": "linux",
+      "arch": "x64",
+      "format": "zip",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/components-v0.0.1/mcp-code-quality-linux-x64-v0.0.1.zip",
+      "sha256": "f45e16bd895bf365c4ed3a0b4cd88173f0702efaf6cde881bb51abe0a0639bf0",
+      "size": 8917430,
+      "component": "code-quality"
+    },
+    {
+      "id": "mcp-code-quality-windows-x64",
+      "name": "mcp-code-quality-linux-x64-v0.0.1.zip",
+      "os": "windows",
+      "arch": "x64",
+      "format": "zip",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/components-v0.0.1/mcp-code-quality-linux-x64-v0.0.1.zip",
+      "sha256": "f45e16bd895bf365c4ed3a0b4cd88173f0702efaf6cde881bb51abe0a0639bf0",
+      "size": 8917430,
+      "component": "code-quality"
+    },
     {
       "id": "mcp-dev-intel-linux-x64",
       "name": "mcp-dev-intel-linux-x64-v0.0.1.zip",
@@ -253,6 +275,28 @@
       "component": "python"
     },
     {
+      "id": "mcp-port-tools-linux-x64",
+      "name": "mcp-port-tools-linux-x64-v0.0.1.zip",
+      "os": "linux",
+      "arch": "x64",
+      "format": "zip",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/components-v0.0.1/mcp-port-tools-linux-x64-v0.0.1.zip",
+      "sha256": "b8e5abc02db2b16910b23f37fb7ec8c903fd5755ec5d3ee17fb99bb63c767a87",
+      "size": 23569484,
+      "component": "port-tools"
+    },
+    {
+      "id": "mcp-port-tools-windows-x64",
+      "name": "mcp-port-tools-linux-x64-v0.0.1.zip",
+      "os": "windows",
+      "arch": "x64",
+      "format": "zip",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/components-v0.0.1/mcp-port-tools-linux-x64-v0.0.1.zip",
+      "sha256": "b8e5abc02db2b16910b23f37fb7ec8c903fd5755ec5d3ee17fb99bb63c767a87",
+      "size": 23569484,
+      "component": "port-tools"
+    },
+    {
       "id": "mcp-system-tools-linux-x64",
       "name": "mcp-system-tools-linux-x64-v0.0.1.zip",
       "os": "linux",
@@ -295,6 +339,28 @@
       "sha256": "b08b563d9fe5b5c4c9b69bd48880b49dc0eb457f5a309f4e188b9a6598540aa0",
       "size": 7952,
       "component": "traducao"
+    },
+    {
+      "id": "mcp-web-dev-linux-x64",
+      "name": "mcp-web-dev-linux-x64-v0.0.1.zip",
+      "os": "linux",
+      "arch": "x64",
+      "format": "zip",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/components-v0.0.1/mcp-web-dev-linux-x64-v0.0.1.zip",
+      "sha256": "6490c031e43c1036e5747ddffa532f67c10515e17239f6764cc0c99b24ef97e3",
+      "size": 25511468,
+      "component": "web-dev"
+    },
+    {
+      "id": "mcp-web-dev-windows-x64",
+      "name": "mcp-web-dev-linux-x64-v0.0.1.zip",
+      "os": "windows",
+      "arch": "x64",
+      "format": "zip",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/components-v0.0.1/mcp-web-dev-linux-x64-v0.0.1.zip",
+      "sha256": "6490c031e43c1036e5747ddffa532f67c10515e17239f6764cc0c99b24ef97e3",
+      "size": 25511468,
+      "component": "web-dev"
     },
     {
       "id": "mcp-web-tools-linux-x64",
