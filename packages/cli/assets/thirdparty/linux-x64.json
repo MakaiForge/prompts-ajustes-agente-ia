@@ -14,7 +14,11 @@
       "sha256": "6cdb03e6e4d88783bba5d66662d7924afa770dc19310de79889a61f90f98bc63",
       "archive": "tar.gz",
       "target": "components/ffmpeg",
-      "bins": ["ffmpeg", "ffplay", "ffprobe"]
+      "bins": [
+        "ffmpeg",
+        "ffplay",
+        "ffprobe"
+      ]
     },
     {
       "id": "audio-tools",

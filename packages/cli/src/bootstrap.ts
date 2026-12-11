@@ -555,6 +555,35 @@ async function installThirdPartyPackage(pkg: ThirdPartyPackage, state: State, op
     await installFileListPack(pkg.url, id, state, opts)
     return
   }
+  if (pkg.kind === "file-list" && Array.isArray((pkg as any).files)) {
+    const files = (pkg as any).files as Array<{url:string;sha256?:string;dest?:string;unpack?:string;unpack_to?:string}>
+    for (const f of files) {
+      if (!f.url || f.url.startsWith("TODO")) continue
+      const dest = path.join(dataHome(), f.dest ?? path.join("downloads","thirdparty",id,path.basename(new URL(f.url).pathname)))
+      mkdirSync(path.dirname(dest), { recursive: true })
+      if (!existsSync(dest)) {
+        emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `baixando ${f.url}` })
+        const res = await fetch(f.url)
+        if (!res.ok) throw new Error(`download failed ${res.status} ${f.url}`)
+        writeFileSync(dest, new Uint8Array(await res.arrayBuffer()))
+      }
+      if (f.sha256 && !f.sha256.startsWith("RELEASE_FILL_REQUIRED") && !f.sha256.startsWith("TODO")) {
+        const got = await sha256File(dest)
+        if (got !== f.sha256.toLowerCase()) throw new Error(`sha256 mismatch for ${id}:${f.dest ?? f.url}`)
+      }
+      if (f.unpack === "zip" && f.unpack_to) {
+        const out = path.join(dataHome(), f.unpack_to)
+        mkdirSync(out, { recursive: true })
+        const cmd = process.platform === "win32"
+          ? ["powershell", "-NoProfile", "-Command", `Expand-Archive -Force -LiteralPath '${dest.replace(/'/g, "''")}' -DestinationPath '${out.replace(/'/g, "''")}'`]
+          : ["unzip", "-oq", dest, "-d", out]
+        const r = spawnSync(cmd[0], cmd.slice(1), { stdio: "ignore" })
+        if (r.status !== 0) throw new Error(`extract failed for ${id}:${dest}`)
+      }
+    }
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: `file-list (${files.length})`, version: state.version }
+    return
+  }
   if (pkg.kind === "installer" && pkg.url) {
     const target = path.join(dataHome(), "downloads", "thirdparty", id, path.basename(new URL(pkg.url).pathname || `${id}.bin`))
     mkdirSync(path.dirname(target), { recursive: true })

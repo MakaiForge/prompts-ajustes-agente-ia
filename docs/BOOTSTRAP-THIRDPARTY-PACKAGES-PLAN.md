@@ -112,3 +112,103 @@ Manifest do app passa a apontar `thirdparty_catalog_url` (por OS/arch) ou lista 
 - `bunx tsc --noEmit -p tsconfig.json` (packages/cli): OK.
 - Build smoke linux-x64 anterior: OK. Cross-platform/release assets reais (venv zip Windows, audio pack Windows) não gerados aqui.
 - Pendências: preencher SHA256/URLs finais dos assets Windows no release; publicar zips/json no GitHub Releases; testar em Windows real (VLC/venv/áudio).
+
+---
+
+## Documentação operacional — pacotes de terceiros ("Downloader")
+
+Atualizado: 2026-12-11. Esta seção consolida o que é baixado, onde está o downloader
+e quais pacotes o sistema operacional precisa por distribuição.
+
+### O sistema "Downloader" já existe
+
+- **Função**: `runThirdPartyDownloader` — `packages/cli/src/bootstrap.ts:533`.
+- **Seleção de catálogo**: `packages/cli/src/bootstrap.ts` (~515-525) lê
+  `thirdparty.catalogs[<os>-<arch>]` do manifest e usa cache em
+  `DATA/state/thirdparty-catalog.json`.
+- **Downloaders**:
+  - Linux: `packages/cli/assets/scripts/download-thirdparty.sh` — bash + `python3` + `curl`;
+    destino `DATA/downloads/thirdparty/<id>/`.
+  - Windows: `packages/cli/assets/scripts/download-thirdparty.cmd` — PowerShell `Invoke-WebRequest`.
+- **Catálogos**:
+  - Embutidos no build: `packages/cli/assets/thirdparty/{linux-x64,windows-x64}.json`.
+  - Publicação de release: `manifests/thirdparty/{linux-x64,windows-x64}.json`.
+- **Base de release**: `https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download`
+  (`thirdparty.release_base` no manifest).
+- **Instalação**: `installThirdPartyPackage` — `packages/cli/src/bootstrap.ts:552`, com os kinds
+  `archive`, `zip-venv`, `installer`, `file-list-manifest`, `script`, `uv-bootstrap`.
+  Verifica SHA256 quando não for `TODO*` e extrai tar/zip.
+- **Deps de SO**: componente `system-deps` do manifest instala por gerenciador (sudo/admin):
+  `apt`/`dnf`/`pacman`/`zypper` no Linux e `winget` no Windows.
+
+### Fluxo (bootstrap)
+
+1. Detecta OS/arch/distro (`/etc/os-release`, `ID`/`ID_LIKE`).
+2. Seleciona o catálogo do build ou o cache de release.
+3. Roda o downloader → `DATA/downloads/thirdparty/<id>/`.
+4. Instala cada pacote conforme `kind`/`target` (com checagem de SHA256).
+5. Instala `system-deps` e depois abre o ambiente normal.
+
+### Inventário de pacotes de terceiros (o que é baixado)
+
+| id | kind | Linux | Windows | required | Estado |
+|---|---|---|---|---|---|
+| `ffmpeg` | archive | tar.xz BtbN (GPL) | zip BtbN (GPL) | não | URL+SHA256 reais |
+| `audio-tools` | script / file-list-manifest | build via `install-audio-tools.sh` | pacote `audio-windows-x64.json` | não | Linux ok; Windows **TODO** |
+| `python-venv-mcp` | uv-bootstrap / archive(zip-venv) | uv + `mcp-python-setup.sh` (CPython 3.10) | `python310-venv-mcp-windows-x64.zip` | não | Linux ok; Windows **TODO_SHA256** |
+| `vlc` | installer | opcional (`ffplay` cobre) | instalador VLC 3.0.21 | não | Windows **TODO_SHA256** |
+| `system-deps` | system-deps | apt/dnf/pacman/zypper | winget | não | ok |
+| `uv` | user-deps | `curl astral.sh/uv` | `irm astral.sh/uv` | não | ok |
+| `lean`/`elan` | user-deps | script elan | winget `Lean.Elan` | não | opcional |
+| `opencode2api` | managed-http | binário embutido por plataforma | `.exe` embutido | sim | embutido no build |
+
+Cada entrada de catálogo aceita: `id`, `kind`, `url`, `sha256`, `archive`, `target`, `bins`,
+`required`, `description` e, quando aplicável, `linux_script`/`install`.
+
+### Dependências por distribuição
+
+O **downloader** em si precisa de `curl` + `python3` (Linux) ou PowerShell (Windows). O pacote
+**áudio** (`install-audio-tools.sh`) baixa wheel do Piper, `ggml-small.bin` (~466 MB) e compila
+`whisper.cpp` — logo precisa de toolchain C/C++ e CMake.
+
+| Distro (gerenciador) | Base (system-deps) | Extra p/ áudio (compilar) | Extra p/ venv MCP |
+|---|---|---|---|
+| Debian/Ubuntu (`apt`) | git python3 curl unzip ripgrep | build-essential cmake python3-venv | uv (gerenciado) |
+| Fedora (`dnf`) | git python3 curl unzip ripgrep | gcc gcc-c++ make cmake | uv |
+| Arch (`pacman`) | git python curl unzip ripgrep | base-devel cmake | uv |
+| openSUSE (`zypper`) | git python3 curl unzip ripgrep | gcc gcc-c++ make cmake | uv |
+| Gentoo (`emerge`) | **não coberto** no `system-deps` | gcc make cmake (manual) | uv |
+| Windows (`winget`) | Git.Git, Python.Python.3.12 | pacote pré-pronto (sem compilar) | zip venv pré-pronto |
+| VLC (todas) | `vlc` (apt/dnf/pacman/zypper) ou winget `VideoLAN.VLC` | — | — |
+
+### MCPs: quem depende de terceiros
+
+- **Embutidos no build (fork)**: `fork-tools`, `makaicode-tools`, `system-tools`, `traducao`,
+  `web-tools`, `aleph`, `gsd`, `gf-tools`, `makai-forger-*`, `forge-tools`, `code-quality`,
+  `web-dev`, `electron-tools`, `dev-intel`, `eng-tools`. → não baixam código, só precisam de `bun`.
+- **MCP Python** (`linux`, `gdb`, `ghidra`): usam o venv 3.10 do produto
+  (`DATA/mcps/mcp-python/venv`), criado por `uv` + `mcp-python-setup.sh`
+  (pacotes `gdb-mcp`, `linux-mcp-server`, `ghidra-src`). Windows precisa do zip venv no release.
+- **Managed-download**: `rea` (Linux), `computer` (desktop/navegador). Mantêm o mecanismo existente.
+- **Externos** (`ghidra`, `gdb`, `wine-tools`): o launcher existe, mas o recurso depende de
+  Ghidra/GhidraMCP aberto, `gdb` do sistema + programa-alvo, e `wine`/Proton instalados.
+
+### Verificação (comandos)
+
+```bash
+# Baixar/verificar o catálogo Linux (idempotente, confere sha256):
+bash packages/cli/assets/scripts/download-thirdparty.sh \
+  packages/cli/assets/thirdparty/linux-x64.json /tmp/makai-tp
+
+# Preparar/verificar o venv Python dos MCPs (Linux):
+bash packages/cli/assets/scripts/mcp-python-setup.sh
+# Checar artefatos de áudio:
+bash packages/cli/assets/scripts/install-audio-tools.sh --check
+```
+
+### Pendências / placeholders
+
+- Windows: `python310-venv-mcp-windows-x64.zip` (TODO_SHA256), `audio-windows-x64.json` (TODO),
+  e SHA256 do VLC — precisam de build/publicação em release.
+- Gentoo não está no `system-deps` (só apt/dnf/pacman/zypper).
+- Teste real em Windows (VLC/venv/áudio) ainda pendente neste ambiente Linux.
