@@ -29,16 +29,16 @@ Fonte: `MAKAI-IMPLEMENTATION-ROADMAP.md`, `MAKAI-IMPLEMENTATION-LOG.md`.
 - [ ] B4. Política “não atualizar durante tarefa crítica” + confirmação/agenda.
 
 ## Fase C — Agent Lab completo (GitHub seguro)
-- [ ] C1. IPC tipado para ações confirmadas: fetch/pull/push/remote-add (sem shell arbitrário).
+- [~] C1. IPC tipado para ações confirmadas: fetch/pull/push adicionados (confirm obrigatório, sem shell arbitrário). Falta remote-add/UI de confirmação.
 - [ ] C2. UI Agent Lab dedicada: status, diff, log, remotes, auth status, ações com confirmação.
 - [ ] C3. Fluxo de publicação seletiva: selecionar paths, commit, push explícito, resumo.
 - [ ] C4. Tratamento de conflitos/dirty/upstream com mensagens acionáveis (sem auto-merge destrutivo).
 
 ## Fase D — UI Electron dedicada (Bootstrap/Update/Agent Lab)
-- [ ] D1. Separar telas/rotas próprias (não só abas no onboarding).
+- [ ] D1. Separar telas/rotas próprias (não só abas no onboarding). (pendente)
 - [ ] D2. Bootstrap Center: scan/install/verify/reparo com progresso real por evento (sem barra falsa).
-- [ ] D3. Update Center: check/download/verify/apply/rollback com progresso e logs.
-- [ ] D4. Agent Lab: estado git/knowledge + ações confirmadas + histórico.
+- [~] D3. Update Center: check/download/verify/apply/rollback existe no CLI/serviço; falta UI de ação/progresso real.
+- [~] D4. Agent Lab: estado real + IPC fetch/pull/push pronto; falta UI de ações confirmadas/histórico.
 - [ ] D5. Paridade CLI/TUI: mesmas operações e códigos de saída.
 
 ## Fase E — Distribuição/CI/testes

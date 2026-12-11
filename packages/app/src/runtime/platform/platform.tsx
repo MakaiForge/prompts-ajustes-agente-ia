@@ -251,6 +251,9 @@ type PlatformBase = {
 
   /** Update center local state (desktop only) */
   updateCenterStatus?(): Promise<unknown>
+  agentLabFetch?(input?: { cwd?: string; remote?: string; confirm: boolean }): Promise<unknown>
+  agentLabPull?(input?: { cwd?: string; remote?: string; confirm: boolean }): Promise<unknown>
+  agentLabPush?(input?: { cwd?: string; remote?: string; confirm: boolean; setUpstream?: boolean }): Promise<unknown>
 
   /** Wallpaper rotation settings, read from the CLI data dir (desktop only) */
   wallpaperSettings?(): Promise<WallpaperSettings>

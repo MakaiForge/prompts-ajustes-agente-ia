@@ -168,6 +168,19 @@ export const AppDoctorStatus = Rpc.make("AppDoctorStatus", { success: Schema.Nul
 
 export const AppUpdateCenterStatus = Rpc.make("AppUpdateCenterStatus", { success: Schema.NullOr(Schema.Unknown) })
 
+export const AppAgentLabFetch = Rpc.make("AppAgentLabFetch", {
+  payload: { cwd: Schema.optional(Schema.String), remote: Schema.optional(Schema.String), confirm: Schema.Boolean },
+  success: Schema.NullOr(Schema.Unknown),
+})
+export const AppAgentLabPull = Rpc.make("AppAgentLabPull", {
+  payload: { cwd: Schema.optional(Schema.String), remote: Schema.optional(Schema.String), confirm: Schema.Boolean },
+  success: Schema.NullOr(Schema.Unknown),
+})
+export const AppAgentLabPush = Rpc.make("AppAgentLabPush", {
+  payload: { cwd: Schema.optional(Schema.String), remote: Schema.optional(Schema.String), confirm: Schema.Boolean, setUpstream: Schema.optional(Schema.Boolean) },
+  success: Schema.NullOr(Schema.Unknown),
+})
+
 export const AppSetOpenCode2ApiPassword = Rpc.make("AppSetOpenCode2ApiPassword", {
   payload: { password: Schema.String },
 })
@@ -243,6 +256,9 @@ export const AppRpcs = RpcGroup.make(
   AppAgentLabStatus,
   AppDoctorStatus,
   AppUpdateCenterStatus,
+  AppAgentLabFetch,
+  AppAgentLabPull,
+  AppAgentLabPush,
   AppSetOpenCode2ApiPassword,
   AppOpenCode2ApiSnapshot,
   AppWallpaperSettings,

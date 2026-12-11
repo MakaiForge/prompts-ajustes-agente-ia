@@ -286,6 +286,18 @@ export const appHandlers = AppRpcs.toLayer(
           }),
           Effect.catch(() => Effect.succeed(null)),
         ),
+      AppAgentLabFetch: ({ cwd, remote, confirm }) =>
+        desktopCli
+          .run(["agent-lab", "fetch", remote ?? "origin", ...(cwd ? ["--cwd", cwd] : []), ...(confirm ? ["--confirm"] : []), "--json"])
+          .pipe(Effect.map((out) => { try { return JSON.parse(out) } catch { return { ok: false, message: out } } }), Effect.catch((e) => Effect.succeed({ ok: false, message: String(e) }))),
+      AppAgentLabPull: ({ cwd, remote, confirm }) =>
+        desktopCli
+          .run(["agent-lab", "pull", remote ?? "origin", ...(cwd ? ["--cwd", cwd] : []), ...(confirm ? ["--confirm"] : []), "--json"])
+          .pipe(Effect.map((out) => { try { return JSON.parse(out) } catch { return { ok: false, message: out } } }), Effect.catch((e) => Effect.succeed({ ok: false, message: String(e) }))),
+      AppAgentLabPush: ({ cwd, remote, confirm, setUpstream }) =>
+        desktopCli
+          .run(["agent-lab", "push", remote ?? "origin", ...(cwd ? ["--cwd", cwd] : []), ...(confirm ? ["--confirm"] : []), ...(setUpstream ? ["--set-upstream"] : []), "--json"])
+          .pipe(Effect.map((out) => { try { return JSON.parse(out) } catch { return { ok: false, message: out } } }), Effect.catch((e) => Effect.succeed({ ok: false, message: String(e) }))),
       AppSetOpenCode2ApiPassword: ({ password }) =>
         desktopCli.run(["opencode2api", "password", "--set", password]).pipe(Effect.orDie, Effect.asVoid),
       AppOpenCode2ApiSnapshot: () =>

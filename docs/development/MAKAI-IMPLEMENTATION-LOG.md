@@ -205,3 +205,8 @@
 - `update-service`: resume básico (Range/.part), lock anti-concorrência, cleanup de .part em falha SHA256.
 - Higiene: `.gitignore` reforçado; `scripts/check-secrets.sh` adicionado.
 - Smoke: config write/read ok; apply via config/manifest local ok (target /tmp isolado).
+
+## 2026-12-11 — IPC ações Agent Lab confirmadas
+- IPC tipado: `AppAgentLabFetch/Pull/Push` (confirm obrigatório, sem shell arbitrário).
+- Wiring desktop main+renderer+app platform.
+- Pendente: UI botões de confirmação/histórico; remote-add IPC.

@@ -121,6 +121,9 @@ export type ElectronAPI = {
   agentLabStatus(cwd?: string): Promise<unknown>
   doctorStatus(): Promise<unknown>
   updateCenterStatus(): Promise<unknown>
+  agentLabFetch(input: { cwd?: string; remote?: string; confirm: boolean }): Promise<unknown>
+  agentLabPull(input: { cwd?: string; remote?: string; confirm: boolean }): Promise<unknown>
+  agentLabPush(input: { cwd?: string; remote?: string; confirm: boolean; setUpstream?: boolean }): Promise<unknown>
   setOpenCode2ApiPassword(password: string): Promise<void>
   openCode2ApiSnapshot(): Promise<{ config: unknown; logs: readonly string[] }>
   wallpaperSettings(): Promise<{
