@@ -92,3 +92,21 @@ export function getAgentLabDiffStat(cwd = process.cwd()) {
   if (r.code !== 0) return []
   return r.out ? r.out.split(/\n/).filter(Boolean).slice(0, 50) : []
 }
+
+export type AgentLabWriteResult = { ok: boolean; message: string; stdout?: string; stderr?: string }
+
+function validateBranchName(name: string) {
+  return /^[A-Za-z0-9._\/-]+$/.test(name) && !name.includes("..") && !name.startsWith("-") && !name.endsWith(".lock")
+}
+
+export function createLocalBranch(cwd: string, name: string, opts: { confirm: boolean; checkout?: boolean }): AgentLabWriteResult {
+  if (!opts.confirm) return { ok: false, message: "confirmação obrigatória: passe --confirm" }
+  if (!validateBranchName(name)) return { ok: false, message: "nome de branch inválido" }
+  const s = getAgentLabStatus(cwd)
+  if (!s.isGitRepo) return { ok: false, message: "não é repositório git" }
+  if (s.conflicts.length > 0) return { ok: false, message: "conflitos presentes; resolva antes de operar" }
+  const args = opts.checkout ? ["checkout", "-b", name] : ["branch", name]
+  const r = git(cwd, args)
+  if (r.code !== 0) return { ok: false, message: "falha ao criar branch", stdout: r.out, stderr: r.err }
+  return { ok: true, message: `branch criada: ${name}`, stdout: r.out, stderr: r.err }
+}

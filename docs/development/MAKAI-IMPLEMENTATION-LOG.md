@@ -139,3 +139,9 @@
 - `services/agent-lab.ts`: `guards.safeForLocalWrite/safeForPush/issues`.
 - `agent-lab status`: expõe guards no texto/JSON.
 - Teste: repo dirty sem origin/upstream => `safeForPush:false`, issues claras.
+
+## 2026-12-11 — GIT-002 branch-create local seguro (mínimo)
+- `services/agent-lab.ts`: `createLocalBranch()` (valida nome, exige confirm, bloqueia conflitos/não-repo).
+- `makai agent-lab branch-create <name> --confirm [--cwd] [--checkout]` (sem push/remote).
+- Testes (repo temp /tmp): sem `--confirm` => erro; com `--confirm` => branch criada; nome inválido => erro; repo com conflito => bloqueado.
+- Limitações: sem commit/init; dirty não bloqueia criação de branch (apenas conflito).

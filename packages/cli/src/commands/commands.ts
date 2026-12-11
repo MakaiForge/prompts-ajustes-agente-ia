@@ -144,7 +144,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       ],
     }),
     Spec.make("agent-lab", {
-      description: "Inspect local Agent Lab / repository state (read-only)",
+      description: "Inspect/manage local Agent Lab repository state (safe, local-first)",
       commands: [
         Spec.make("status", {
           description: "Show local git/config knowledge status (read-only)",
@@ -153,6 +153,15 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             log: Flag.Boolean("log").pipe(Flag.withDescription("Include recent git log (read-only)"), Flag.withDefault(false)),
             diff: Flag.Boolean("diff").pipe(Flag.withDescription("Include git diff --stat (read-only)"), Flag.withDefault(false)),
             json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("branch-create", {
+          description: "Create a local git branch (requires --confirm; no push)",
+          params: {
+            name: Argument.String("name").pipe(Argument.withDescription("New branch name")),
+            cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm local write operation"), Flag.withDefault(false)),
+            checkout: Flag.Boolean("checkout").pipe(Flag.withDescription("Checkout the new branch after creation"), Flag.withDefault(false)),
           },
         }),
       ],
