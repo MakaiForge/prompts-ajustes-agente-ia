@@ -266,6 +266,68 @@ function atomicReplaceDir(srcDir: string, target: string, backupRoot: string) {
   return { backup: had ? backup : undefined }
 }
 
+const ALLOWED_PACK_ROOTS = new Set(["agents","commands","skills","knowledge","prompts","docs","AGENTS.md","CONFIG-MAP.md","mcp-index.json","INDEX.md","README.md","scripts","manifests"])
+
+function copySelected(srcRoot: string, targetRoot: string, backupRoot: string) {
+  ensureDir(targetRoot); ensureDir(backupRoot)
+  const stamp = String(Date.now())
+  const copied: string[] = []
+  for (const name of readdir(srcRoot)) {
+    if (!ALLOWED_PACK_ROOTS.has(name)) continue
+    const src = path.join(srcRoot, name)
+    const dst = path.join(targetRoot, name)
+    const backup = path.join(backupRoot, `${name}-${stamp}`)
+    if (existsSync(dst)) cpSync(dst, backup, { recursive: true })
+    if (existsSync(dst)) rmSync(dst, { recursive: true, force: true })
+    cpSync(src, dst, { recursive: true })
+    copied.push(name)
+  }
+  return { copied, backupDir: backupRoot, stamp }
+}
+
+export async function applyPromptPack(input: {
+  manifest: ReleaseManifest
+  source: string
+  os: ReleaseArtifact["os"]
+  arch: ReleaseArtifact["arch"]
+  artifactId?: string
+  configTarget?: string
+  confirm: boolean
+  timeoutMs?: number
+}) {
+  if (!input.confirm) return { ok: false as const, message: "confirmação obrigatória: passe --confirm" }
+  const artifact = input.artifactId
+    ? input.manifest.artifacts.find((a) => a.id === input.artifactId) ?? null
+    : selectCompatibleArtifact(input.manifest, input.os, input.arch)
+  if (!artifact) return { ok: false as const, message: "no compatible artifact" }
+  const cache = updateCacheDir()
+  const tmpRoot = mkdtempSync(path.join(ensureDir(path.join(cache, "staging")), "pack-"))
+  const archive = path.join(tmpRoot, `artifact.${artifact.format ?? "bin"}`)
+  const dl = await downloadToFile(artifact.url, archive, input.timeoutMs ?? 120000)
+  const verified = await verifyArtifact(archive, artifact)
+  const extractDir = path.join(tmpRoot, "extract")
+  extractArchive(archive, artifact.format, extractDir)
+  const payload = detectStripRoot(extractDir)
+  const target = input.configTarget ?? path.join(os.homedir(), ".config", "makai")
+  const backupRoot = ensureDir(path.join(cache, "backups", "config"))
+  const r = copySelected(payload, target, backupRoot)
+  try { rmSync(tmpRoot, { recursive: true, force: true }) } catch {}
+  const state: UpdateState = {
+    schemaVersion: 1,
+    updatedAt: new Date().toISOString(),
+    product: input.manifest.product,
+    channel: input.manifest.channel,
+    version: input.manifest.version,
+    artifactId: artifact.id,
+    target,
+    backup: r.backupDir,
+    sha256: verified.sha256,
+    source: input.source,
+  }
+  writeJsonAtomic(updateStateFile(), state)
+  return { ok: true as const, state, artifact, verified, downloadedFrom: dl.source, applied: r.copied }
+}
+
 export async function applyUpdate(input: {
   manifest: ReleaseManifest
   source: string

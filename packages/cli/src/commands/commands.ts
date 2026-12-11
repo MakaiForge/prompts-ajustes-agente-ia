@@ -303,6 +303,18 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
           },
         }),
+        Spec.make("apply-pack", {
+          description: "Download and apply prompts/agents/knowledge pack selectively into config dir (backup; requires --confirm)",
+          params: {
+            url: Flag.String("url").pipe(Flag.withDescription("Manifest URL/file (overrides config/env)"), Flag.optional),
+            target: Flag.String("target").pipe(Flag.withDescription("Config target dir (default: ~/.config/makai)"), Flag.optional),
+            artifact: Flag.String("artifact").pipe(Flag.withDescription("Artifact id"), Flag.optional),
+            os: Flag.Literals("os", ["linux", "windows", "macos"] as const).pipe(Flag.withDescription("Target OS"), Flag.optional),
+            arch: Flag.Literals("arch", ["x64", "arm64"] as const).pipe(Flag.withDescription("Target arch"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm apply (required)"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
         Spec.make("config", {
           description: "Show/set update-center config (manifestUrl/target/channel/autoSync)",
           params: {

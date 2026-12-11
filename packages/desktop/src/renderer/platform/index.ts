@@ -36,6 +36,7 @@ export function createDesktopPlatform(api: ElectronAPI, windowState: DesktopWind
     doctorStatus: () => api.doctorStatus(),
     updateCenterStatus: () => api.updateCenterStatus(),
     updateCenterCheck: (input) => api.updateCenterCheck(input),
+    updateCenterApplyPack: (input) => api.updateCenterApplyPack(input),
     agentLabFetch: (input) => api.agentLabFetch(input),
     agentLabPull: (input) => api.agentLabPull(input),
     agentLabPush: (input) => api.agentLabPush(input),

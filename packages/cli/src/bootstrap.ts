@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
  * - Manifesto: packages/cli/assets/manifest.json (copiado no build). Estado: ~/.local/share/makai/state/bootstrap.json.
  * - Fluxo por abertura: SCAN (verifica binários/arquivos/deps do SO; sem popup) -> INSTALL/REPAIR (só o que falta/quebrou) -> VERIFY.
  * - Progresso: ~/.local/share/makai/state/bootstrap-progress.json (phase scan/install/verify, current/total, percent 0-100).
- * - Deps do sistema (kind=system-deps, optional): Linux usa apt/dnf/pacman/zypper com autorização popup (pkexec/kdesu/gksudo/terminal+sudo); Windows usa winget elevado (UAC). Retry limitado para evitar spam.
+ * - Deps do sistema (kind=system-deps, optional): Linux usa apt/dnf/pacman/zypper/emerge com autorização popup (pkexec/kdesu/gksudo/terminal+sudo); Windows usa winget elevado (UAC). Retry limitado para evitar spam.
  * - Nunca embute segredos; não sobrescreve config do usuário sem merge seguro. Build Lab externo audita antes de release.
  */
 type ManifestComponent = {
@@ -486,7 +486,8 @@ async function installDownloadComponent(_root: string, id: string, comp: Manifes
     const arch = process.arch === "arm64" ? "arm64" : "x64"
     emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `verificando manifesto ${comp.manifestUrl}` })
     const loaded = await loadManifest(comp.manifestUrl)
-    const dl = await downloadArtifact({ manifest: loaded.manifest, os: osName as any, arch: arch as any, artifactId: comp.artifactId })
+    const wantedId = comp.artifactId ? comp.artifactId.replace(/-(linux|windows|macos)-(x64|arm64)$/, `-${osName}-${arch}`) : undefined
+    const dl = await downloadArtifact({ manifest: loaded.manifest, os: osName as any, arch: arch as any, artifactId: wantedId })
     const target = comp.target ? (path.isAbsolute(comp.target) ? comp.target : path.join(dataHome(), comp.target)) : path.join(dataHome(), "components", id)
     mkdirSync(path.dirname(target), { recursive: true })
     const tmp = mkdtempSync(path.join(os.tmpdir(), "makai-pack-"))
@@ -608,6 +609,7 @@ function detectLinuxManager(): SystemPkgSpec["manager"] | undefined {
   if (which("dnf")) return "dnf"
   if (which("pacman")) return "pacman"
   if (which("zypper")) return "zypper"
+  if (which("emerge")) return "emerge"
   return
 }
 
@@ -617,6 +619,7 @@ function linuxInstallCmd(manager: string, pkgs: string[]) {
   if (manager === "dnf") return `dnf install -y ${q}`
   if (manager === "pacman") return `pacman -S --needed --noconfirm ${q}`
   if (manager === "zypper") return `zypper --non-interactive install ${q}`
+  if (manager === "emerge") return `emerge --ask=n --quiet-build=y ${q}`
   return
 }
 
@@ -1155,6 +1158,19 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
     if (!root) return
     const manifest = readJson<Manifest>(path.join(root, "manifest.json"))
     if (!manifest) return
+    // Catálogo remoto opcional (repo público): adiciona componentes release-pack sem sobrescrever locais.
+    const catalogUrl = process.env.MAKAI_PACKS_MANIFEST_URL ?? "https://raw.githubusercontent.com/MakaiForge/prompts-ajustes-agente-ia/main/manifests/packs/catalog.json"
+    try {
+      const r = await fetch(catalogUrl, { signal: AbortSignal.timeout(8000), headers: { "user-agent": "makai-bootstrap" } })
+      if (r.ok) {
+        const remote = await r.json() as any
+        const comps = (remote?.components ?? {}) as Record<string, ManifestComponent>
+        for (const [id, comp] of Object.entries(comps)) {
+          if (!manifest.components) manifest.components = {}
+          if (!manifest.components[id]) manifest.components[id] = comp
+        }
+      }
+    } catch {}
 
     const sf = stateFile()
     const prev = readJson<State>(sf)

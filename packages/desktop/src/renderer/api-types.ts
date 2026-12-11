@@ -122,6 +122,7 @@ export type ElectronAPI = {
   doctorStatus(): Promise<unknown>
   updateCenterStatus(): Promise<unknown>
   updateCenterCheck(input?: { url?: string }): Promise<unknown>
+  updateCenterApplyPack(input: { url?: string; target?: string; confirm: boolean }): Promise<unknown>
   agentLabFetch(input: { cwd?: string; remote?: string; confirm: boolean }): Promise<unknown>
   agentLabPull(input: { cwd?: string; remote?: string; confirm: boolean }): Promise<unknown>
   agentLabPush(input: { cwd?: string; remote?: string; confirm: boolean; setUpstream?: boolean }): Promise<unknown>

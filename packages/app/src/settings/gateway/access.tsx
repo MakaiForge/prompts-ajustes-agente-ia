@@ -76,10 +76,26 @@ export function SettingsGatewayAccess() {
       if (!r) { setUpdMsg("Sem resposta do update center."); return }
       const latest = r.latestVersion ?? r.check?.latestVersion
       const current = r.currentVersion ?? r.check?.currentVersion
-      if (r.updateAvailable === true || r.action === "check-only") setUpdMsg(`Atualização disponível: ${latest ?? "nova versão"} (atual: ${current ?? "?"}). Download/apply via CLI com --confirm.`)
+      if (r.updateAvailable === true || r.action === "check-only") setUpdMsg(`Atualização disponível: ${latest ?? "nova versão"} (atual: ${current ?? "?"}). Pode aplicar pack.`)
       else if (r.updateAvailable === false || r.action === "none") setUpdMsg(`Sem atualização. (atual: ${current ?? "?"}, remoto: ${latest ?? "?"})`)
       else if (r.latestVersion) setUpdMsg(`Manifesto: ${latest} (atual: ${current ?? "?"}, comparação: ${r.comparison ?? "n/a"}).`)
       else setUpdMsg(String(r.message ?? (r.ok ? "ok" : "verificação concluída")))
+      await refetchUpd()
+    } catch (e) {
+      setUpdMsg(e instanceof Error ? e.message : String(e))
+    } finally {
+      setUpdBusy(false)
+    }
+  }
+  const applyPack = async () => {
+    if (!platform.updateCenterApplyPack) return
+    if (!window.confirm("Aplicar pack de prompts/agents/knowledge no ~/.config/makai? (faz backup; sem sobrescrever config inteira)")) return
+    setUpdBusy(true)
+    setUpdMsg(undefined)
+    try {
+      const r = (await platform.updateCenterApplyPack({ confirm: true })) as any
+      if (r?.ok) setUpdMsg(`Pack aplicado: ${(r.applied ?? []).join(", ") || "ok"} (backup: ${r.state?.backup ?? "—"})`)
+      else setUpdMsg(String(r?.message ?? "falha ao aplicar pack"))
       await refetchUpd()
     } catch (e) {
       setUpdMsg(e instanceof Error ? e.message : String(e))
@@ -283,8 +299,11 @@ export function SettingsGatewayAccess() {
         >
           <div class="flex items-center gap-2">
             <Button size="small" variant="outline" onClick={() => void refetchUpd()}>Estado</Button>
-            <Button size="small" variant="contrast" onClick={() => void checkUpdates()} disabled={updBusy() || !platform.updateCenterCheck}>
-              {updBusy() ? "Verificando..." : "Verificar atualizações"}
+            <Button size="small" variant="outline" onClick={() => void checkUpdates()} disabled={updBusy() || !platform.updateCenterCheck}>
+              {updBusy() ? "..." : "Verificar"}
+            </Button>
+            <Button size="small" variant="contrast" onClick={() => void applyPack()} disabled={updBusy() || !platform.updateCenterApplyPack}>
+              Aplicar pack
             </Button>
           </div>
         </SettingsRow>

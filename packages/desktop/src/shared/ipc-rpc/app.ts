@@ -173,6 +173,11 @@ export const AppUpdateCenterCheck = Rpc.make("AppUpdateCenterCheck", {
   success: Schema.NullOr(Schema.Unknown),
 })
 
+export const AppUpdateCenterApplyPack = Rpc.make("AppUpdateCenterApplyPack", {
+  payload: { url: Schema.optional(Schema.String), target: Schema.optional(Schema.String), confirm: Schema.Boolean },
+  success: Schema.NullOr(Schema.Unknown),
+})
+
 export const AppAgentLabFetch = Rpc.make("AppAgentLabFetch", {
   payload: { cwd: Schema.optional(Schema.String), remote: Schema.optional(Schema.String), confirm: Schema.Boolean },
   success: Schema.NullOr(Schema.Unknown),
@@ -262,6 +267,7 @@ export const AppRpcs = RpcGroup.make(
   AppDoctorStatus,
   AppUpdateCenterStatus,
   AppUpdateCenterCheck,
+  AppUpdateCenterApplyPack,
   AppAgentLabFetch,
   AppAgentLabPull,
   AppAgentLabPush,

@@ -98,6 +98,7 @@ export const api: ElectronAPI = {
   doctorStatus: () => invoke("AppDoctorStatus"),
   updateCenterStatus: () => invoke("AppUpdateCenterStatus"),
   updateCenterCheck: (input?: { url?: string }) => invoke("AppUpdateCenterCheck", input ?? {}),
+  updateCenterApplyPack: (input) => invoke("AppUpdateCenterApplyPack", input),
   agentLabFetch: (input) => invoke("AppAgentLabFetch", input),
   agentLabPull: (input) => invoke("AppAgentLabPull", input),
   agentLabPush: (input) => invoke("AppAgentLabPush", input),

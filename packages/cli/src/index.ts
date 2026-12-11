@@ -108,6 +108,7 @@ const Handlers = Runtime.handlers(Commands, {
     apply: () => import("./commands/handlers/update-center/apply"),
     rollback: () => import("./commands/handlers/update-center/rollback"),
     sync: () => import("./commands/handlers/update-center/sync"),
+    "apply-pack": () => import("./commands/handlers/update-center/apply-pack"),
     config: () => import("./commands/handlers/update-center/config"),
   },
   audio: {
