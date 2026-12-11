@@ -1767,6 +1767,30 @@ describe("Config", () => {
     }).pipe(Effect.provide(AppNodeBuilder.build(FSUtil.node))),
   )
 
+  it.effect("resolves managed roots to XDG defaults when the process did not export them", () =>
+    withEnv(
+      {
+        MAKAICODE_DATA_DIR: undefined,
+        MAKAICODE_CONFIG_DIR: undefined,
+        XDG_DATA_HOME: "/xdg/data",
+        XDG_CONFIG_HOME: "/xdg/config",
+      },
+      () =>
+        Effect.gen(function* () {
+          const text = yield* ConfigVariable.substitute({
+            type: "virtual",
+            source: "test",
+            dir: "/",
+            text: '{"bin":"{env:MAKAICODE_DATA_DIR}/mcps/x/bin/mcp","conf":"{env:MAKAICODE_CONFIG_DIR}/plugins"}',
+          })
+          expect(JSON.parse(text)).toEqual({
+            bin: "/xdg/data/makai/mcps/x/bin/mcp",
+            conf: "/xdg/config/makai/plugins",
+          })
+        }).pipe(Effect.provide(AppNodeBuilder.build(FSUtil.node))),
+    ),
+  )
+
   it.live("does not load legacy config.json files", () =>
     Effect.acquireDisposable(Effect.promise(() => tmpdir())).pipe(
       Effect.flatMap((tmp) =>

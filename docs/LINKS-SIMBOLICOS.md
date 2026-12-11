@@ -163,3 +163,11 @@ verificação escolhe o arquivo que de fato contém as variáveis: raiz (dev) ->
 (repo) -> `scripts/local/` (instalado). Resultado: `verificar-antiloop.sh` volta a passar
 (`RESULTADO: anti-loop e anti-pausa configurados`). Corrigido nas duas cópias (repo + assets).
 
+### Raízes gerenciadas resolvem sem env (2026-12-11)
+
+O loader de config (`packages/core/src/config/variable.ts`) agora resolve
+`{env:MAKAICODE_DATA_DIR}`, `{env:MAKAICODE_CONFIG_DIR}` e `{env:HOME}` para o default XDG
+canônico quando a variável não está em `process.env`. Isso cobre lançadores que não exportam
+as variáveis (ex.: o binário `opencode` upstream do bundle opencode2api) e evita que o path
+simbólico vire `/mcps/...`. Detalhes em `docs/CORRECOES-MCP-ENV-2026-12-11.md`.
+
