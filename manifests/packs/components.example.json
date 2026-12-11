@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "product": "makai-components",
+  "channel": "stable",
+  "version": "0.0.1",
+  "publishedAt": "2026-12-11T00:00:00Z",
+  "source": { "repo": "MakaiForge/prompts-ajustes-agente-ia", "commit": "PINAR_COMMIT_OU_TAG" },
+  "notes": "Exemplo: packs por OS/arch. Substituir URL/sha256/size reais ao publicar release.",
+  "artifacts": [
+    {
+      "id": "mcp-gf-gfx-linux-x64",
+      "name": "mcp-gf-gfx-linux-x64.zip",
+      "os": "linux",
+      "arch": "x64",
+      "format": "zip",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/v0.0.1/mcp-gf-gfx-linux-x64-v0.0.1.zip",
+      "sha256": "PREENCHER_SHA256_REAL",
+      "size": 0
+    },
+    {
+      "id": "mcp-gf-gfx-windows-x64",
+      "name": "mcp-gf-gfx-windows-x64.zip",
+      "os": "windows",
+      "arch": "x64",
+      "format": "zip",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/v0.0.1/mcp-gf-gfx-windows-x64-v0.0.1.zip",
+      "sha256": "PREENCHER_SHA256_REAL",
+      "size": 0
+    }
+  ]
+}
