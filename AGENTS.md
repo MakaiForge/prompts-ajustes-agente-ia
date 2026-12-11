@@ -114,6 +114,7 @@ Ferramenta faltante (ex.: `gh`):
 ## 7. Ferramentas que não respondem (anti-hang)
 
 - Se uma chamada de ferramenta não retornar resultado, NÃO repita a mesma chamada idêntica. **Variação trivial NÃO é ajuste** (só mudar `tail/head -N`, `2>&1`, aspas/timeout igual).
+- **Contrato `shell` vs `execute` (anti-loop)**: `shell` exige `{"command": string}`; `execute` (Code Mode) exige `{"code": string}`. Nunca chame `shell` com `{code}` — isso gerava `command: Missing key` repetido 40× e travava o agente (`docs/BUGS-AGENTE-LOOP-TOOLREPAIR-2026-12-11.md`). Se receber esse erro, troque para `execute({code})` (JS) ou `shell({command})` (shell); não repita o mesmo input. O guard em `packages/core/src/plugin/tool-input-repair.ts` já falha com orientação e neutraliza repetições.
 - 2 tentativas com o mesmo resultado vazio/erro → troque a fonte de evidência (ler log/arquivo real, `pgrep -af`/`ps`, `journalctl` filtrado pelo app, `strace`).
 - Não emita pseudo-chamadas XML (`<shell>`, `<subagent_call>`) como texto; use a tool real.
 - App GUI desanexa do terminal: **stdout vazio ≠ falha**. Confirme processo (`pgrep -af`) e leia logs reais antes de relançar (Steam: `~/.local/share/Steam/logs/`, `~/.steam/error.log`). `<defunct>` = filho crashou → log do filho. Não culpe ruído de `journalctl -p err` global; filtre por app+timestamp. Não instale runtime obsoleto por chute (ex.: `steam-native-runtime` no Arch).
