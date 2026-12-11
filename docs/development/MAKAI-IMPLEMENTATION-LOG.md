@@ -60,3 +60,9 @@
 - Comando: `bun run src/index.ts bootstrap python` (packages/cli)
 - Resultado: `setup ok`, `uv /home/cas/.local/bin/uv`, `venv_python ok 3.10.22 x86_64`, `ok mcp-python-runtime pronto`.
 - Efeito: TEST-001 ganhou evidência adicional; RUNTIME-001/002 confirmados idempotentes no ambiente atual.
+
+## 2026-12-11 — TEST-002 handshake MCP linux
+- Comando (stdio MCP, controlado): `initialize` JSON-RPC enviado para `/home/cas/.local/share/makai/mcps/mcp-python/bin/linux-mcp` com timeout.
+- Resultado: resposta `result` com `serverInfo.name=linux-mcp-server`, `version=1.7.0`, capabilities/tools presentes.
+- Efeito: TEST-002 = DONE (handshake local comprovado). RUNTIME-001 = DONE (critérios atendidos neste ambiente Linux x86_64).
+- Limitação: não valida instalação limpa/rede/Windows.
