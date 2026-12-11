@@ -8,8 +8,8 @@ import "@/settings/settings.css"
 // WARP note: `stack: dual` means the gateway pool may egress over IPv4 or IPv6; the
 // per-IP free-tier limit is renewed by rotating exits (pool_size), not by the address family.
 // Measured (2026-12-09): 8 parallel chats -> 8/8 OK in 2.8s; 16 -> 16/16 OK in 16.7s with pool 3.
-const DEFAULT_API = "http://127.0.0.1:8080"
-const DEFAULT_WEBUI = "http://127.0.0.1:8081"
+const DEFAULT_API = "http://127.0.0.1:9090"
+const DEFAULT_WEBUI = "http://127.0.0.1:9091"
 
 type Health = {
   status?: string
@@ -24,6 +24,32 @@ type GatewayStatus =
   | { state: "checking" }
   | { state: "online"; health: Health }
   | { state: "offline"; detail: string }
+
+type AdminSnapshot = {
+  ok?: boolean
+  base?: string
+  username?: string
+  message?: string
+  counts?: { serverKeys?: number; zenKeys?: number; goKeys?: number; proxies?: number }
+  config?: any
+  monitor?: any
+  quotas?: any
+  rotation?: any
+  apiKeys?: any
+  logs?: any
+  availability?: any
+  result?: { key?: string }
+}
+
+// Flattens one level of numeric/string values so the panel can show whatever the
+// gateway reports without hard-coding every field name.
+function entries(value: unknown, limit = 10): Array<[string, string]> {
+  if (!value || typeof value !== "object") return []
+  return Object.entries(value as Record<string, unknown>)
+    .filter(([, item]) => typeof item === "number" || typeof item === "string" || typeof item === "boolean")
+    .slice(0, limit)
+    .map(([key, item]) => [key, String(item)])
+}
 
 async function probe(api: string): Promise<GatewayStatus> {
   try {
@@ -64,6 +90,13 @@ export function SettingsGatewayAccess() {
   const [snapshot, { refetch: refetchSnapshot }] = createResource(
     () => (platform.openCode2ApiSnapshot ? platform.openCode2ApiSnapshot() : Promise.resolve(undefined)),
   )
+  const [admin, setAdmin] = createSignal<AdminSnapshot>()
+  const [adminPassword, setAdminPassword] = createSignal("")
+  const [adminBusy, setAdminBusy] = createSignal(false)
+  const [adminError, setAdminError] = createSignal<string>()
+  const [newKeyName, setNewKeyName] = createSignal("")
+  const [revealedKey, setRevealedKey] = createSignal<string>()
+  const [rotationPick, setRotationPick] = createSignal<Record<string, string>>({})
   const [upd, { refetch: refetchUpd }] = createResource(() => platform.updateCenterStatus?.() ?? Promise.resolve(undefined))
   const [updMsg, setUpdMsg] = createSignal<string>()
   const [updBusy, setUpdBusy] = createSignal(false)
@@ -144,6 +177,67 @@ export function SettingsGatewayAccess() {
     if (next) await refetchSnapshot()
   }
 
+  const loadAdmin = async (password?: string, verb = "snapshot") => {
+    if (!platform.openCode2ApiAdmin) return
+    setAdminBusy(true)
+    setAdminError(undefined)
+    try {
+      const result = (await platform.openCode2ApiAdmin({ verb, ...(password ? { password } : {}) })) as AdminSnapshot
+      if (result && result.ok === false) setAdminError(result.message ?? "admin indisponível")
+      else {
+        setAdmin(result ?? undefined)
+        if (password) setAdminPassword("")
+      }
+    } catch (error) {
+      setAdminError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setAdminBusy(false)
+    }
+  }
+  const reloadGateway = async () => {
+    if (!platform.openCode2ApiAdmin) return
+    setAdminBusy(true)
+    setAdminError(undefined)
+    try {
+      const result = (await platform.openCode2ApiAdmin({ verb: "reload" })) as AdminSnapshot
+      if (result?.ok === false) setAdminError(result.message ?? "falha ao recarregar")
+      else await loadAdmin()
+    } catch (error) {
+      setAdminError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setAdminBusy(false)
+    }
+  }
+  void loadAdmin()
+
+  // Runs one mutation verb through the main process and refreshes the snapshot.
+  // The renderer never sees the session cookie: only the already-masked result.
+  const adminAction = async (verb: string, extra: Record<string, unknown> = {}) => {
+    if (!platform.openCode2ApiAdmin) return
+    setAdminBusy(true)
+    setAdminError(undefined)
+    try {
+      const result = (await platform.openCode2ApiAdmin({ verb, ...extra })) as AdminSnapshot
+      if (result && result.ok === false) setAdminError(result.message ?? "ação recusada")
+      else if (verb === "keys-create" && result?.result?.key) setRevealedKey(result.result.key as string)
+      else {
+        setRevealedKey(undefined)
+        await loadAdmin()
+      }
+    } catch (error) {
+      setAdminError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setAdminBusy(false)
+    }
+  }
+
+  const createKey = async () => {
+    const name = newKeyName().trim()
+    if (!name) return
+    await adminAction("keys-create", { name })
+    setNewKeyName("")
+  }
+
   return (
     <div class="settings-page" data-testid="settings-gateway-access">
       <SettingsRow
@@ -204,6 +298,225 @@ export function SettingsGatewayAccess() {
         )}
       </Show>
 
+      <Show when={platform.openCode2ApiAdmin}>
+        <SettingsRow
+          title="Admin do gateway"
+          description="Monitor, cotas, rotação e chaves pela API administrativa. A senha e o cookie ficam no processo principal."
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <Button size="small" variant="outline" onClick={() => void loadAdmin()} disabled={adminBusy()}>
+              {adminBusy() ? "…" : "Atualizar"}
+            </Button>
+            <Button size="small" variant="outline" onClick={() => void reloadGateway()} disabled={adminBusy()}>
+              Recarregar config
+            </Button>
+            <Show when={admin()}>
+              <span class="text-12-regular text-v2-text-text-muted">
+                {admin()!.username ? admin()!.username + " · " : ""}
+                {admin()!.base ?? ""}
+              </span>
+            </Show>
+          </div>
+          <Show when={adminError()}>
+            {(text) => (
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <span class="text-12-regular text-v2-text-text-muted">{text()}</span>
+                <input
+                  type="password"
+                  autocomplete="current-password"
+                  value={adminPassword()}
+                  onInput={(event) => setAdminPassword(event.currentTarget.value)}
+                  placeholder="senha do WebUI"
+                  class="w-48 rounded-md border border-v2-border-border-base bg-v2-background-bg-layer-01 px-2 py-1 text-12-regular text-v2-text-text-base"
+                />
+                <Button
+                  size="small"
+                  variant="contrast"
+                  onClick={() => void loadAdmin(adminPassword())}
+                  disabled={adminBusy() || adminPassword().trim().length === 0}
+                >
+                  Entrar
+                </Button>
+              </div>
+            )}
+          </Show>
+        </SettingsRow>
+
+        <Show when={admin()?.ok ? admin() : undefined}>
+          {(data) => (
+            <>
+              <SettingsRow title="Chaves e proxies" description="Contagens mascaradas devolvidas pela API administrativa.">
+                <div class="flex flex-wrap items-center gap-4">
+                  <Stat label="server keys" value={data().counts?.serverKeys} />
+                  <Stat label="zen keys" value={data().counts?.zenKeys} />
+                  <Stat label="go keys" value={data().counts?.goKeys} />
+                  <Stat label="proxies" value={data().counts?.proxies} />
+                </div>
+              </SettingsRow>
+
+              <Show when={entries(data().monitor?.metrics ?? data().monitor, 12).length > 0}>
+                <SettingsRow title="Métricas" description="Contadores em memória do processo (zeram ao reiniciar).">
+                  <div class="flex flex-wrap items-center gap-4">
+                    <For each={entries(data().monitor?.metrics ?? data().monitor, 12)}>
+                      {(item) => <Stat label={item[0]} value={item[1]} />}
+                    </For>
+                  </div>
+                </SettingsRow>
+              </Show>
+
+              <Show when={data().config}>
+                <SettingsRow
+                  title="Configuração efetiva"
+                  description="Visão mascarada; valores secretos nunca chegam ao renderer."
+                >
+                  <div class="flex flex-wrap items-center gap-4">
+                    <Stat label="escuta" value={data().config?.effective?.listen ?? data().config?.listen} />
+                    <Stat label="webui" value={data().config?.effective?.webui_listen ?? data().config?.webui?.listen} />
+                    <Stat label="anon" value={String(data().config?.anonymous ?? "—")} />
+                    <Stat label="prefer" value={data().config?.prefer} />
+                    <Stat label="warp" value={String(data().config?.warp?.enabled ?? "—")} />
+                  </div>
+                </SettingsRow>
+              </Show>
+
+              <Show when={data().quotas}>
+                <SettingsRow title="Cotas por modelo" description="Avisos de uso e limites do upstream.">
+                  <pre class="max-h-48 overflow-auto rounded-md border border-v2-border-border-base bg-v2-background-bg-layer-01 p-2 text-11-regular text-v2-text-text-muted">
+                    {JSON.stringify(data().quotas, null, 2)}
+                  </pre>
+                </SettingsRow>
+              </Show>
+
+              <SettingsRow
+                title="Chaves de API"
+                description="Crie, ative/desative ou exclua server keys. A chave gerada aparece uma única vez."
+              >
+                <div class="flex flex-col gap-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input
+                      value={newKeyName()}
+                      onInput={(event) => setNewKeyName(event.currentTarget.value)}
+                      placeholder="nome da nova chave"
+                      class="w-48 rounded-md border border-v2-border-border-base bg-v2-background-bg-layer-01 px-2 py-1 text-12-regular text-v2-text-text-base"
+                    />
+                    <Button
+                      size="small"
+                      variant="contrast"
+                      onClick={() => void createKey()}
+                      disabled={adminBusy() || newKeyName().trim().length === 0}
+                    >
+                      Criar chave
+                    </Button>
+                    <Show when={revealedKey()}>
+                      {(key) => (
+                        <code class="rounded-md border border-v2-border-border-base bg-v2-background-bg-layer-01 px-2 py-1 text-11-regular">
+                          {key()}
+                        </code>
+                      )}
+                    </Show>
+                  </div>
+                  <Show
+                    when={Array.isArray(data().apiKeys?.keys) && data().apiKeys.keys.length > 0}
+                    fallback={<span class="text-12-regular text-v2-text-text-muted">(sem chaves)</span>}
+                  >
+                    <div class="flex flex-col gap-1">
+                      <For each={data().apiKeys.keys as any[]}>
+                        {(key) => (
+                          <div class="flex flex-wrap items-center gap-2 text-12-regular">
+                            <code class="text-11-regular">{key.display ?? key.id}</code>
+                            <span class="text-v2-text-text-muted">{key.name}</span>
+                            <span class="text-v2-text-text-muted">{key.enabled ? "ativa" : "desativada"}</span>
+                            <Button
+                              size="small"
+                              variant="outline"
+                              disabled={adminBusy()}
+                              onClick={() =>
+                                void adminAction("keys-update", { id: key.id, enabled: String(!key.enabled) })
+                              }
+                            >
+                              {key.enabled ? "Desativar" : "Ativar"}
+                            </Button>
+                            <Button
+                              size="small"
+                              variant="outline"
+                              disabled={adminBusy()}
+                              onClick={() => void adminAction("keys-delete", { id: key.id })}
+                            >
+                              Excluir
+                            </Button>
+                          </div>
+                        )}
+                      </For>
+                    </div>
+                  </Show>
+                </div>
+              </SettingsRow>
+
+              <Show when={data().rotation?.groups?.length}>
+                <SettingsRow title="Rotação" description="Modelo atual por grupo; selecione outro modelo do grupo.">
+                  <div class="flex flex-col gap-3">
+                    <For each={data().rotation.groups as any[]}>
+                      {(group, index) => {
+                        const alias = group.alias ?? (index() === 0 ? "sota" : "sweet")
+                        return (
+                          <div class="flex flex-wrap items-center gap-2 text-12-regular">
+                            <span class="text-v2-text-text-muted">{alias}</span>
+                            <span class="text-11-regular">atual: {group.current ?? "—"}</span>
+                            <select
+                              class="rounded-md border border-v2-border-border-base bg-v2-background-bg-layer-01 px-2 py-1 text-12-regular text-v2-text-text-base"
+                              value={rotationPick()[alias] ?? group.current ?? ""}
+                              onInput={(event) =>
+                                setRotationPick({ ...rotationPick(), [alias]: event.currentTarget.value })
+                              }
+                            >
+                              <For each={(group.order ?? []) as string[]}>
+                                {(model) => <option value={model}>{model}</option>}
+                              </For>
+                            </select>
+                            <Button
+                              size="small"
+                              variant="outline"
+                              disabled={adminBusy()}
+                              onClick={() =>
+                                void adminAction("rotation-select", {
+                                  group: alias,
+                                  model: rotationPick()[alias] ?? group.current,
+                                })
+                              }
+                            >
+                              Selecionar
+                            </Button>
+                          </div>
+                        )
+                      }}
+                    </For>
+                  </div>
+                </SettingsRow>
+              </Show>
+
+              <SettingsRow title="Disponibilidade" description="Re-sonda os modelos grátis e mostra o estado de disponibilidade.">
+                <div class="flex flex-wrap items-center gap-2">
+                  <Button size="small" variant="outline" disabled={adminBusy()} onClick={() => void adminAction("models-probe")}>
+                    Sondar modelos
+                  </Button>
+                  <span class="text-12-regular text-v2-text-text-muted">
+                    {Array.isArray(data().availability?.models) ? `${data().availability.models.length} modelos` : "—"}
+                  </span>
+                </div>
+              </SettingsRow>
+
+              <SettingsRow title="Logs recentes" description="Anel de logs em memória (some ao reiniciar).">
+                <pre class="max-h-64 overflow-auto rounded-md border border-v2-border-border-base bg-v2-background-bg-layer-01 p-2 text-11-regular text-v2-text-text-muted">
+                  <For each={Array.isArray(data().logs?.events) ? data().logs.events : []} fallback="(sem eventos)">
+                    {(event) => <div>{JSON.stringify(event)}</div>}
+                  </For>
+                </pre>
+              </SettingsRow>
+            </>
+          )}
+        </Show>
+      </Show>
+
       <SettingsRow
         title={language.t("settings.gateway.endpoints.title")}
         description={language.t("settings.gateway.endpoints.description")}
@@ -260,13 +573,6 @@ export function SettingsGatewayAccess() {
         >
           <div class="flex flex-col gap-1 text-12-regular text-v2-text-text-muted">
             <span>{language.t("settings.gateway.login.user")}: <code>{credentials()!.username}</code></span>
-            <Show when={credentials()!.password}>
-              {(value) => (
-                <span>
-                  {language.t("settings.gateway.login.password")}: <code>{value().replace(/.(?=.{2})/g, "•")}</code>
-                </span>
-              )}
-            </Show>
           </div>
         </SettingsRow>
       </Show>

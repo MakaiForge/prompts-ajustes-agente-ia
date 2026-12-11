@@ -21,6 +21,9 @@ local, para o Makai (ou Cursor, 9Router, LiteLLM, Continue...) usar. Nesta máqu
 10. [Projetos alternativos](10-projetos-alternativos.md) - os clones e qual faz o mesmo.
 11. [jasonxu114514/opencode2api](11-jasonxu-opencode2api.md) - o 2API em Go, saúde do repo, backups e comparação.
 12. [Aba 2API no app, WARP sob carga](12-app-e-warp.md) - aba nativa de acesso no Settings, binário real vs árvore, pool/rotação WARP, teste de carga de 5 chats e multi-agente.
+13. [Integração Makai ↔ 2API (bootstrap/setup)](13-makai-bootstrap-2api.md) - falhas reais de primeiro boot e correções no fork.
+14. [Backups do 2API](backups/INDEX.md) - snapshot do serviço em uso (2026-12-11), conteúdo, verificação e [restauração](backups/RESTORE.md).
+15. [Integrações nativas: admin API, presença e limites Claude](14-integracoes-nativas.md) - cliente admin, `makai 2api admin`, IPC/UI sem segredos, relógio de ociosidade e porte do #69369.
 
 ## Regra de manutenção
 Este é um alvo móvel (upstream muda o gate). Revisar a cada release do OpenCode/bridge e quando

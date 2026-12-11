@@ -27,7 +27,7 @@ export interface Interface {
   readonly resolve: Effect.Effect<Resolved>
   readonly install: Effect.Effect<string, Error>
   /** Runs the bundled CLI with extra arguments and returns its stdout. */
-  readonly run: (args: ReadonlyArray<string>) => Effect.Effect<string, unknown>
+  readonly run: (args: ReadonlyArray<string>, env?: Record<string, string>) => Effect.Effect<string, unknown>
 }
 
 export class Service extends Context.Service<Service, Interface>()("opencode/desktop/DesktopCli") {}
@@ -53,10 +53,10 @@ export const layer = Layer.effect(
       return path.join(home, ".opencode", "bin", "opencode")
     })
 
-    const runCommand = (args: ReadonlyArray<string>) =>
+    const runCommand = (args: ReadonlyArray<string>, env?: Record<string, string>) =>
       Effect.gen(function* () {
         const cli = yield* resolve
-        return yield* run(cli.command[0], [...cli.command.slice(1), ...args])
+        return yield* run(cli.command[0], [...cli.command.slice(1), ...args], env)
       })
 
     return Service.of({ resolve, install, run: runCommand })
@@ -176,11 +176,15 @@ const installCli = Effect.fn("DesktopCli.install")(function* (source: string, ve
   return destination
 })
 
-const run = Effect.fn("DesktopCli.run")(function* (binary: string, args: string[]) {
+const run = Effect.fn("DesktopCli.run")(function* (binary: string, args: string[], env?: Record<string, string>) {
   yield* Effect.logInfo("v2 CLI command started", { binary, args })
 
   const result = yield* Effect.tryPromise(() =>
-    execFileAsync(binary, args, { windowsHide: true, timeout: RUN_TIMEOUT_MS }),
+    execFileAsync(binary, args, {
+      windowsHide: true,
+      timeout: RUN_TIMEOUT_MS,
+      ...(env ? { env: { ...process.env, ...env } } : {}),
+    }),
   ).pipe(
     Effect.tapError((error) => {
       const output = Option.getOrUndefined(Schema.decodeUnknownOption(ExecFailure)(error.cause))

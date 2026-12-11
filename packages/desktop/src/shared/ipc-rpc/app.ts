@@ -157,6 +157,30 @@ export const AppOpenCode2ApiRecover = Rpc.make("AppOpenCode2ApiRecover", {
   success: Schema.NullOr(OpenCode2ApiDiagnosis),
 })
 
+// Runs the admin API through the CLI; secrets stay in the main process and the
+// renderer only receives the already-masked snapshot.
+export const AppOpenCode2ApiAdmin = Rpc.make("AppOpenCode2ApiAdmin", {
+  payload: {
+    verb: Schema.optional(Schema.String),
+    password: Schema.optional(Schema.String),
+    json: Schema.optional(Schema.Boolean),
+    after: Schema.optional(Schema.String),
+    limit: Schema.optional(Schema.String),
+    url: Schema.optional(Schema.String),
+    id: Schema.optional(Schema.String),
+    name: Schema.optional(Schema.String),
+    value: Schema.optional(Schema.String),
+    enabled: Schema.optional(Schema.String),
+    group: Schema.optional(Schema.String),
+    model: Schema.optional(Schema.String),
+    plan: Schema.optional(Schema.String),
+    manual: Schema.optional(Schema.String),
+    acknowledgePayg: Schema.optional(Schema.Boolean),
+    organizationID: Schema.optional(Schema.String),
+  },
+  success: Schema.Unknown,
+})
+
 export const AppBootstrapStatus = Rpc.make("AppBootstrapStatus", { success: BootstrapStatus })
 
 export const AppAgentLabStatus = Rpc.make("AppAgentLabStatus", {
@@ -262,6 +286,7 @@ export const AppRpcs = RpcGroup.make(
   AppOpenCode2ApiCredentials,
   AppOpenCode2ApiDiagnose,
   AppOpenCode2ApiRecover,
+  AppOpenCode2ApiAdmin,
   AppBootstrapStatus,
   AppAgentLabStatus,
   AppDoctorStatus,

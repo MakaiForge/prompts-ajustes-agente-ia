@@ -14,7 +14,8 @@ Status: **ABERTO** (não concluído). Registrar e continuar nas próximas builds
 ### Multi-chat / sessões (prioridade máxima)
 - [ ] Reproduzir bug real de “só 1 chat funciona / erro/limite ao abrir outro” no estado atual (desktop + terminal). Coletar log/eventos.
 - [ ] Auditoria de isolamento por sessão no app: confirmar que stream, AbortController, listeners, store e sidebar não compartilham estado entre chats.
-- [ ] Garantir IDs de sessão únicos por conversa (sem colisão mesmo com prompt inicial igual). Validar envio consistente de `x-opencode-session-id`/`x-session-affinity` em todo fluxo.
+- [x] Garantir IDs de sessão únicos por conversa (sem colisão mesmo com prompt inicial igual). Validar envio consistente de `x-opencode-session-id`/`x-session-affinity` em todo fluxo.
+  - Verificado em 2026-12-11: `packages/core/src/session/model-request.ts` envia `x-opencode-session-id = session.id` (único) e `x-session-affinity`/`X-Session-Id`/`x-opencode-session = SessionAffinity.get(session)` (pai/fork/ID) em toda requisição de modelo. Teste `bun test test/session-title.test.ts -t "generates a title"` (core) confirma os headers e o `promptCacheKey`. O gateway também preserva IDs `ses_` oficiais; a afinidade por conteúdo só é usada quando não há header explícito.
 - [ ] Teste E2E: 2 chats em streaming simultâneo + trocar abas + histórico íntegro.
 - [ ] Teste E2E: 5 conversas simultâneas (respeitando limites upstream), cancelar 1 sem afetar outras.
 

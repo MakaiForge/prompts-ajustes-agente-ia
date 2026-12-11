@@ -83,6 +83,7 @@ const Handlers = Runtime.handlers(Commands, {
     setup: () => import("./commands/handlers/opencode2api/setup"),
     "setup-key": () => import("./commands/handlers/opencode2api/setup-key"),
     password: () => import("./commands/handlers/opencode2api/password"),
+    admin: () => import("./commands/handlers/opencode2api/admin"),
   },
   bootstrap: {
     run: () => import("./commands/handlers/bootstrap/run"),

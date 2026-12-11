@@ -16,6 +16,7 @@ import os from "node:os"
 import path from "node:path"
 import { createHash, randomBytes } from "node:crypto"
 import { applyEdits, modify } from "jsonc-parser"
+import { openCode2ApiPresence, openCode2ApiPresenceSnapshot, startOpenCode2ApiPresenceSweeper } from "./opencode2api-presence"
 
 type Config = {
   listen?: string
@@ -588,8 +589,13 @@ export function stopOpenCode2ApiModelWatcher() {
 }
 
 /** Chat-open path: ensure config/anon, (re)start gateway, sync models/provider. */
-export async function ensureOpenCode2ApiForChat(opts?: { forceRestart?: boolean }) {
+export async function ensureOpenCode2ApiForChat(opts?: { forceRestart?: boolean; sessionID?: string }) {
   if (process.env.MAKAICODE_OPENCODE2API_DISABLE === "1" || process.env.OPENCODE2API_DISABLE === "1") return
+  // Presence is local bookkeeping only: it never pings the gateway and idle
+  // expiry never stops it or interrupts a running stream. The sweeper is a
+  // plain unref'd interval, started the first time the gateway is used.
+  if (opts?.sessionID) openCode2ApiPresence.touch(opts.sessionID)
+  startOpenCode2ApiPresenceSweeper()
   const bin = findBin()
   if (!bin) return
   const dir = serviceDir()
@@ -742,6 +748,7 @@ export async function diagnoseOpenCode2Api() {
     hasGoKey,
     hasOAuth,
     needsUpstreamCredential: !hasZenKey && !hasGoKey && !hasOAuth,
+    presence: openCode2ApiPresenceSnapshot(),
     setupUrls: { zen: "https://opencode.ai/zen", go: "https://opencode.ai/zen/go" },
   }
 }

@@ -240,6 +240,29 @@ type PlatformBase = {
   /** Read the local gateway config and the tail of its log from disk (desktop only) */
   openCode2ApiSnapshot?(): Promise<{ config: unknown; logs: readonly string[] }>
 
+  /**
+   * Query the running gateway's admin API through the main process. The session
+   * cookie/CSRF never reach the renderer and the payload is already masked.
+   */
+  openCode2ApiAdmin?(input?: {
+    verb?: string
+    password?: string
+    json?: boolean
+    after?: string
+    limit?: string
+    url?: string
+    id?: string
+    name?: string
+    value?: string
+    enabled?: string
+    group?: string
+    model?: string
+    plan?: string
+    manual?: string
+    acknowledgePayg?: boolean
+    organizationID?: string
+  }): Promise<unknown>
+
   /** Bootstrap components and gateway files, for the first-launch boot screen (desktop only) */
   bootstrapStatus?(): Promise<BootStatus>
 

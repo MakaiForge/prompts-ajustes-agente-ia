@@ -5,7 +5,7 @@ import { ServerConnection } from "../../services/server-connection"
 
 export default Runtime.handler(Commands.commands.run, (input) =>
   Effect.gen(function* () {
-    yield* Effect.promise(() => import("../../opencode2api").then((m) => m.ensureOpenCode2ApiForChat())).pipe(Effect.ignore)
+    yield* Effect.promise(() => import("../../opencode2api").then((m) => m.ensureOpenCode2ApiForChat({ sessionID: Option.getOrUndefined(input.session) }))).pipe(Effect.ignore)
     const { reportRunError, runNonInteractive } = yield* Effect.promise(() => import("../../run/run"))
     // A one-off run uses the background service when it is already up, but never leaves a new one running.
     const server = yield* ServerConnection.resolve({ autostart: false }).pipe(

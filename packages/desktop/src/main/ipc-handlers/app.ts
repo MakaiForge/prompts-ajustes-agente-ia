@@ -79,6 +79,30 @@ function scanWallpapers(folders: readonly string[]): Promise<WallpaperCache> {
 }
 import { sender } from "./context"
 
+// The renderer must never receive gateway secrets. The admin API already masks
+// them, but this file reads config.json from disk, so strip secret-looking
+// fields before the snapshot crosses the IPC boundary.
+const SECRET_KEY = /pass(word)?|secret|token|authorization|cookie|server_key|zen_key|go_key|api_key|oauth/i
+
+function redactConfig(value: unknown, depth = 0): unknown {
+  if (depth > 8 || value === null || typeof value !== "object") return value
+  if (Array.isArray(value)) return value.map((item) => redactConfig(item, depth + 1))
+  const out: Record<string, unknown> = {}
+  for (const [key, inner] of Object.entries(value as Record<string, unknown>)) {
+    if (SECRET_KEY.test(key) && (typeof inner === "string" || Array.isArray(inner))) out[key] = "••••••"
+    else out[key] = redactConfig(inner, depth + 1)
+  }
+  return out
+}
+
+function redactLogLine(line: string) {
+  return line
+    .replace(/makai-[a-f0-9]{8,}/gi, "makai-••••")
+    .replace(/sk-[A-Za-z0-9._-]{8,}/g, "sk-••••")
+    .replace(/("?(?:password|token|secret|api[_-]?key)"?\s*[:=]\s*")[^"]*"/gi, '$1••••"')
+    .replace(/(Bearer\s+)[A-Za-z0-9._-]+/gi, "$1••••")
+}
+
 export const appHandlers = AppRpcs.toLayer(
   Effect.gen(function* () {
     const handoff = yield* IpcPortHandoff
@@ -135,10 +159,12 @@ export const appHandlers = AppRpcs.toLayer(
         Effect.tryPromise(async () => {
           try {
             const info = JSON.parse(await readFile(join(dataHome(), "opencode2api", "connection.json"), "utf8"))
+            // The WebUI password is never sent to the renderer; it lives only in
+            // connection.json (0600) and the admin client reads it in the CLI or
+            // main process.
             return {
               webui: typeof info.webui === "string" ? info.webui : "http://127.0.0.1:9091",
               username: typeof info.webui_user === "string" ? info.webui_user : "admin",
-              password: typeof info.webui_password === "string" ? info.webui_password : undefined,
             }
           } catch {
             return null
@@ -195,6 +221,44 @@ export const appHandlers = AppRpcs.toLayer(
           }),
           Effect.catch(() => Effect.succeed(null)),
         ),
+      AppOpenCode2ApiAdmin: ({ verb, password, json, after, limit, url, id, name, value, enabled, group, model, plan, manual, acknowledgePayg, organizationID }) =>
+        desktopCli
+          .run(
+            [
+              "opencode2api",
+              "admin",
+              verb ?? "snapshot",
+              ...(json === false ? [] : ["--json"]),
+              ...(after ? ["--after", after] : []),
+              ...(limit ? ["--limit", limit] : []),
+              ...(url ? ["--url", url] : []),
+              ...(id ? ["--id", id] : []),
+              ...(name ? ["--name", name] : []),
+              ...(value ? ["--value", value] : []),
+              ...(enabled !== undefined ? ["--enabled", String(enabled)] : []),
+              ...(group ? ["--group", group] : []),
+              ...(model ? ["--model", model] : []),
+              ...(plan ? ["--plan", plan] : []),
+              ...(manual !== undefined ? ["--manual", String(manual)] : []),
+              ...(acknowledgePayg === true ? ["--acknowledge-payg"] : []),
+              ...(organizationID ? ["--organization-id", organizationID] : []),
+            ],
+            password ? { MAKAICODE_OPENCODE2API_ADMIN_PASSWORD: password } : undefined,
+          )
+          .pipe(
+            Effect.map((out) => {
+              try {
+                return JSON.parse(out)
+              } catch {
+                return { ok: false, message: out }
+              }
+            }),
+            Effect.catch((error) => {
+              const stderr = (error as { stderr?: string })?.stderr
+              const message = stderr?.trim() || String(error)
+              return Effect.succeed({ ok: false, message })
+            }),
+          ),
       AppBootstrapStatus: () =>
         Effect.tryPromise(async () => {
           const data = dataHome()
@@ -318,10 +382,10 @@ export const appHandlers = AppRpcs.toLayer(
         Effect.tryPromise(async () => {
           const dir = join(dataHome(), "opencode2api")
           const config = await readFile(join(dir, "config.json"), "utf8")
-            .then((raw) => JSON.parse(raw) as unknown)
+            .then((raw) => redactConfig(JSON.parse(raw)))
             .catch(() => null)
           const logs = await readFile(join(dir, "opencode2api.out.log"), "utf8")
-            .then((raw) => raw.split("\n").filter(Boolean).slice(-200))
+            .then((raw) => raw.split("\n").filter(Boolean).slice(-200).map(redactLogLine))
             .catch(() => [] as string[])
           return { config, logs }
         }).pipe(Effect.orDie),

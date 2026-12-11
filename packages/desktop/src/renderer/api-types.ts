@@ -128,6 +128,24 @@ export type ElectronAPI = {
   agentLabPush(input: { cwd?: string; remote?: string; confirm: boolean; setUpstream?: boolean }): Promise<unknown>
   setOpenCode2ApiPassword(password: string): Promise<void>
   openCode2ApiSnapshot(): Promise<{ config: unknown; logs: readonly string[] }>
+  openCode2ApiAdmin(input?: {
+    verb?: string
+    password?: string
+    json?: boolean
+    after?: string
+    limit?: string
+    url?: string
+    id?: string
+    name?: string
+    value?: string
+    enabled?: string
+    group?: string
+    model?: string
+    plan?: string
+    manual?: string
+    acknowledgePayg?: boolean
+    organizationID?: string
+  }): Promise<unknown>
   wallpaperSettings(): Promise<{
     folder?: string
     folders?: string[]

@@ -14,6 +14,7 @@ melhorar o fork. Cada item traz o que o documento cobre e quando abri-lo.
 - **PRIMEIRO-BOOT.md** — fluxo da primeira execução (o que o binário instala sobe sozinho).
 - **LOCAL-DEV.md** — artefatos locais de desenvolvimento.
 - **PLANO-BINARIO-COMPLETO.md** — plano de distribuição autossuficiente (Linux/Windows).
+- **thirdparty/** — pacotes de terceiros baixados pelo Downloader (`runThirdPartyDownloader`): `README.md` (visão geral), `INVENTARIO.md` (pacotes/versões/estado), `DISTROS.md` (deps por distribuição) e `RELEASE-V2.md` (verificação da release + publicação V2). Complementa `BOOTSTRAP-THIRDPARTY-PACKAGES-PLAN.md`.
 
 ## Configuração e caminhos
 - **LINKS-SIMBOLICOS.md** — regra de "nenhum caminho absoluto de máquina"; config/bootstrap/scripts simbólicos.

@@ -329,6 +329,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
     }),
     Spec.make("opencode2api", {
       description: "Manage the local OpenCode2API gateway",
+      aliases: ["2api"],
       commands: [
         Spec.make("start", {
           description: "Start the gateway under the auto-restart supervisor",
@@ -384,6 +385,61 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           params: {
             set: Flag.String("set").pipe(
               Flag.withDescription("New WebUI password (at least 10 characters); restarts the gateway"),
+              Flag.optional,
+            ),
+          },
+        }),
+        Spec.make("admin", {
+          description: "Query and manage the running gateway through its admin API (session stays in the CLI)",
+          params: {
+            verb: Argument.String("verb").pipe(
+              Argument.withDescription(
+                "snapshot | login | logout | config | config-set | reveal | account | monitor | logs | quotas | rotation | rotation-set | rotation-select | keys | keys-create | keys-update | keys-delete | models | models-probe | models-restore | models-manual | oauth-status | oauth-start | oauth-poll | oauth-cancel | oauth-disconnect | reload | proxy-check",
+              ),
+              Argument.optional,
+            ),
+            password: Flag.String("password").pipe(
+              Flag.withDescription("WebUI password (only needed to open a session; never shown in the UI)"),
+              Flag.optional,
+            ),
+            username: Flag.String("username").pipe(Flag.withDescription("WebUI username"), Flag.optional),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Print raw JSON"), Flag.withDefault(false)),
+            after: Flag.String("after").pipe(Flag.withDescription("Logs: return events after this sequence"), Flag.optional),
+            limit: Flag.String("limit").pipe(Flag.withDescription("Logs: maximum events"), Flag.optional),
+            url: Flag.String("url").pipe(Flag.withDescription("proxy-check: proxy URL to test"), Flag.optional),
+            file: Flag.String("file").pipe(
+              Flag.withDescription("config-set | rotation-set | account: path to a JSON request body (or - for stdin)"),
+              Flag.optional,
+            ),
+            id: Flag.String("id").pipe(Flag.withDescription("keys-update | keys-delete | oauth-poll: target id"), Flag.optional),
+            name: Flag.String("name").pipe(Flag.withDescription("keys-create | keys-update: key name"), Flag.optional),
+            value: Flag.String("value").pipe(Flag.withDescription("keys-create: explicit key value (omit to generate)"), Flag.optional),
+            enabled: Flag.String("enabled").pipe(Flag.withDescription("keys-update: true|false"), Flag.optional),
+            group: Flag.String("group").pipe(Flag.withDescription("rotation-select: group (sota|sweet)"), Flag.optional),
+            model: Flag.String("model").pipe(
+              Flag.withDescription("rotation-select | models-restore | models-manual: model id"),
+              Flag.optional,
+            ),
+            plan: Flag.String("plan").pipe(Flag.withDescription("oauth-*: zen|go"), Flag.optional),
+            manual: Flag.String("manual").pipe(Flag.withDescription("models-manual: true|false"), Flag.optional),
+            acknowledgePayg: Flag.Boolean("acknowledge-payg").pipe(
+              Flag.withDescription("oauth-start zen: acknowledge pay-as-you-go billing"),
+              Flag.withDefault(false),
+            ),
+            organizationID: Flag.String("organization-id").pipe(
+              Flag.withDescription("oauth-poll: organization id when the provider asks"),
+              Flag.optional,
+            ),
+            revealPassword: Flag.String("reveal-password").pipe(
+              Flag.withDescription("reveal: current WebUI password (secrets print once, never stored)"),
+              Flag.optional,
+            ),
+            currentPassword: Flag.String("current-password").pipe(
+              Flag.withDescription("account: current WebUI password"),
+              Flag.optional,
+            ),
+            newPassword: Flag.String("new-password").pipe(
+              Flag.withDescription("account: new WebUI password"),
               Flag.optional,
             ),
           },

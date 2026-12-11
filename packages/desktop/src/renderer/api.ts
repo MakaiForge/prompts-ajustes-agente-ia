@@ -104,6 +104,24 @@ export const api: ElectronAPI = {
   agentLabPush: (input) => invoke("AppAgentLabPush", input),
   setOpenCode2ApiPassword: (password) => invoke("AppSetOpenCode2ApiPassword", { password }),
   openCode2ApiSnapshot: () => invoke("AppOpenCode2ApiSnapshot"),
+  openCode2ApiAdmin: (input?: {
+    verb?: string
+    password?: string
+    json?: boolean
+    after?: string
+    limit?: string
+    url?: string
+    id?: string
+    name?: string
+    value?: string
+    enabled?: string
+    group?: string
+    model?: string
+    plan?: string
+    manual?: string
+    acknowledgePayg?: boolean
+    organizationID?: string
+  }) => invoke("AppOpenCode2ApiAdmin", input ?? {}),
   wallpaperSettings: () =>
     invoke("AppWallpaperSettings").then((value) => ({
       ...value,
