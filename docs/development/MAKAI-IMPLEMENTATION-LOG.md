@@ -163,3 +163,9 @@
 ## 2026-12-11 — doctor --json (contrato)
 - `makai doctor --json` retorna report estruturado (bootstrap/opencode2api/pythonRuntime/agentLab/lines).
 - Smoke: --json ok; texto preservado.
+
+## 2026-12-11 — CORE-002 IPC read-only (desktop)
+- `packages/desktop/src/shared/ipc-rpc/app.ts`: adiciona `AppAgentLabStatus` (cwd opcional) e `AppDoctorStatus`.
+- `packages/desktop/src/main/ipc-handlers/app.ts`: handlers chamam CLI (`agent-lab status --json`, `doctor --json`) e retornam JSON parseado (null em falha).
+- Teste: `bun run --cwd packages/desktop typecheck` => 1 erro pré-existente não relacionado (`packages/app/src/shell/notifications/notification.tsx` TS2322 "warning"), sem erros nos arquivos alterados.
+- Limitação: sem consumidor UI/preload novo; read-only.

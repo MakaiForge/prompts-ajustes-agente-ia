@@ -159,6 +159,13 @@ export const AppOpenCode2ApiRecover = Rpc.make("AppOpenCode2ApiRecover", {
 
 export const AppBootstrapStatus = Rpc.make("AppBootstrapStatus", { success: BootstrapStatus })
 
+export const AppAgentLabStatus = Rpc.make("AppAgentLabStatus", {
+  payload: { cwd: Schema.optional(Schema.String) },
+  success: Schema.NullOr(Schema.Unknown),
+})
+
+export const AppDoctorStatus = Rpc.make("AppDoctorStatus", { success: Schema.NullOr(Schema.Unknown) })
+
 export const AppSetOpenCode2ApiPassword = Rpc.make("AppSetOpenCode2ApiPassword", {
   payload: { password: Schema.String },
 })
@@ -231,6 +238,8 @@ export const AppRpcs = RpcGroup.make(
   AppOpenCode2ApiDiagnose,
   AppOpenCode2ApiRecover,
   AppBootstrapStatus,
+  AppAgentLabStatus,
+  AppDoctorStatus,
   AppSetOpenCode2ApiPassword,
   AppOpenCode2ApiSnapshot,
   AppWallpaperSettings,

@@ -251,6 +251,30 @@ export const appHandlers = AppRpcs.toLayer(
             } : undefined,
           }
         }).pipe(Effect.orDie),
+      AppAgentLabStatus: ({ cwd }) =>
+        desktopCli
+          .run(["agent-lab", "status", "--json", ...(cwd ? ["--cwd", cwd] : [])])
+          .pipe(
+            Effect.map((out) => {
+              try {
+                return JSON.parse(out)
+              } catch {
+                return null
+              }
+            }),
+            Effect.catch(() => Effect.succeed(null)),
+          ),
+      AppDoctorStatus: () =>
+        desktopCli.run(["doctor", "--json"]).pipe(
+          Effect.map((out) => {
+            try {
+              return JSON.parse(out)
+            } catch {
+              return null
+            }
+          }),
+          Effect.catch(() => Effect.succeed(null)),
+        ),
       AppSetOpenCode2ApiPassword: ({ password }) =>
         desktopCli.run(["opencode2api", "password", "--set", password]).pipe(Effect.orDie, Effect.asVoid),
       AppOpenCode2ApiSnapshot: () =>
