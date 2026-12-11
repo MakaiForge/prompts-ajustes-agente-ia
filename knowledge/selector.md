@@ -10,6 +10,7 @@ Task-based loading rules. Load the minimum useful set for the task, never everyt
 |---|---|
 | Implementar feature / refatorar / escolher abordagem / código não-trivial | `protocols/confirmacao-entendimento.md` + knowledge da área (via INDEX) |
 | Permissões / instalar pacote / mudar config permanente / MCP / modelo | `agents/permissions.md` |
+| Backup / rollback / alterar ou instalar MCP / sistema MCP | `protocols/mcp-backup-rollback.md` + `agents/permissions.md` |
 | Tool trava / standby / timeout / "nunca parar" | `protocols/tool-resilience.md` + `protocols/mcp-contextual.md` |
 | Diagnóstico de app GUI / Steam / jogo não abre / stdout vazio / processo desanexado | `protocols/anti-loop.md` + `linux/gui-process-diagnosis.md` |
 | MCP por contexto / recompilar a conversa | `protocols/mcp-contextual.md` |
@@ -25,6 +26,7 @@ Task-based loading rules. Load the minimum useful set for the task, never everyt
 | Build Makai / distribuição | `makai/`, `cicd/` |
 | Comando/build/teste/download demorado / background / job / continuar após terminar | `protocols/background-jobs.md` |
 | GitHub repo / remote / auth / push / pull / release / sync | `research/github-ops.md` + `research/github-research.md` |
+| Correção do usuário / erro recorrente / regra aprendida | `agents/session-continuity.md` (+ thatch/memória do projeto; registrar regra concreta, sem duplicar) |
 
 ## Princípios
 - Antes de código não-trivial: sempre `protocols/confirmacao-entendimento.md` (entender → pesquisar → propor melhor → confirmar).

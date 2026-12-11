@@ -59,6 +59,7 @@ Permissões e comunicação de mudanças: `agents/permissions.md`.
 | `github-ops.md` | repo/remote/auth/push seguro (terminal) |
 | `source-verification.md` | verificação de fontes |
 | `citations.md` | citações |
+| `coding-agent-rules-adoption.md` | adoção de padrões externos (cskwork/Ferrox/boscorat/opencode docs): incorporado/rejeitado/compatibilidade |
 
 ### 🧪 Prompt Engineering (knowledge/prompt-engineering/)
 | File | What it Covers |
@@ -382,6 +383,7 @@ Permissões e comunicação de mudanças: `agents/permissions.md`.
 | `tool-resilience.md` | Contrato global: timeout, estados OK/PARTIAL/TIMEOUT/ERROR/MUTE, fallback em cadeia, erro legível, log e encerramento |
 | `background-jobs.md` | Jobs background reais (start/list/status/output/wait/cancel/cleanup), notificação real e retomada automática ao terminar |
 | `mcp-contextual.md` | MCPs ativados por contexto da conversa; reavaliar ao recompilar; usar `mcp_suggest`/`mcp_focus` |
+| `mcp-backup-rollback.md` | Backup/rastreabilidade/rollback do sistema MCP: fonte vs. gerado, segredos, hashes, rollback em 6 passos, teste em cópia isolada |
 | `SYSTEM-PROMPT-resilience-mcp.md` | Bloco pronto de system prompt consolidando resiliência + MCP contextual |
 | `PROMPT-resolver-pendencias-port-baseline.md` | Prompt operacional: baseline CLI/rea-mcp, relink real e aplicação de resiliência |
 

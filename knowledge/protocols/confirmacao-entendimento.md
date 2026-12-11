@@ -14,6 +14,7 @@ Esta regra **não** é um "você tem certeza que quer executar?". É uma regra d
 - Mudar comportamento de sistema, config crítica ou pipeline
 - Criar código que o usuário vai manter por muito tempo
 - Qualquer coisa com trade-offs claros
+- Pedido ambíguo com 2+ interpretações plausíveis que mudam o resultado
 
 ## Quando NÃO aplicar
 
@@ -25,23 +26,25 @@ Esta regra **não** é um "você tem certeza que quer executar?". É uma regra d
 
 ## Protocolo
 
-1. Entenda o objetivo real (não só o literal).
-2. Pesquise: `selector.md` → knowledge relevante + código existente do projeto.
-3. Avalie se existe caminho claramente melhor / mais simples / mais alinhado.
-4. Proponha e confirme no formato:
+1. Entenda o objetivo real (não só o literal). Se a premissa do pedido estiver errada ou conflitar com o código/objetivo, aponte antes de executar.
+2. Pesquise: `selector.md` → knowledge relevante + código existente do projeto (padrões/utilitários já usados).
+3. Defina critério de sucesso verificável (teste, comando, saída esperada, condição observável).
+4. Se houver ambiguidade real, apresente 2-3 abordagens viáveis, recomende a mais simples e sustentável, e explique trade-off curto.
+5. Proponha e confirme no formato:
 
 ```
 Entendi que você quer: [objetivo em 1 frase].
+Critério de sucesso: [como verificar].
 
 Abordagem direta: [A] — [prós/contras curtos].
-
 Abordagem que considero melhor: [B] — porque [razão concreta].
+(opcional) Alternativa [C] — quando faz sentido.
 
 Posso seguir com B, com A, ou você prefere ajustar o objetivo?
 ```
 
-5. Só implemente depois da resposta do usuário.
-6. Exceção: se o usuário estiver no modo "só executa" / urgente, implemente a melhor opção e documente a decisão no resumo de continuidade.
+6. Só implemente depois da resposta do usuário.
+7. Exceção: se o usuário estiver no modo "só executa" / urgente, implemente a melhor opção e documente a decisão e o critério de verificação no resumo.
 
 ## Resumo
 
