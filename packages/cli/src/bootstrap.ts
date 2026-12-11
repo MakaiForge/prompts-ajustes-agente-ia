@@ -1024,6 +1024,37 @@ function verifyComponent(root: string, id: string, comp: ManifestComponent): { o
 }
 
 
+function prepareMcpPythonRuntime(opts?: BootstrapOpts) {
+  if (process.platform === "win32") return
+  const data = dataHome()
+  const root = path.join(data, "mcps", "mcp-python")
+  const setup = path.join(root, "bin", "mcp-python-setup.sh")
+  const venvPy = path.join(root, "venv", "bin", "python")
+  if (!existsSync(setup)) return
+  if (existsSync(venvPy)) {
+    const r = spawnSync(venvPy, ["-c", "import sys; raise SystemExit(0 if sys.version_info[:2]==(3,10) else 1)"], { stdio: "ignore" })
+    if (r.status === 0) return
+  }
+  const uv = process.env.MAKAICODE_UV && existsSync(process.env.MAKAICODE_UV)
+    ? process.env.MAKAICODE_UV
+    : (Bun.which("uv") ?? [path.join(os.homedir(), ".local", "bin", "uv"), path.join(os.homedir(), ".cargo", "bin", "uv"), path.join(os.homedir(), ".pyenv", "bin", "uv")].find((c) => existsSync(c)))
+  if (!uv) return
+  try {
+    const logDir = path.join(data, "log")
+    mkdirSync(logDir, { recursive: true })
+    const logFile = path.join(logDir, "mcp-python-bootstrap.log")
+    const env = { ...process.env, MAKAICODE_DATA_DIR: data, MAKAICODE_MCP_PYTHON_ROOT: root, MAKAICODE_UV: uv, UV_PYTHON_INSTALL_DIR: process.env.UV_PYTHON_INSTALL_DIR ?? path.join(data, "python", "runtimes"), UV_CACHE_DIR: process.env.UV_CACHE_DIR ?? path.join(data, "python", "cache") }
+    const child = Bun.spawn(["bash", "-lc", `exec >>"$1" 2>&1; echo "== $(date -Is) mcp-python setup start =="; bash "$2"`, "bash", logFile, setup], {
+      env,
+      stdin: "ignore",
+      stdout: "ignore",
+      stderr: "ignore",
+    })
+    try { child.unref() } catch {}
+    emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: "mcp-python-runtime", status: "installing", message: `preparando CPython 3.10/venv em segundo plano (log: ${logFile})` })
+  } catch {}
+}
+
 export type BootstrapResult = { ok: boolean; state: State; errors: Array<{ id: string; error: string }>; scanned: number; repaired: number }
 
 function shouldRetrySystemInstall(prev: ComponentState | undefined, force?: boolean) {
@@ -1153,6 +1184,7 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
       syncMcps(root, manifest.version)
     } catch {}
     try { writeManagedMcpConfig() } catch {}
+    try { prepareMcpPythonRuntime(opts) } catch {}
     state.updatedAt = new Date().toISOString()
     try { writeJson(sf, state) } catch {}
     emit(opts, { type: errors.length ? "error" : "done", at: new Date().toISOString(), phase: "verify", message: errors.length ? `${errors.length} component(s) failed` : (repaired ? `bootstrap pronto (${repaired} reparado(s))` : "bootstrap verificado"), total: totalScan, percent: 100 })

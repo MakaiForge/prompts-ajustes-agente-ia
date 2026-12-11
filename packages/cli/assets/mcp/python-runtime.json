@@ -1,0 +1,17 @@
+{
+  "name": "makai-mcp-python-runtime",
+  "version": 1,
+  "python": {
+    "required": "3.10",
+    "provider": "uv-managed-python",
+    "notes": "CPython 3.10 gerenciado por uv (python-build-standalone). Não usa Python do sistema."
+  },
+  "env": {
+    "install_dir": "${MAKAICODE_DATA_DIR}/python/runtimes",
+    "cache_dir": "${MAKAICODE_DATA_DIR}/python/cache",
+    "venv_dir": "${MAKAICODE_DATA_DIR}/mcps/mcp-python/venv"
+  },
+  "mcps": ["linux", "gdb", "ghidra"],
+  "packages": ["linux-mcp-server", "gdb-mcp"],
+  "local_packages": ["gdb-src", "ghidra-src"]
+}

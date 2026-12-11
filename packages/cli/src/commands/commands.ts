@@ -135,6 +135,9 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         Spec.make("status", {
           description: "Show bootstrap/component state",
         }),
+        Spec.make("python", {
+          description: "Prepare/verify MCP Python 3.10 runtime (uv-managed, no system Python)",
+        }),
       ],
     }),
     Spec.make("opencode2api", {

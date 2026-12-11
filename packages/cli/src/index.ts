@@ -87,6 +87,7 @@ const Handlers = Runtime.handlers(Commands, {
   bootstrap: {
     run: () => import("./commands/handlers/bootstrap/run"),
     status: () => import("./commands/handlers/bootstrap/status"),
+    python: () => import("./commands/handlers/bootstrap/python"),
   },
   audio: {
     doctor: () => import("./commands/handlers/audio/doctor"),
