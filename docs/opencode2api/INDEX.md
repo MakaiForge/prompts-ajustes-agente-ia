@@ -24,6 +24,7 @@ local, para o Makai (ou Cursor, 9Router, LiteLLM, Continue...) usar. Nesta máqu
 13. [Integração Makai ↔ 2API (bootstrap/setup)](13-makai-bootstrap-2api.md) - falhas reais de primeiro boot e correções no fork.
 14. [Backups do 2API](backups/INDEX.md) - snapshot do serviço em uso (2026-12-11), conteúdo, verificação e [restauração](backups/RESTORE.md).
 15. [Integrações nativas: admin API, presença e limites Claude](14-integracoes-nativas.md) - cliente admin, `makai 2api admin`, IPC/UI sem segredos, relógio de ociosidade e porte do #69369.
+16. [Prompt de testes pós-build](15-prompt-testes-build.md) - roteiro de verificação real (9090/9091) para o operador após o build.
 
 ## Regra de manutenção
 Este é um alvo móvel (upstream muda o gate). Revisar a cada release do OpenCode/bridge e quando
