@@ -176,3 +176,11 @@
 - Guardas: `apply/rollback` exigem `--confirm`; sem target/manifest => erro claro.
 - Teste real (isolado `MAKAICODE_DATA_DIR=/tmp/makai-upd-test/data`): manifest local + zip file:// => download ok (sha256/size match), apply ok (target recebeu hello.txt), apply v2 ok com backup, rollback ok (restaurou hello v1), confirm guard ok.
 - Limitações: sem assinatura/origem confiável (só sha256 do manifesto); sem retomada; sem apply de binário/app self-update; sem UI; sem fetch https real testado nesta execução; bootstrap do CLI ainda imprime ruído no stdout.
+
+## 2026-12-11 — GitHub/Agent Lab remoto seguro (mínimo)
+- `gh` instalado (pacman, CAS_OS/Arch) e autenticado via token stdin (token não ecoado/persistido em repo).
+- Repo criado: `MakaiForge/prompts-ajustes-agente-ia` (private), clone local em `/home/cas/Desktop/prompts-ajustes-agente-ia`, estrutura inicial commitada e pushada (`4eeb419`).
+- Agent Lab: addRemote/setRemoteUrl/fetch/pull/push com `--confirm`, validação de remote/url/branch, pull bloqueia dirty, push sem force.
+- CLI: `agent-lab remote-add/remote-set-url/fetch/pull/push`.
+- Smoke local (bare repo + clone file://): sem confirm bloqueado; fetch ok; pull ok; push ok; add-dup bloqueado.
+- Limitações: sem UI; sem listagem GitHub API; sem teste push no fork remoto (fork sem remote por regra).

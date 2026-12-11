@@ -68,9 +68,9 @@ Fonte oficial de verdade para implementação incremental do Makai (Bootstrap, R
 ## FASE 5 — Agent Lab: GitHub
 | ID | Descrição | Estado | Prioridade | Dependências | Arquivos | Implementação | Testes obrigatórios | Critérios de aceitação | Evidências | Pendências | Commit |
 |---|---|---|---:|---|---|---|---|---|---|---|---|
-| GIT-010 | Design auth segura GitHub (SSH/gh/HTTPS) | BLOCKED | P2 | GIT-001 | docs/service | escolher mecanismo sem token em claro | revisão segurança | sem segredos persistidos indevidamente | - | decisão usuário | - |
-| GIT-011 | Listar/selecionar remotes e repos | TODO | P2 | GIT-010 | service/CLI/UI | sem criar remote automático | teste repo local | remote explícito | - | - | - |
-| GIT-012 | Fetch/pull/push com confirmação | TODO | P2 | GIT-011 | service/CLI/UI | confirmação e proteção dirty | repo teste | sem push automático | - | - | - |
+| GIT-010 | Design auth segura GitHub (SSH/gh/HTTPS) | TESTING | P2 | GIT-001 | `knowledge/research/github-ops.md`, gh/git config | gh auth via stdin (sem eco), gh auth setup-git; SSH documentado | revisão segurança + uso real | sem segredos persistidos em repo/log | gh instalado+autenticado; repo prompts criado (2026-12-11) | falta UX/UI para seleção de método; token já foi fornecido no chat pelo usuário (não persistido por mim) | working tree |
+| GIT-011 | Listar/selecionar remotes e repos | TESTING | P2 | GIT-010 | `services/agent-lab.ts`, CLI remote-add/remote-set-url | add/set remote com --confirm e validação URL | teste repo local | remote explícito | smoke local ok (add duplicado bloqueado) 2026-12-11 | sem listagem de repos GitHub via API/UI | working tree |
+| GIT-012 | Fetch/pull/push com confirmação | TESTING | P2 | GIT-011 | `services/agent-lab.ts`, CLI fetch/pull/push | confirmação obrigatória; pull bloqueia dirty; push sem force | repo teste local (bare+clone) | sem push automático | smoke local: fetch/pull/push ok com confirm; sem confirm bloqueado (2026-12-11) | falta teste contra GitHub real no fork; sem UI | working tree |
 
 ## FASE 6 — Interfaces
 | ID | Descrição | Estado | Prioridade | Dependências | Arquivos | Implementação | Testes obrigatórios | Critérios de aceitação | Evidências | Pendências | Commit |

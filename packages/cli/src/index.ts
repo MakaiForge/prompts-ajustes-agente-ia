@@ -94,6 +94,11 @@ const Handlers = Runtime.handlers(Commands, {
     "branch-create": () => import("./commands/handlers/agent-lab/branch-create"),
     commit: () => import("./commands/handlers/agent-lab/commit"),
     init: () => import("./commands/handlers/agent-lab/init"),
+    "remote-add": () => import("./commands/handlers/agent-lab/remote-add"),
+    "remote-set-url": () => import("./commands/handlers/agent-lab/remote-set-url"),
+    fetch: () => import("./commands/handlers/agent-lab/fetch"),
+    pull: () => import("./commands/handlers/agent-lab/pull"),
+    push: () => import("./commands/handlers/agent-lab/push"),
   },
   "update-center": {
     "validate-manifest": () => import("./commands/handlers/update-center/validate-manifest"),

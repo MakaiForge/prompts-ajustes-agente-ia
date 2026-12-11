@@ -140,3 +140,76 @@ export function initLocalRepo(cwd: string, opts: { confirm: boolean }): AgentLab
   if (r.code !== 0) return { ok: false, message: "falha ao inicializar repositório git", stdout: r.out, stderr: r.err }
   return { ok: true, message: "repositório git inicializado", stdout: r.out, stderr: r.err }
 }
+
+function validateRemoteName(name: string) {
+  return /^[A-Za-z0-9._-]+$/.test(name) && name.length <= 64
+}
+
+function validateRemoteUrl(url: string) {
+  if (!url || url.length > 2048) return false
+  if (/[\s]/.test(url)) return false
+  return /^(https:\/\/|git@github\.com:|ssh:\/\/|file:\/\/)/.test(url)
+}
+
+export function addRemote(cwd: string, name: string, url: string, opts: { confirm: boolean }): AgentLabWriteResult {
+  if (!opts.confirm) return { ok: false, message: "confirmação obrigatória: passe --confirm" }
+  if (!validateRemoteName(name)) return { ok: false, message: "nome de remote inválido" }
+  if (!validateRemoteUrl(url)) return { ok: false, message: "url de remote inválida (use https://, git@github.com:, ssh:// ou file://)" }
+  const s = getAgentLabStatus(cwd)
+  if (!s.isGitRepo) return { ok: false, message: "não é repositório git" }
+  if (s.remotes.some((r) => r.startsWith(name + "\t") || r.startsWith(name + " "))) return { ok: false, message: `remote já existe: ${name}` }
+  const r = git(cwd, ["remote", "add", name, url])
+  if (r.code !== 0) return { ok: false, message: "falha ao adicionar remote", stdout: r.out, stderr: r.err }
+  return { ok: true, message: `remote adicionado: ${name}`, stdout: r.out, stderr: r.err }
+}
+
+export function setRemoteUrl(cwd: string, name: string, url: string, opts: { confirm: boolean }): AgentLabWriteResult {
+  if (!opts.confirm) return { ok: false, message: "confirmação obrigatória: passe --confirm" }
+  if (!validateRemoteName(name)) return { ok: false, message: "nome de remote inválido" }
+  if (!validateRemoteUrl(url)) return { ok: false, message: "url de remote inválida (use https://, git@github.com:, ssh:// ou file://)" }
+  const s = getAgentLabStatus(cwd)
+  if (!s.isGitRepo) return { ok: false, message: "não é repositório git" }
+  const r = git(cwd, ["remote", "set-url", name, url])
+  if (r.code !== 0) return { ok: false, message: "falha ao atualizar remote", stdout: r.out, stderr: r.err }
+  return { ok: true, message: `remote atualizado: ${name}`, stdout: r.out, stderr: r.err }
+}
+
+export function fetchRemote(cwd: string, remote = "origin", opts: { confirm: boolean }): AgentLabWriteResult {
+  if (!opts.confirm) return { ok: false, message: "confirmação obrigatória: passe --confirm" }
+  if (!validateRemoteName(remote)) return { ok: false, message: "nome de remote inválido" }
+  const s = getAgentLabStatus(cwd)
+  if (!s.isGitRepo) return { ok: false, message: "não é repositório git" }
+  if (s.conflicts.length > 0) return { ok: false, message: "conflitos presentes; resolva antes de operar" }
+  const r = git(cwd, ["fetch", "--prune", remote])
+  if (r.code !== 0) return { ok: false, message: "falha no fetch", stdout: r.out, stderr: r.err }
+  return { ok: true, message: `fetch ok: ${remote}`, stdout: r.out, stderr: r.err }
+}
+
+export function pullRemote(cwd: string, remote = "origin", opts: { confirm: boolean }): AgentLabWriteResult {
+  if (!opts.confirm) return { ok: false, message: "confirmação obrigatória: passe --confirm" }
+  if (!validateRemoteName(remote)) return { ok: false, message: "nome de remote inválido" }
+  const s = getAgentLabStatus(cwd)
+  if (!s.isGitRepo) return { ok: false, message: "não é repositório git" }
+  if (s.conflicts.length > 0) return { ok: false, message: "conflitos presentes; resolva antes de operar" }
+  if (s.dirtyCount > 0) return { ok: false, message: "working tree dirty; commit/stash antes de pull" }
+  const r = git(cwd, ["pull", "--ff-only", remote])
+  if (r.code !== 0) return { ok: false, message: "falha no pull (ff-only)", stdout: r.out, stderr: r.err }
+  return { ok: true, message: `pull ok: ${remote}`, stdout: r.out, stderr: r.err }
+}
+
+export function pushRemote(cwd: string, remote = "origin", opts: { confirm: boolean; branch?: string; setUpstream?: boolean }): AgentLabWriteResult {
+  if (!opts.confirm) return { ok: false, message: "confirmação obrigatória: passe --confirm" }
+  if (!validateRemoteName(remote)) return { ok: false, message: "nome de remote inválido" }
+  const s = getAgentLabStatus(cwd)
+  if (!s.isGitRepo) return { ok: false, message: "não é repositório git" }
+  if (s.conflicts.length > 0) return { ok: false, message: "conflitos presentes; resolva antes de operar" }
+  const branch = opts.branch ?? s.branch
+  if (!branch) return { ok: false, message: "branch atual desconhecida" }
+  if (!validateBranchName(branch)) return { ok: false, message: "nome de branch inválido" }
+  const args = ["push"]
+  if (opts.setUpstream) args.push("-u")
+  args.push(remote, branch)
+  const r = git(cwd, args)
+  if (r.code !== 0) return { ok: false, message: "falha no push", stdout: r.out, stderr: r.err }
+  return { ok: true, message: `push ok: ${remote}/${branch}`, stdout: r.out, stderr: r.err }
+}

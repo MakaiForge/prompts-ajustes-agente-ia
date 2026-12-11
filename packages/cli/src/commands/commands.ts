@@ -186,6 +186,54 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
           },
         }),
+        Spec.make("remote-add", {
+          description: "Add a git remote (requires --confirm; no push)",
+          params: {
+            name: Argument.String("name").pipe(Argument.withDescription("Remote name (ex: origin)")),
+            url: Argument.String("url").pipe(Argument.withDescription("Remote URL (https://, git@github.com:, ssh://, file://)")),
+            cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm local write operation"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("remote-set-url", {
+          description: "Set a git remote URL (requires --confirm)",
+          params: {
+            name: Argument.String("name").pipe(Argument.withDescription("Remote name (ex: origin)")),
+            url: Argument.String("url").pipe(Argument.withDescription("Remote URL (https://, git@github.com:, ssh://, file://)")),
+            cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm local write operation"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("fetch", {
+          description: "Fetch remote (requires --confirm)",
+          params: {
+            remote: Argument.String("remote").pipe(Argument.withDescription("Remote name"), Argument.optional),
+            cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm network operation"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("pull", {
+          description: "Pull ff-only (requires --confirm; blocks on dirty/conflicts)",
+          params: {
+            remote: Argument.String("remote").pipe(Argument.withDescription("Remote name"), Argument.optional),
+            cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm network/write operation"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("push", {
+          description: "Push current branch (requires --confirm; no force)",
+          params: {
+            remote: Argument.String("remote").pipe(Argument.withDescription("Remote name"), Argument.optional),
+            cwd: Flag.String("cwd").pipe(Flag.withDescription("Repository path (default: current working directory)"), Flag.optional),
+            confirm: Flag.Boolean("confirm").pipe(Flag.withDescription("Confirm network operation"), Flag.withDefault(false)),
+            setUpstream: Flag.Boolean("set-upstream").pipe(Flag.withDescription("Set upstream (-u)"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
       ],
     }),
     Spec.make("update-center", {
