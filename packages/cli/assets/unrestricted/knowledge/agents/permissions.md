@@ -68,3 +68,4 @@ Sempre que alterar configuração permanente, ambiente, modelos, MCPs, providers
 | Instalação de pacote de sistema | Mostre o que será instalado → confirme se não foi explícito |
 | Ativação de MCP / modelo novo | Informe impacto e ative o mínimo |
 | Ambiguidade de objetivo | Use `protocols/confirmacao-entendimento.md` |
+| Ação externa persistente (criar/deletar repo, adicionar remote, push/force-push, PR, release, publicar) | Confirmar destino exato (owner/repo/branch/remote) antes; nunca assumir repo por nome parecido; não criar repo remoto sem pedido explícito |

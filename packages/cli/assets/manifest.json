@@ -1,5 +1,5 @@
 {
-    "version": 7,
+    "version": 8,
     "name": "makai-bootstrap",
     "inventory": "inventory.json",
     "components": {
@@ -7,30 +7,13 @@
             "enabled": true,
             "kind": "agent-pack",
             "files": [
-                "unrestricted/agents/unrestricted.md",
-                "unrestricted/commands/unrestricted.md",
-                "unrestricted/plugins/unrestricted-boost.ts",
-                "unrestricted/agents/analista.md",
-                "unrestricted/agents/redteam.md",
-                "unrestricted/AGENTS.md",
-                "unrestricted/commands/2api-status.md",
-                "unrestricted/commands/2api-restart.md",
-                "unrestricted/commands/2api-health.md",
-                "unrestricted/commands/2api-recover.md",
-                "unrestricted/commands/lean-status.md",
-                "unrestricted/commands/lean-verify.md",
-                "unrestricted/commands/audit-repo.md",
-                "unrestricted/commands/audit-knowledge.md",
-                "unrestricted/agents/code-reviewer.md",
-                "unrestricted/agents/architecture-analyst.md",
-                "unrestricted/agents/knowledge-auditor.md",
-                "unrestricted/agents/lean-specialist.md",
-                "unrestricted/agents/quality-engineer.md",
-                "unrestricted/knowledge/agents/lean-audit.md",
-                "unrestricted/commands/audit.md"
+                "unrestricted/AGENTS.md"
             ],
             "dirs": [
-                "unrestricted/knowledge"
+                "unrestricted/agents",
+                "unrestricted/commands",
+                "unrestricted/knowledge",
+                "unrestricted/plugins"
             ]
         },
         "opencode-defaults": {

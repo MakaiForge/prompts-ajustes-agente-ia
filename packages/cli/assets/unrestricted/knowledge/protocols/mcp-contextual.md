@@ -3,6 +3,7 @@
 MCPs não são fixos: o conjunto ativo depende do contexto da conversa e é decisão do agente.
 
 ## Regras
+- Antes de alterar/instalar/atualizar MCP: snapshot verificável + plano de rollback em `protocols/mcp-backup-rollback.md` (fonte vs. gerado, segredos, restauração).
 - Ative pelo contexto, não por garantia: carregue o mínimo útil e desative o resto (`keep: []`).
 - Não carregue todos os MCPs "por segurança": cada servidor custa contexto e pode falhar.
 - Antes de usar um MCP: confirme que o binário/path existe (`mcp_status` ou `ls` do command). Binário ausente = ative outro ou use fallback.

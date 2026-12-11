@@ -1,0 +1,34 @@
+ATUALIZAÇÃO AGENTE/KNOWLEDGE — 2026-12-11
+
+Contexto
+- Pedido: complementar regras do agente com pesquisa de referências reais, atualizar ambiente+fork+GitHub, garantir que build/bootstrap envie MDs.
+- Correção de rota: o push inicial foi feito por engano no repo errado (MakaiForge/Makai_coder, privado, criado sem necessidade). Repo apagado. Alvo correto: MakaiForge/prompts-ajustes-agente-ia (repo de prompts/ajustes/agente para histórico coeso).
+
+Erro que estava tendo (comportamento)
+- Agente podia falhar em qualidade de execução: não havia regra explícita canônica curta para "não fabricar evidência", "discordar de premissa errada antes de executar", "reutilizar antes de reinventar", "corrigir causa-raiz (sem sucesso falso/sintoma)", "reportar o que foi/não foi verificado", "parar após 2 correções falhadas no mesmo problema" e "transformar correção do usuário em regra concreta".
+- Risco de build/bootstrap não enviar MDs novos do unrestricted: manifest listava arquivos pontuais de agents/commands e só knowledge como dir; novos MDs/agentes/comandos podiam ficar fora do install.
+
+Melhoria aplicada (suposta melhoria validada por inspeção)
+- AGENTS.md (MAKAI-CORE): seção "Qualidade de execução (evidência e correção)" com regras acima.
+- knowledge/protocols/confirmacao-entendimento.md: premissa errada antes de executar; critério de sucesso verificável; 2-3 opções com recomendação da mais simples/sustentável.
+- knowledge/agents/session-continuity.md: aprendizado com correções (regra concreta, sem duplicar; thatch/memória).
+- knowledge/research/coding-agent-rules-adoption.md: fontes, incorporado, rejeitado, compatibilidade OpenCode.
+- knowledge/selector.md, knowledge/INDEX.md, knowledge/INDEX-RUSSO.md, knowledge/research/INDEX.md: roteamento/índices.
+- packages/cli/assets/manifest.json: v7->v8; unrestricted inclui dirs agents/commands/knowledge/plugins + AGENTS.md. Build copia assets/unrestricted inteiro (packages/cli/script/build.ts); bootstrap instala dirs/files do manifest (packages/cli/src/bootstrap.ts).
+
+Referências estudadas
+- cskwork/coding-agent-rules (MIT)
+- FerroxLabs/agents-md (MIT)
+- boscorat/opencode-config (MIT, opencode-agent-expert)
+- https://opencode.ai/docs/agents (oficial)
+
+Sincronização aplicada
+- Ambiente: /home/cas/.config/makai/ (AGENTS.md, agents/, commands/, knowledge/, plugins/)
+- Fork runtime: /mnt/f8551768-f08b-4391-8656-6fdf331c5873/fork makai/Makai_coder/runtime/config/makai_coder/
+- Fork assets (build/bootstrap): /mnt/f8551768-f08b-4391-8656-6fdf331c5873/fork makai/Makai_coder/packages/cli/assets/unrestricted/
+- GitHub correto: MakaiForge/prompts-ajustes-agente-ia
+
+Validação
+- diff ambiente x fork assets: sem diferenças após sync (agents/commands/knowledge/plugins/AGENTS.md).
+- inspeção build/bootstrap: OK para envio de MDs via unrestricted dirs.
+- Limitação: sem suíte multi-modelo automatizada neste ambiente.
