@@ -20,6 +20,7 @@ type ManifestComponent = {
   files?: string[]
   dirs?: string[]
   platforms?: Record<string, string>
+  os?: string | string[]
   url?: string | Record<string, string>
   sha256?: string | Record<string, string>
   archive?: "tar.gz" | "zip" | "raw"
@@ -31,6 +32,7 @@ type ManifestComponent = {
   manifestUrl?: string
   artifactId?: string
   target?: string
+  merge?: boolean
 }
 
 type Manifest = {
@@ -479,12 +481,149 @@ async function sha256File(file: string) {
   return hasher.digest("hex")
 }
 
+async function installFileListPack(packUrl: string, id: string, state: State, opts?: BootstrapOpts) {
+  emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `baixando manifesto ${packUrl}` })
+  const res = await fetch(packUrl, { headers: { "user-agent": "makai-bootstrap" } })
+  if (!res.ok) throw new Error(`pack manifest failed ${res.status} ${packUrl}`)
+  const pack = await res.json() as any
+  const files = Array.isArray(pack?.files) ? pack.files : []
+  if (!files.length) throw new Error(`pack manifest sem files: ${packUrl}`)
+  const dh = dataHome()
+  let i = 0
+  for (const f of files) {
+    i++
+    const url = String(f.url ?? "")
+    const sha = typeof f.sha256 === "string" ? f.sha256 : undefined
+    const archive = f.archive ?? "raw"
+    const dest = typeof f.dest === "string" ? path.join(dh, f.dest) : null
+    const extractTo = typeof f.extractTo === "string" ? path.join(dh, f.extractTo) : null
+    if (!url) continue
+    emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", current: i, total: files.length, percent: Math.round((i/files.length)*100), message: `baixando ${f.id ?? path.basename(url)}` })
+    const tmp = path.join(os.tmpdir(), `makai-dl-${Date.now()}-${Math.random().toString(16).slice(2)}`)
+    const dlRes = await fetch(url)
+    if (!dlRes.ok) throw new Error(`download failed ${dlRes.status} ${url}`)
+    writeFileSync(tmp, new Uint8Array(await dlRes.arrayBuffer()))
+    if (sha) {
+      const got = await sha256File(tmp)
+      if (got !== sha.toLowerCase()) { try { rmSync(tmp, { force: true }) } catch {}; throw new Error(`sha256 mismatch ${f.id ?? url}`) }
+    }
+    if (archive === "raw") {
+      if (!dest) { try { rmSync(tmp, { force: true }) } catch {}; throw new Error(`raw file sem dest: ${f.id ?? url}`) }
+      mkdirSync(path.dirname(dest), { recursive: true })
+      copyFileSync(tmp, dest)
+    } else if (archive === "zip") {
+      const out = extractTo ?? dest ?? path.join(dh, "components", id)
+      mkdirSync(out, { recursive: true })
+      let r = spawnSync("unzip", ["-oq", tmp, "-d", out], { stdio: "ignore" })
+      if (r.status !== 0 && process.platform === "win32") {
+        r = spawnSync("powershell.exe", ["-NoProfile", "-Command", `Expand-Archive -LiteralPath '${tmp.replace(/'/g, "''")}' -DestinationPath '${out.replace(/'/g, "''")}' -Force`], { stdio: "ignore" })
+      }
+      if (r.status !== 0) r = spawnSync("tar", ["-xf", tmp, "-C", out], { stdio: "ignore" })
+      if (r.status !== 0) throw new Error(`extract failed for ${f.id ?? url}`)
+      // post steps
+      if (f.post === "flatten_whisper_release") {
+        const rel = path.join(out, "Release")
+        if (existsSync(rel)) {
+          for (const name of readdirSync(rel)) cpSync(path.join(rel, name), path.join(dh, "stt", name), { recursive: true })
+        }
+      }
+      if (f.post === "flatten_ffmpeg_bin") {
+        // find bin/ffmpeg.exe inside extracted dir
+        const walk = (d: string): string[] => {
+          const outp: string[] = []
+          for (const e of readdirSync(d, { withFileTypes: true })) {
+            const p = path.join(d, e.name)
+            if (e.isDirectory()) outp.push(...walk(p))
+            else if (/^(ffmpeg|ffprobe|ffplay)(\\.exe)?$/.test(e.name)) outp.push(p)
+          }
+          return outp
+        }
+        for (const p of walk(out)) {
+          mkdirSync(path.join(dh, "bin"), { recursive: true })
+          copyFileSync(p, path.join(dh, "bin", path.basename(p)))
+        }
+      }
+    } else if (archive === "tar.gz") {
+      const out = extractTo ?? dest ?? path.join(dh, "components", id)
+      mkdirSync(out, { recursive: true })
+      const r = spawnSync("tar", ["-xzf", tmp, "-C", out], { stdio: "ignore" })
+      if (r.status !== 0) throw new Error(`extract failed for ${f.id ?? url}`)
+    }
+    try { rmSync(tmp, { force: true }) } catch {}
+  }
+  // normalize piper layout: if piper.exe ended up under tts/piper/piper.exe it's fine (desktop checks both)
+  // also ensure whisper-cli.exe is in stt/
+  const stt = path.join(dh, "stt")
+  if (existsSync(stt)) {
+    // move whisper-cli.exe from nested Release if still there
+    const nested = path.join(stt, "Release", "whisper-cli.exe")
+    if (existsSync(nested)) {
+      for (const name of readdirSync(path.join(stt, "Release"))) cpSync(path.join(stt, "Release", name), path.join(stt, name), { recursive: true })
+    }
+  }
+  state.components[id] = { ok: true, at: new Date().toISOString(), detail: `file-list pack (${files.length} arquivos)`, version: state.version }
+}
+
 async function installDownloadComponent(_root: string, id: string, comp: ManifestComponent, state: State, opts?: BootstrapOpts) {
   if (comp.manifestUrl) {
+    emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `verificando manifesto ${comp.manifestUrl}` })
+    // file-list manifest (deps simples: url+sha256+dest) — usado para packs Windows x64
+    try {
+      const probe = await fetch(comp.manifestUrl, { headers: { "user-agent": "makai-bootstrap" } })
+      if (probe.ok) {
+        const raw = await probe.json() as any
+        if (Array.isArray(raw?.files)) {
+          await installFileListPack(comp.manifestUrl, id, state, opts)
+          return
+        }
+        // fallback: release manifest (artifacts[])
+        if (Array.isArray(raw?.artifacts)) {
+          const { downloadArtifact } = await import("./services/update-service")
+          const osName = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux"
+          const arch = process.arch === "arm64" ? "arm64" : "x64"
+          const wantedId = comp.artifactId ? comp.artifactId.replace(/-(linux|windows|macos)-(x64|arm64)$/, `-${osName}-${arch}`) : undefined
+          const dl = await downloadArtifact({ manifest: raw, os: osName as any, arch: arch as any, artifactId: wantedId })
+          const target = comp.target ? (path.isAbsolute(comp.target) ? comp.target : path.join(dataHome(), comp.target)) : path.join(dataHome(), "components", id)
+          mkdirSync(path.dirname(target), { recursive: true })
+          const tmp = mkdtempSync(path.join(os.tmpdir(), "makai-pack-"))
+          try {
+            const fmt = dl.artifact.format ?? (dl.file.endsWith(".zip") ? "zip" : dl.file.endsWith(".tar.gz") ? "tar.gz" : "raw")
+            if (fmt === "zip") {
+              const r = spawnSync("unzip", ["-oq", dl.file, "-d", tmp], { stdio: "ignore" })
+              if (r.status !== 0) throw new Error(`extract failed for ${id}`)
+            } else if (fmt === "tar.gz") {
+              const r = spawnSync("tar", ["-xzf", dl.file, "-C", tmp], { stdio: "ignore" })
+              if (r.status !== 0) throw new Error(`extract failed for ${id}`)
+            } else {
+              mkdirSync(target, { recursive: true })
+              copyFileSync(dl.file, path.join(target, path.basename(dl.file)))
+            }
+            if (fmt === "zip" || fmt === "tar.gz") {
+              const entries = readdirSync(tmp)
+              const payload = entries.length === 1 && statSync(path.join(tmp, entries[0]!)).isDirectory() ? path.join(tmp, entries[0]!) : tmp
+              const backupRoot = path.join(dataHome(), "updates", "backups")
+              mkdirSync(backupRoot, { recursive: true })
+              if (existsSync(target)) {
+                const backup = path.join(backupRoot, path.basename(target) + "-" + Date.now())
+                renameSync(target, backup)
+              }
+              mkdirSync(path.dirname(target), { recursive: true })
+              try { renameSync(payload, target) } catch { cpSync(payload, target, { recursive: true }) }
+            }
+          } finally {
+            try { rmSync(tmp, { recursive: true, force: true }) } catch {}
+          }
+          state.components[id] = { ok: true, at: new Date().toISOString(), detail: target, version: state.version }
+          return
+        }
+      }
+    } catch (e) {
+      // fall through to legacy url path if manifestUrl handling fails
+      if (!comp.url) throw e
+    }
     const { loadManifest, downloadArtifact } = await import("./services/update-service")
     const osName = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux"
     const arch = process.arch === "arm64" ? "arm64" : "x64"
-    emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `verificando manifesto ${comp.manifestUrl}` })
     const loaded = await loadManifest(comp.manifestUrl)
     const wantedId = comp.artifactId ? comp.artifactId.replace(/-(linux|windows|macos)-(x64|arm64)$/, `-${osName}-${arch}`) : undefined
     const dl = await downloadArtifact({ manifest: loaded.manifest, os: osName as any, arch: arch as any, artifactId: wantedId })
@@ -1075,19 +1214,19 @@ function verifyComponent(root: string, id: string, comp: ManifestComponent): { o
 
 
 function prepareMcpPythonRuntime(opts?: BootstrapOpts, assetsRoot?: string) {
-  if (process.platform === "win32") return
+  const isWin = process.platform === "win32"
   const data = dataHome()
   const root = path.join(data, "mcps", "mcp-python")
   const setupCandidates = [
-    assetsRoot ? path.join(assetsRoot, "scripts", "mcp-python-setup.sh") : undefined,
-    path.join(root, "bin", "mcp-python-setup.sh"),
+    assetsRoot ? path.join(assetsRoot, "scripts", isWin ? "mcp-python-setup.ps1" : "mcp-python-setup.sh") : undefined,
+    path.join(root, "bin", isWin ? "mcp-python-setup.ps1" : "mcp-python-setup.sh"),
   ].filter((p): p is string => !!p)
   const setup = setupCandidates.find((p) => existsSync(p))
-  const venvPy = path.join(root, "venv", "bin", "python")
+  const venvPy = path.join(root, "venv", isWin ? "Scripts" : "bin", isWin ? "python.exe" : "python")
   if (!setup) return
   // Keep installed copy in sync with the tracked fix so wrappers use it.
   try {
-    const installed = path.join(root, "bin", "mcp-python-setup.sh")
+    const installed = path.join(root, "bin", isWin ? "mcp-python-setup.ps1" : "mcp-python-setup.sh")
     if (setup !== installed && existsSync(path.dirname(installed))) {
       const a = readFileSync(setup, "utf8")
       const b = existsSync(installed) ? readFileSync(installed, "utf8") : ""
@@ -1103,19 +1242,21 @@ function prepareMcpPythonRuntime(opts?: BootstrapOpts, assetsRoot?: string) {
   }
   const uv = process.env.MAKAICODE_UV && existsSync(process.env.MAKAICODE_UV)
     ? process.env.MAKAICODE_UV
-    : (Bun.which("uv") ?? [path.join(os.homedir(), ".local", "bin", "uv"), path.join(os.homedir(), ".cargo", "bin", "uv"), path.join(os.homedir(), ".pyenv", "bin", "uv")].find((c) => existsSync(c)))
+    : (Bun.which("uv") ?? [path.join(os.homedir(), ".local", "bin", isWin ? "uv.exe" : "uv"), path.join(os.homedir(), ".cargo", "bin", isWin ? "uv.exe" : "uv"), path.join(os.homedir(), ".pyenv", "bin", isWin ? "uv.exe" : "uv")].find((c) => existsSync(c)))
   if (!uv) return
   try {
     const logDir = path.join(data, "log")
     mkdirSync(logDir, { recursive: true })
     const logFile = path.join(logDir, "mcp-python-bootstrap.log")
     const env = { ...process.env, MAKAICODE_DATA_DIR: data, MAKAICODE_MCP_PYTHON_ROOT: root, MAKAICODE_UV: uv, UV_PYTHON_INSTALL_DIR: process.env.UV_PYTHON_INSTALL_DIR ?? path.join(data, "python", "runtimes"), UV_CACHE_DIR: process.env.UV_CACHE_DIR ?? path.join(data, "python", "cache") }
-    const child = Bun.spawn(["bash", "-lc", `exec >>"$1" 2>&1; echo "== $(date -Is) mcp-python setup start =="; bash "$2"`, "bash", logFile, setup], {
-      env,
-      stdin: "ignore",
-      stdout: "ignore",
-      stderr: "ignore",
-    })
+    const child = isWin
+      ? Bun.spawn(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", setup], { env, stdin: "ignore", stdout: "ignore", stderr: "ignore" })
+      : Bun.spawn(["bash", "-lc", `exec >>"$1" 2>&1; echo "== $(date -Is) mcp-python setup start =="; bash "$2"`, "bash", logFile, setup], {
+          env,
+          stdin: "ignore",
+          stdout: "ignore",
+          stderr: "ignore",
+        })
     try { child.unref() } catch {}
     emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: "mcp-python-runtime", status: "installing", message: `preparando CPython 3.10/venv em segundo plano (log: ${logFile})` })
   } catch {}
