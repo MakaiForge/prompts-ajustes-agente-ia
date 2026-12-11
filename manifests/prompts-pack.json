@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "product": "makai-component",
   "channel": "dev",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publishedAt": "2026-12-11T00:00:00Z",
   "source": {
     "repository": "https://github.com/MakaiForge/prompts-ajustes-agente-ia",
-    "commit": "4eeb419",
+    "commit": "f5be5f2",
     "signature": "unsigned"
   },
   "artifacts": [
@@ -15,10 +15,11 @@
       "kind": "knowledge",
       "os": "linux",
       "arch": "x64",
-      "url": "https://codeload.github.com/MakaiForge/prompts-ajustes-agente-ia/zip/4eeb419",
-      "sha256": "4859dfe8b30c5913fafb20b2fd0a2e45aa355ed6be0fa305f44deaa0c5c2a773",
-      "size": 6166,
+      "url": "https://codeload.github.com/MakaiForge/prompts-ajustes-agente-ia/zip/f5be5f2",
+      "sha256": "42c12aedc2b6278250540e97508a4fe5e389361ea7bf3a63b8877904a3e38c20",
+      "size": 1604710,
       "format": "zip"
     }
-  ]
+  ],
+  "notes": "Pack público: AGENTS/agents/commands/skills/knowledge/docs (sem themes/configs/segredos)."
 }
