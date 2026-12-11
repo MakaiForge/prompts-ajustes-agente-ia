@@ -55,3 +55,8 @@
   - Instalação limpa não executada.
 - Próxima tarefa recomendada:
   - RUNTIME-003 completar teste de cenário "sem runtime" (simulação segura por env/path) ou avançar para RUNTIME-014 (manifesto consumido) / RUNTIME-010 (contrato RuntimeManager). Alternativa prática: executar smoke `makai bootstrap python` (idempotente) e registrar evidência; depois definir contrato mínimo de estado do runtime.
+
+## 2026-12-11 — Smoke bootstrap python
+- Comando: `bun run src/index.ts bootstrap python` (packages/cli)
+- Resultado: `setup ok`, `uv /home/cas/.local/bin/uv`, `venv_python ok 3.10.22 x86_64`, `ok mcp-python-runtime pronto`.
+- Efeito: TEST-001 ganhou evidência adicional; RUNTIME-001/002 confirmados idempotentes no ambiente atual.
