@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process"
 
 export type PythonRuntimeState = {
   id: "mcp-python"
-  provider: "uv-managed-python"
+  provider: "uv-managed-python" | "bundled-venv"
   required: string
   uv?: string
   python?: string
@@ -84,20 +84,22 @@ export function resolveMcpPythonRuntime(opts?: { assetsRoot?: string; persist?: 
   const required = manifest?.python?.required ?? "3.10"
   const data = dataHome()
   const root = path.join(data, "mcps", "mcp-python")
-  const uv = process.env.MAKAICODE_UV && existsSync(process.env.MAKAICODE_UV) ? process.env.MAKAICODE_UV : which("uv")
+  const isWin = process.platform === "win32"
+  const uv = process.env.MAKAICODE_UV && existsSync(process.env.MAKAICODE_UV) ? process.env.MAKAICODE_UV : which(isWin ? "uv.exe" : "uv")
+  const setupName = isWin ? "mcp-python-setup.ps1" : "mcp-python-setup.sh"
   const setupCandidates = [
-    opts?.assetsRoot ? path.join(opts.assetsRoot, "scripts", "mcp-python-setup.sh") : undefined,
-    path.join(root, "bin", "mcp-python-setup.sh"),
+    opts?.assetsRoot ? path.join(opts.assetsRoot, "scripts", setupName) : undefined,
+    path.join(root, "bin", setupName),
   ].filter((p): p is string => !!p)
   const setupScript = setupCandidates.find((p) => existsSync(p))
-  const venvPython = path.join(root, "venv", "bin", "python")
-  const linuxMcpServer = path.join(root, "venv", "bin", "linux-mcp-server")
+  const venvPython = path.join(root, "venv", isWin ? "Scripts" : "bin", isWin ? "python.exe" : "python")
+  const linuxMcpServer = path.join(root, "venv", isWin ? "Scripts" : "bin", isWin ? "linux-mcp-server.exe" : "linux-mcp-server")
   const venvVersion = existsSync(venvPython) ? versionOf(venvPython) : undefined
-  const ok = !!uv && !!venvVersion && venvVersion.startsWith(required + ".") && existsSync(linuxMcpServer)
-  const detail = !uv ? "uv ausente" : !existsSync(venvPython) ? "venv ausente" : !venvVersion?.startsWith(required + ".") ? `versão inválida (${venvVersion ?? "?"})` : !existsSync(linuxMcpServer) ? "linux-mcp-server ausente" : "ok"
+  const ok = !!venvVersion && venvVersion.startsWith(required + ".") && (isWin || !!uv) && (isWin || existsSync(linuxMcpServer))
+  const detail = !existsSync(venvPython) ? "venv ausente" : !venvVersion?.startsWith(required + ".") ? `versão inválida (${venvVersion ?? "?"})` : (!isWin && !uv) ? "uv ausente" : (!isWin && !existsSync(linuxMcpServer)) ? "linux-mcp-server ausente" : "ok"
   const state: PythonRuntimeState = {
     id: "mcp-python",
-    provider: "uv-managed-python",
+    provider: isWin ? "bundled-venv" : "uv-managed-python",
     required,
     uv,
     venvPython: existsSync(venvPython) ? venvPython : undefined,

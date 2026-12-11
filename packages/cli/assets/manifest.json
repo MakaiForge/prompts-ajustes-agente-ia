@@ -47,14 +47,17 @@
                 "scripts/install-audio-tools.sh",
                 "scripts/install-audio-tools.ts",
                 "scripts/mcp-health.ts",
-                "scripts/mcp-audit.mjs"
+                "scripts/mcp-audit.mjs",
+                "scripts/download-thirdparty.sh",
+                "scripts/download-thirdparty.cmd"
             ]
         },
         "audio": {
             "enabled": true,
             "required": false,
             "kind": "audio-tools",
-            "description": "Piper (TTS pt_BR) + whisper.cpp (STT) offline — áudio local. Instala em segundo plano se faltar."
+            "description": "Piper (TTS pt_BR) + whisper.cpp (STT) offline — áudio local. Instala em segundo plano se faltar.",
+            "thirdparty_id": "audio-tools"
         },
         "opencode2api": {
             "enabled": true,
@@ -89,7 +92,8 @@
                     "ffplay.exe",
                     "ffprobe.exe"
                 ]
-            }
+            },
+            "thirdparty_id": "ffmpeg"
         },
         "extras": {
             "enabled": true,
@@ -182,7 +186,53 @@
             ],
             "linux_cmd": "curl https://elan-init.sh -sSf | sh -s -- -y --default-toolchain stable",
             "windows_cmd": "winget install --id Lean.Elan -e --accept-source-agreements --accept-package-agreements"
+        },
+        "vlc": {
+            "enabled": true,
+            "required": false,
+            "kind": "system-deps",
+            "thirdparty_id": "vlc",
+            "description": "VLC (playback de áudio no Windows; opcional se ffplay disponível)",
+            "bin": [
+                "vlc"
+            ],
+            "windows": {
+                "winget": [
+                    "VideoLAN.VLC"
+                ]
+            },
+            "linux": {
+                "apt": [
+                    "vlc"
+                ],
+                "dnf": [
+                    "vlc"
+                ],
+                "pacman": [
+                    "vlc"
+                ],
+                "zypper": [
+                    "vlc"
+                ]
+            }
+        },
+        "python-venv-mcp": {
+            "enabled": true,
+            "required": false,
+            "kind": "python-runtime",
+            "thirdparty_id": "python-venv-mcp",
+            "description": "Python 3.10 venv para MCPs Python (Windows: zip pré-pronto; Linux: uv/setup).",
+            "os": [
+                "windows-x64"
+            ]
         }
     },
-    "mcp_catalog": "mcp/catalog.json"
+    "mcp_catalog": "mcp/catalog.json",
+    "thirdparty": {
+        "catalogs": {
+            "windows-x64": "thirdparty/windows-x64.json",
+            "linux-x64": "thirdparty/linux-x64.json"
+        },
+        "release_base": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download"
+    }
 }

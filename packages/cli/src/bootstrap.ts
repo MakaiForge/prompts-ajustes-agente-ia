@@ -1,4 +1,4 @@
-import { chmodSync, copyFileSync, cpSync, existsSync, linkSync, lstatSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
+import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, linkSync, lstatSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
 import os from "node:os"
 import path from "node:path"
@@ -33,6 +33,7 @@ type ManifestComponent = {
   artifactId?: string
   target?: string
   merge?: boolean
+  thirdparty_id?: string
 }
 
 type Manifest = {
@@ -40,6 +41,7 @@ type Manifest = {
   components?: Record<string, ManifestComponent>
   mcp_catalog?: string
   inventory?: string
+  thirdparty?: { catalogs?: Record<string, string>; release_base?: string }
 }
 
 type ComponentState = { ok: boolean; at: string; detail?: string; version?: number; skipped?: boolean }
@@ -480,6 +482,159 @@ function pickPlatform<T extends string | string[]>(v?: T | Record<string, T>): T
   if (typeof v === "string" || Array.isArray(v)) return v as T
   return (v as Record<string, T>)[platformKey()]
 }
+
+type ThirdPartyPackage = { id: string; kind?: string; required?: boolean; description?: string; url?: string; sha256?: string; archive?: string; target?: string; bins?: string[] | Record<string,string[]>; bin?: string | string[] | Record<string,string|string[]>; detect?: string[]; install?: { silent_args?: string[] }; linux_script?: string; note?: string; extractTo?: string }
+type ThirdPartyCatalog = { schemaVersion: number; os?: string; arch?: string; distro?: string; packages?: ThirdPartyPackage[] }
+
+function detectDistro() {
+  const osName = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux"
+  const arch = process.arch === "arm64" ? "arm64" : "x64"
+  let distro = "generic"
+  if (osName === "linux") {
+    try {
+      const txt = readFileSync("/etc/os-release", "utf8")
+      const id = (txt.match(/^ID=(.*)$/m)?.[1] || "").trim().replace(/^"|"$/g, "").toLowerCase()
+      const like = (txt.match(/^ID_LIKE=(.*)$/m)?.[1] || "").trim().replace(/^"|"$/g, "").toLowerCase()
+      const has = (v: string) => id === v || like.split(/\s+/).includes(v)
+      if (has("arch") || has("cachyos") || has("endeavouros") || has("manjaro")) distro = "arch"
+      else if (has("ubuntu")) distro = "ubuntu"
+      else if (has("debian")) distro = "debian"
+      else if (has("fedora") || has("rhel")) distro = "fedora"
+      else if (has("gentoo")) distro = "gentoo"
+      else if (has("suse")) distro = "suse"
+      else if (id) distro = id
+    } catch {}
+  }
+  return { os: osName, arch, distro, key: `${osName}-${arch}` }
+}
+
+function readJsonSafe<T>(file: string): T | undefined { try { return JSON.parse(readFileSync(file, "utf8")) as T } catch { return undefined } }
+
+function loadThirdPartyCatalog(root: string, manifest: Manifest): { catalog?: ThirdPartyCatalog; path?: string; source?: string; distro: ReturnType<typeof detectDistro> } {
+  const d = detectDistro()
+  const tp = (manifest as any).thirdparty as { catalogs?: Record<string, string> } | undefined
+  const rel = tp?.catalogs?.[d.key]
+  const candidates = [rel ? path.join(root, rel) : undefined, path.join(root, "thirdparty", `${d.key}.json`)].filter((p): p is string => !!p)
+  for (const p of candidates) {
+    const cat = readJsonSafe<ThirdPartyCatalog>(p)
+    if (cat && Array.isArray(cat.packages)) return { catalog: cat, path: p, source: p, distro: d }
+  }
+  const cached = path.join(dataHome(), "state", "thirdparty-catalog.json")
+  const cat = readJsonSafe<ThirdPartyCatalog>(cached)
+  if (cat && Array.isArray(cat.packages)) return { catalog: cat, path: cached, source: cached, distro: d }
+  return { distro: d }
+}
+
+function thirdPartyPkg(catalog: ThirdPartyCatalog | undefined, id: string): ThirdPartyPackage | undefined {
+  if (!catalog?.packages) return undefined
+  return catalog.packages.find((p) => p?.id === id)
+}
+
+function runThirdPartyDownloader(catalogPath: string, opts?: BootstrapOpts, root?: string) {
+  const dest = path.join(dataHome(), "downloads", "thirdparty")
+  mkdirSync(dest, { recursive: true })
+  const isWin = process.platform === "win32"
+  const name = isWin ? "download-thirdparty.cmd" : "download-thirdparty.sh"
+  const scripts = [
+    path.join(dataHome(), "scripts", name),
+    path.join(dataHome(), "scripts", "local", name),
+    ...(root ? [path.join(root, "scripts", name)] : []),
+  ]
+  const chosen = scripts.find((p) => existsSync(p))
+  if (!chosen) return { ok: false, detail: `downloader não encontrado: ${scripts[0]}` }
+  emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: "thirdparty", status: "installing", message: `baixando pacotes de terceiros (${path.basename(chosen)})` })
+  const r = isWin
+    ? spawnSync("cmd.exe", ["/c", chosen, catalogPath, dest], { stdio: "inherit" })
+    : spawnSync("bash", [chosen, catalogPath, dest], { stdio: "inherit" })
+  return { ok: r.status === 0, detail: r.status === 0 ? `downloads em ${dest}` : `downloader falhou (exit ${r.status})` }
+}
+
+async function installThirdPartyPackage(pkg: ThirdPartyPackage, state: State, opts?: BootstrapOpts) {
+  const id = pkg.id
+  if (pkg.kind === "file-list-manifest" && pkg.url) {
+    await installFileListPack(pkg.url, id, state, opts)
+    return
+  }
+  if (pkg.kind === "installer" && pkg.url) {
+    const target = path.join(dataHome(), "downloads", "thirdparty", id, path.basename(new URL(pkg.url).pathname || `${id}.bin`))
+    mkdirSync(path.dirname(target), { recursive: true })
+    if (!existsSync(target)) {
+      emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `baixando ${pkg.url}` })
+      const res = await fetch(pkg.url)
+      if (!res.ok) throw new Error(`download failed ${res.status} ${pkg.url}`)
+      writeFileSync(target, new Uint8Array(await res.arrayBuffer()))
+    }
+    if (pkg.sha256 && !pkg.sha256.startsWith("TODO")) {
+      const got = await sha256File(target)
+      if (got !== pkg.sha256.toLowerCase()) throw new Error(`sha256 mismatch for ${id}`)
+    }
+    if (process.platform === "win32") {
+      const args = pkg.install?.silent_args ?? ["/S"]
+      const r = runElevatedWindows(`Start-Process -FilePath '${target.replace(/'/g, "''")}' -ArgumentList @(${args.map((a) => `'${a.replace(/'/g, "''")}'`).join(',')}) -Verb RunAs -Wait`)
+      if (r.status !== 0) throw new Error(`installer failed for ${id}`)
+    }
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: target, version: state.version }
+    return
+  }
+  if ((pkg.kind === "archive" || pkg.kind === "zip-venv") && pkg.url) {
+    const url = pkg.url
+    const expected = pkg.sha256 && !pkg.sha256.startsWith("TODO") ? pkg.sha256 : undefined
+    const archive = pkg.archive ?? (url.endsWith(".zip") ? "zip" : url.endsWith(".tar.gz") || url.endsWith(".tgz") || url.endsWith(".tar.xz") ? "tar.gz" : "raw")
+    const target = pkg.target ? (path.isAbsolute(pkg.target) ? pkg.target : path.join(dataHome(), pkg.target)) : path.join(dataHome(), "components", id)
+    mkdirSync(target, { recursive: true })
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "makai-tp-"))
+    const name = `download.${archive === "tar.gz" && url.endsWith(".tar.xz") ? "tar.xz" : archive}`
+    const dl = path.join(tmp, name)
+    emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `baixando ${url}` })
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`download failed ${res.status} ${url}`)
+    writeFileSync(dl, new Uint8Array(await res.arrayBuffer()))
+    if (expected) {
+      const got = await sha256File(dl)
+      if (got !== expected.toLowerCase()) throw new Error(`sha256 mismatch for ${id}: ${got} != ${expected}`)
+    }
+    if (archive === "tar.gz" || name.endsWith(".tar.xz") || name.endsWith(".tgz")) {
+      mkdirSync(target, { recursive: true })
+      const flag = name.endsWith(".tar.xz") ? "-xJf" : "-xzf"
+      const r = spawnSync("tar", [flag, dl, "-C", target], { stdio: "ignore" })
+      if (r.status !== 0) throw new Error(`extract failed for ${id}`)
+    } else if (archive === "zip") {
+      mkdirSync(target, { recursive: true })
+      const cmd = process.platform === "win32"
+        ? ["powershell", "-NoProfile", "-Command", `Expand-Archive -Force -LiteralPath '${dl.replace(/'/g, "''")}' -DestinationPath '${target.replace(/'/g, "''")}'`]
+        : ["unzip", "-oq", dl, "-d", target]
+      const r = spawnSync(cmd[0], cmd.slice(1), { stdio: "ignore" })
+      if (r.status !== 0) throw new Error(`extract failed for ${id}`)
+    } else {
+      copyFileSync(dl, path.join(target, path.basename(new URL(url).pathname || id)))
+    }
+    try { rmSync(tmp, { recursive: true, force: true }) } catch {}
+    // promote bins if requested
+    const binSpec = pkg.bin ?? pkg.bins
+    const wanted: string[] = Array.isArray(binSpec) ? (binSpec as string[]) : binSpec ? [binSpec as string] : []
+    for (const b of wanted) {
+      const src = path.isAbsolute(b) ? b : path.join(target, b)
+      const found = existsSync(src) ? src : findFile(target, path.basename(b))
+      if (found) { const dst = path.join(dataHome(), "bin", path.basename(found)); copyFile(found, dst); try { if (process.platform !== "win32") chmodSync(dst, 0o755) } catch {} }
+    }
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: target, version: state.version }
+    return
+  }
+  if (pkg.kind === "script" && pkg.linux_script && process.platform !== "win32") {
+    const script = path.join(dataHome(), "scripts", pkg.linux_script.replace(/^scripts\//, ""))
+    if (!existsSync(script)) throw new Error(`script não encontrado: ${script}`)
+    const r = spawnSync("bash", [script], { stdio: "inherit", env: { ...process.env, MAKAICODE_DATA_DIR: dataHome() } })
+    if (r.status !== 0) throw new Error(`script falhou: ${pkg.linux_script}`)
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: pkg.linux_script, version: state.version }
+    return
+  }
+  if (pkg.kind === "uv-bootstrap") {
+    state.components[id] = { ok: true, at: new Date().toISOString(), detail: pkg.note ?? "managed by uv/setup", version: state.version, skipped: true }
+    return
+  }
+  throw new Error(`unsupported thirdparty package kind: ${pkg.kind ?? "?"}`)
+}
+
 
 async function sha256File(file: string) {
   const hasher = new Bun.CryptoHasher("sha256")
@@ -944,7 +1099,6 @@ function installAudioTools(root: string, id: string, state: State, opts?: Bootst
   try { writeFileSync(lock, String(process.pid)) } catch {}
   emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `instalando áudio em segundo plano (${missing.length} artefato(s) faltando)` })
   try {
-    const out = Bun.file(logFile).writer ? undefined : undefined
     const child = Bun.spawn(["bash", installer], {
       env: { ...process.env, MAKAICODE_DATA_DIR: data },
       detached: true,
@@ -973,10 +1127,39 @@ function installAudioTools(root: string, id: string, state: State, opts?: Bootst
   state.components[id] = { ok: true, at: new Date().toISOString(), detail: `instalação em segundo plano (${missing.length} artefato(s)); log: ${logFile}`, version: state.version, skipped: true }
 }
 
-async function installComponent(root: string, id: string, comp: ManifestComponent, state: State, opts?: BootstrapOpts) {
+let _thirdPartyCatalog: { catalog?: ThirdPartyCatalog; path?: string; source?: string; distro: ReturnType<typeof detectDistro> } | undefined
+function getThirdPartyCatalog(root: string, manifest: Manifest) {
+  if (!_thirdPartyCatalog) _thirdPartyCatalog = loadThirdPartyCatalog(root, manifest)
+  return _thirdPartyCatalog
+}
+
+function componentMatchesOs(comp: ManifestComponent) {
+  const os = (comp as any).os
+  if (!os) return true
+  const list = Array.isArray(os) ? os : [os]
+  const key = platformKey()
+  const osName = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux"
+  return list.some((v) => v === key || v === osName)
+}
+
+async function installComponent(root: string, id: string, comp: ManifestComponent, state: State, opts?: BootstrapOpts, manifest?: Manifest) {
+  if (!componentMatchesOs(comp)) {
+    state.components[id] = { ok: true, at: new Date().toISOString(), skipped: true, detail: `skipped (${platformKey()})`, version: state.version }
+    return
+  }
   if (comp.enabled === false) {
     state.components[id] = { ok: true, at: new Date().toISOString(), skipped: true, detail: "disabled", version: state.version }
     return
+  }
+  const tpId = (comp as any).thirdparty_id as string | undefined
+  if (manifest && tpId) {
+    const tp = getThirdPartyCatalog(root, manifest)
+    const pkg = thirdPartyPkg(tp.catalog, tpId)
+    if (pkg && (pkg.url || pkg.kind === "file-list-manifest" || pkg.kind === "script" || pkg.kind === "uv-bootstrap")) {
+      emit(opts, { type: "component", at: new Date().toISOString(), component: id, status: "installing", message: `third-party (${tp.distro.distro}/${tp.distro.key})${tp.source ? ` via ${path.basename(tp.source)}` : ""}` })
+      await installThirdPartyPackage(pkg, state, opts)
+      return
+    }
   }
   if (comp.url || comp.manifestUrl) { await installDownloadComponent(root, id, comp, state, opts); return }
   const kind = comp.kind ?? id
@@ -1135,6 +1318,7 @@ function verifyComponent(root: string, id: string, comp: ManifestComponent): { o
   const kind = comp.kind ?? id
   const dh = dataHome()
   try {
+    if (!componentMatchesOs(comp)) return { ok: true, detail: `skipped (${platformKey()})` }
     if (kind === "system-deps") {
       const checks = systemChecks(comp)
       const missing = checks.filter((b) => !which(b))
@@ -1238,7 +1422,7 @@ function prepareMcpPythonRuntime(opts?: BootstrapOpts, assetsRoot?: string) {
       const a = readFileSync(setup, "utf8")
       const b = existsSync(installed) ? readFileSync(installed, "utf8") : ""
       if (a !== b) {
-        writeFileAtomic(installed, a)
+        writeFileSync(installed, a)
         try { chmodSync(installed, 0o755) } catch {}
       }
     }
@@ -1306,6 +1490,19 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
     if (!root) return
     const manifest = readJson<Manifest>(path.join(root, "manifest.json"))
     if (!manifest) return
+
+    // Third-party packages (não MCP): detecta OS/distro, carrega catálogo JSON e dispara downloader.
+    try {
+      const tp = getThirdPartyCatalog(root, manifest)
+      emit(opts, { type: "component", at: new Date().toISOString(), phase: "scan", component: "thirdparty", status: "installing", message: `distro=${tp.distro.distro} (${tp.distro.key})${tp.path ? ` catalog=${path.basename(tp.path)}` : " catalog=none"}` })
+      if (tp.path) {
+        const dl = runThirdPartyDownloader(tp.path, opts, root)
+        emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: "thirdparty", status: dl.ok ? "ok" : "failed", message: dl.detail })
+      }
+    } catch (e) {
+      emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: "thirdparty", status: "failed", message: String(e instanceof Error ? e.message : e) })
+    }
+
     // Catálogo remoto opcional (dependências/packs extras, NÃO MCPs). Só usa se MAKAICODE_PACKS_MANIFEST_URL estiver definido.
     const catalogUrl = process.env.MAKAICODE_PACKS_MANIFEST_URL
     if (catalogUrl) {
@@ -1381,7 +1578,7 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
 
       emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: id, status: "installing", current: i, total: totalScan, percent: pct(), message: wasBroken ? "reparando" : "instalando" })
       try {
-        await installComponent(root, id, comp, state, opts)
+        await installComponent(root, id, comp, state, opts, manifest)
         // verify after install
         const vr = verifyComponent(root, id, comp)
         if (vr.ok) {

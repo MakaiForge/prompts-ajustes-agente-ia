@@ -251,6 +251,7 @@ const bootstrapBaseSig = signature([
   path.join(dir, "assets", "opencode-defaults"),
   path.join(dir, "assets", "scripts"),
   path.join(dir, "assets", "mcp-bin"),
+  path.join(dir, "assets", "thirdparty"),
   ...(skipMcps ? [] : [path.join(dir, "assets", "mcps")]),
 ])
 
@@ -338,6 +339,9 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
     await $`cp -a ${path.join(dir, "assets", "unrestricted")} ${path.join(stage, "unrestricted")}`
     if (existsSync(path.join(dir, "assets", "opencode-defaults"))) {
       await $`cp -a ${path.join(dir, "assets", "opencode-defaults")} ${path.join(stage, "opencode-defaults")}`
+    }
+    if (existsSync(path.join(dir, "assets", "thirdparty"))) {
+      await $`cp -a ${path.join(dir, "assets", "thirdparty")} ${path.join(stage, "thirdparty")}`
     }
     if (existsSync(path.join(dir, "assets", "scripts"))) {
       await $`cp -a ${path.join(dir, "assets", "scripts")} ${path.join(stage, "scripts")}`
