@@ -94,6 +94,7 @@ const Handlers = Runtime.handlers(Commands, {
   },
   "update-center": {
     "validate-manifest": () => import("./commands/handlers/update-center/validate-manifest"),
+    check: () => import("./commands/handlers/update-center/check"),
   },
   audio: {
     doctor: () => import("./commands/handlers/audio/doctor"),

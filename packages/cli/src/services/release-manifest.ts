@@ -66,3 +66,44 @@ export function validateReleaseManifestFile(file: string) {
   const raw = JSON.parse(readFileSync(file, "utf8")) as unknown
   return validateReleaseManifest(raw)
 }
+
+export function selectCompatibleArtifact(manifest: ReleaseManifest, os: ReleaseArtifact["os"], arch: ReleaseArtifact["arch"]) {
+  return manifest.artifacts.find((a) => a.os === os && a.arch === arch) ?? null
+}
+
+function parseVersion(v: string) {
+  const m = v.trim().replace(/^v/, "").match(/^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/)
+  if (!m) return null
+  return [Number(m[1]), Number(m[2]), Number(m[3])] as const
+}
+
+export function compareVersions(a: string, b: string) {
+  const pa = parseVersion(a)
+  const pb = parseVersion(b)
+  if (!pa || !pb) return null
+  for (let i = 0; i < 3; i++) {
+    if (pa[i] > pb[i]) return 1
+    if (pa[i] < pb[i]) return -1
+  }
+  return 0
+}
+
+export function checkUpdateFromManifest(input: {
+  manifest: ReleaseManifest
+  currentVersion: string
+  os: ReleaseArtifact["os"]
+  arch: ReleaseArtifact["arch"]
+}) {
+  const artifact = selectCompatibleArtifact(input.manifest, input.os, input.arch)
+  const cmp = compareVersions(input.manifest.version, input.currentVersion)
+  return {
+    ok: !!artifact && cmp !== null,
+    currentVersion: input.currentVersion,
+    manifestVersion: input.manifest.version,
+    channel: input.manifest.channel,
+    compatible: !!artifact,
+    artifact,
+    comparison: cmp,
+    updateAvailable: cmp === 1 && !!artifact,
+  }
+}

@@ -115,3 +115,9 @@
 - `services/release-manifest.ts`: validação básica de manifesto (schemaVersion/canal/arch/os/sha256/size).
 - `makai update-center validate-manifest <file>`: comando read-only.
 - Teste: exemplo válido => OK; objeto inválido => erros.
+
+## 2026-12-11 — UPD-002 check local (sem download)
+- `services/release-manifest.ts`: selectCompatibleArtifact/compareVersions/checkUpdateFromManifest.
+- `makai update-center check <file> --current --os --arch` (read-only).
+- Teste: exemplo dev => updateAvailable true, artifact compatível linux/x64.
+- Falta: fetch remoto, canais, assinatura, política MAKAI_UPDATE_URL.

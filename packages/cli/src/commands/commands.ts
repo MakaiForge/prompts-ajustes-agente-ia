@@ -163,6 +163,15 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             file: Argument.String("file").pipe(Argument.withDescription("Path to manifest JSON")),
           },
         }),
+        Spec.make("check", {
+          description: "Check local manifest against current version/os/arch (read-only; no download)",
+          params: {
+            file: Argument.String("file").pipe(Argument.withDescription("Path to manifest JSON")),
+            current: Flag.String("current").pipe(Flag.withDescription("Current version (default: OPENCODE_VERSION)"), Flag.optional),
+            os: Flag.Literals("os", ["linux", "windows", "macos"] as const).pipe(Flag.withDescription("Target OS"), Flag.optional),
+            arch: Flag.Literals("arch", ["x64", "arm64"] as const).pipe(Flag.withDescription("Target arch"), Flag.optional),
+          },
+        }),
       ],
     }),
     Spec.make("opencode2api", {
