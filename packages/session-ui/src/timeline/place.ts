@@ -159,7 +159,10 @@ function placeFact(fact: Placeable, detail: TimelineDetail, timeline: TimelineKi
   if (timeline === "current") {
     // The current timeline reads a call's own name, so v1 commands and patches keep their old rows.
     const failed = fact.status === "error" || (fact.failed && fact.tool !== "bash")
-    const shows = failed || (fact.tool !== "todowrite" && (fact.tool === "question" ? settled : setting !== "hidden"))
+    // A failed `todowrite` is not worth surfacing: the tool is optional and a persisted
+    // "No tool named todowrite" would otherwise reappear every time the chat is reopened.
+    const shows =
+      fact.tool === "todowrite" ? false : failed || (fact.tool === "question" ? settled : setting !== "hidden")
 
     const group: PlaceGroup =
       fact.tool === "question" && !failed

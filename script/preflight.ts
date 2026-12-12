@@ -45,6 +45,18 @@ for (const rel of ["packages/cli/assets/opencode-defaults/skills", "packages/cli
   if (!exists(rel)) problems.push("diretorio de entrega ausente: " + rel)
 }
 
+// 2b) Config default: `todowrite` precisa estar habilitado (experimental.todo). Sem ele o agente
+//     chama uma tool inexistente e a sessao exibe "Todo update failed" (ver docs/BUGS-TODOWRITE-2026-12-12.md).
+{
+  const cfg = read("packages/cli/assets/opencode-defaults/opencode.jsonc")
+  const block = cfg.match(/"experimental"\s*:\s*\{([\s\S]*?)\}/)?.[1] ?? ""
+  if (!/"todo"\s*:\s*true/.test(block))
+    problems.push(
+      "opencode-defaults sem experimental.todo=true: todowrite fica indisponivel e o chat mostra 'Todo update failed'",
+    )
+  else notes.push("default config: experimental.todo=true")
+}
+
 // 3) Tools nativas: todo arquivo *.ts (sem test) em tool/plugin tem Plugin registrado em internal.ts.
 const toolsDir = "packages/core/src/tool/plugin"
 const internal = read("packages/core/src/plugin/internal.ts")

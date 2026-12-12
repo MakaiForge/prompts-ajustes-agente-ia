@@ -65,6 +65,15 @@ describe("place", () => {
     expect(place([call({})], detail, { timeline: "current" })[0]!.placement).toBe("hidden")
   })
 
+  test("a failed todowrite stays hidden so a stale tool error does not resurface on reopen", () => {
+    const failed = call({ name: "todowrite", tool: "todowrite", status: "error", failed: true })
+
+    expect(place([failed], custom({ tools: { placement: "hidden" } }), { timeline: "current" })[0]!.placement).toBe(
+      "hidden",
+    )
+    expect(place([failed], preset("everything"), { timeline: "current" })[0]!.placement).toBe("hidden")
+  })
+
   test("a call stopped before it was written hides in the New timeline", () => {
     const stopped = call({ status: "error", stopped: true, called: false })
 
