@@ -9,7 +9,7 @@ Repo público de prompts/agents/knowledge/docs para o MakaiCode (histórico + at
 - `skills/` — skills/prompts especializados.
 - `knowledge/` — base de conhecimento (selector + INDEX + domínios).
 - `prompts/` — prompts e tarefas de auditoria/ajuste.
-- `docs/` — notas, fluxo de atualização, releases.
+- `docs/` — notas, fluxo de atualização, releases e correções documentadas (ex.: `docs/BUGS-TODOWRITE-2026-12-12.md`, patches em `docs/fixes/`).
 - `manifests/` — manifestos de update (SHA256/size/origem).
 - `scripts/` — validação de manifesto.
 - `mcp-index.json`, `CONFIG-MAP.md` — índices/config-map (referência).
