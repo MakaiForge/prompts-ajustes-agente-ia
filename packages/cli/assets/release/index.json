@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "kind": "makai-release-index",
+  "name": "Makai distribution releases",
+  "repository": "https://github.com/MakaiForge/prompts-ajustes-agente-ia",
+  "releaseBase": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases",
+  "channel": "stable",
+  "version": "0.0.1",
+  "notes": "Índice de releases do Makai. Ubuntu x64 0.0.1 bootstrap publicado/preparado; demais alvos permanecem templates até validação por plataforma.",
+  "packages": [
+    {
+      "id": "makai-arch-x64",
+      "name": "Makai for Arch Linux x64",
+      "os": "linux",
+      "arch": "x64",
+      "distro": "arch",
+      "compatibleDistros": [
+        "arch",
+        "cachyos",
+        "garuda",
+        "endeavouros",
+        "manjaro"
+      ],
+      "version": "0.0.0-unpublished",
+      "url": "RELEASE_URL_REQUIRED",
+      "sha256": "RELEASE_SHA256_REQUIRED",
+      "signature": "RELEASE_SIGNATURE_REQUIRED",
+      "size": null,
+      "status": "template",
+      "manifest": "targets/arch-x64.json",
+      "packageName": "makai-arch-x64.zip",
+      "notes": "Template — aguardando artefato real, validação e publicação por plataforma."
+    },
+    {
+      "id": "makai-ubuntu-x64",
+      "name": "Makai for Ubuntu x64",
+      "os": "linux",
+      "arch": "x64",
+      "distro": "ubuntu",
+      "compatibleDistros": [
+        "ubuntu",
+        "linuxmint",
+        "pop",
+        "elementary",
+        "zorin"
+      ],
+      "version": "0.0.1",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/bootstrap-v0.0.1-ubuntu-x64/makai-bootstrap-ubuntu-x64-0.0.1.zip",
+      "sha256": "f5866d362ea448c3539dfef6bede238a30e42d45d4c66a3e292319bbd0493b28",
+      "signature": "RELEASE_SIGNATURE_REQUIRED",
+      "size": 32428,
+      "status": "ready-local",
+      "manifest": "targets/ubuntu-x64.json",
+      "packageName": "makai-bootstrap-ubuntu-x64-0.0.1.zip",
+      "releaseTag": "bootstrap-v0.0.1-ubuntu-x64",
+      "channel": "stable",
+      "notes": "Bootstrap leve (Categoria A) Ubuntu x64 v0.0.1. Empacotado e validado localmente (estrutura, hashes SHA-256, verify-package, bootstrap-verify). Publicação pendente de remote/credencial confirmada."
+    },
+    {
+      "id": "makai-debian-x64",
+      "name": "Makai for Debian x64",
+      "os": "linux",
+      "arch": "x64",
+      "distro": "debian",
+      "compatibleDistros": [
+        "debian"
+      ],
+      "version": "0.0.0-unpublished",
+      "url": "RELEASE_URL_REQUIRED",
+      "sha256": "RELEASE_SHA256_REQUIRED",
+      "signature": "RELEASE_SIGNATURE_REQUIRED",
+      "size": null,
+      "status": "template",
+      "manifest": "targets/debian-x64.json",
+      "packageName": "makai-debian-x64.zip",
+      "notes": "Template — aguardando artefato real, validação e publicação por plataforma."
+    },
+    {
+      "id": "makai-fedora-x64",
+      "name": "Makai for Fedora x64",
+      "os": "linux",
+      "arch": "x64",
+      "distro": "fedora",
+      "compatibleDistros": [
+        "fedora",
+        "nobara",
+        "rhel"
+      ],
+      "version": "0.0.0-unpublished",
+      "url": "RELEASE_URL_REQUIRED",
+      "sha256": "RELEASE_SHA256_REQUIRED",
+      "signature": "RELEASE_SIGNATURE_REQUIRED",
+      "size": null,
+      "status": "template",
+      "manifest": "targets/fedora-x64.json",
+      "packageName": "makai-fedora-x64.zip",
+      "notes": "Template — aguardando artefato real, validação e publicação por plataforma."
+    },
+    {
+      "id": "makai-opensuse-x64",
+      "name": "Makai for openSUSE x64",
+      "os": "linux",
+      "arch": "x64",
+      "distro": "opensuse",
+      "compatibleDistros": [
+        "opensuse",
+        "opensuse-leap",
+        "opensuse-tumbleweed",
+        "suse",
+        "sles"
+      ],
+      "version": "0.0.0-unpublished",
+      "url": "RELEASE_URL_REQUIRED",
+      "sha256": "RELEASE_SHA256_REQUIRED",
+      "signature": "RELEASE_SIGNATURE_REQUIRED",
+      "size": null,
+      "status": "template",
+      "manifest": "targets/opensuse-x64.json",
+      "packageName": "makai-opensuse-x64.zip",
+      "notes": "Template — aguardando artefato real, validação e publicação por plataforma."
+    },
+    {
+      "id": "makai-windows-x64",
+      "name": "Makai for Windows x64",
+      "os": "windows",
+      "arch": "x64",
+      "distro": "windows",
+      "compatibleDistros": [
+        "windows"
+      ],
+      "version": "0.0.1",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/bootstrap-v0.0.1-windows-x64/makai-bootstrap-windows-x64-0.0.1.zip",
+      "sha256": "3aedebf5c34e84c8b4c38e5e18f5ea8396f5416f4f3569e122a7c6bcbd3af03c",
+      "signature": "RELEASE_SIGNATURE_REQUIRED",
+      "size": 30182,
+      "status": "ready-local",
+      "manifest": "targets/windows-x64.json",
+      "packageName": "makai-bootstrap-windows-x64-0.0.1.zip",
+      "notes": "Bootstrap leve (Categoria A) Windows x64. Empacotado/validado localmente (conteúdo + hashes). Instalação PowerShell requer validação em Windows real.",
+      "releaseTag": "bootstrap-v0.0.1-windows-x64"
+    }
+  ]
+}

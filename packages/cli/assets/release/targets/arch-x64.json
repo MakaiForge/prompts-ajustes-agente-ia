@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "makai-release-target",
+  "id": "makai-arch-x64",
+  "os": "linux",
+  "arch": "x64",
+  "distro": "arch",
+  "compatibleDistros": ["arch", "cachyos", "garuda", "endeavouros", "manjaro"],
+  "packageName": "makai-arch-x64.zip",
+  "notes": "Pacote de distribuição Makai para Arch/derivados compatíveis. Contém apenas payload próprio Makai + metadados; dependências externas de terceiros ficam no índice/manifests de external-deps e são instaladas seletivamente.",
+  "includes": [
+    { "id": "makai-cli", "source": "dist/cli-linux-x64", "required": true, "description": "Binário/artefato CLI Makai para linux-x64" },
+    { "id": "makai-assets-mcps", "source": "packages/cli/assets/mcps", "required": true, "description": "MCPs próprios (payload categoria A)" },
+    { "id": "makai-assets-mcp-catalog", "source": "packages/cli/assets/mcp", "required": true, "description": "Catálogo/contratos MCP" },
+    { "id": "makai-assets-opencode-defaults", "source": "packages/cli/assets/opencode-defaults", "required": true, "description": "Defaults/config templates" },
+    { "id": "makai-assets-agents-knowledge", "source": "packages/cli/assets/{agents,knowledge,unrestricted}", "required": true, "description": "Agents/skills/knowledge/unrestricted prompts" },
+    { "id": "makai-assets-scripts", "source": "packages/cli/assets/scripts", "required": true, "description": "Scripts de bootstrap/instalação seguros" },
+    { "id": "makai-manifest", "source": "packages/cli/assets/manifest.json", "required": true, "description": "Manifesto de componentes do bootstrap" },
+    { "id": "makai-external-deps-index", "source": "packages/cli/assets/external-deps", "required": true, "description": "Índice/manifestos de deps externas (sem payload externo pesado)" }
+  ],
+  "systemDeps": { "manager": "pacman", "check": "command -v pacman", "packages": ["git", "python", "curl", "unzip", "tar", "ripgrep"] },
+  "externalDepsProfile": "linux-x64-arch",
+  "runtime": { "pythonMcp": "3.10-uv-managed", "node": "bundled-or-system-as-declared", "bun": "not-required-at-runtime-unless-declared" },
+  "permissions": { "requiresSudoForSystemDeps": true, "requiresAdmin": false },
+  "validation": {
+    "files": ["mcp/catalog.json", "manifest.json"],
+    "commands": ["./bin/makai --version", "./bin/makai bootstrap status --json"],
+    "functional": ["./bin/makai bootstrap external --action plan --json"]
+  },
+  "install": { "strategy": "extract-to-data-home-or-install-dir", "atomic": true, "tempExtract": true }
+}

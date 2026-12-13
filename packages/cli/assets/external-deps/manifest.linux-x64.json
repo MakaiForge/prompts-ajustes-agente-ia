@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "kind": "makai-external-deps-manifest",
+  "platform": "linux-x64",
+  "version": "0.0.1",
+  "notes": "Dependências externas Ubuntu/Linux x64 (Categoria B). URLs de terceiros são origens oficiais publicadas com SHA-256 verificado. whisper-cli é fornecido no pacote local de deps (compilado em Debian 12 glibc) ou compilado via install-audio-tools.sh.",
+  "dependencies": [
+    {
+      "id": "uv",
+      "name": "uv (Astral)",
+      "vendor": "astral-sh/uv",
+      "version": "0.13.14",
+      "category": "runtime",
+      "platforms": [
+        "linux-x64"
+      ],
+      "required": false,
+      "usedBy": [
+        "python-mcp-runtime-linux",
+        "makai-mcp-python-setup"
+      ],
+      "license": "MIT OR Apache-2.0",
+      "sourceUrl": "https://github.com/astral-sh/uv/releases/tag/0.13.14",
+      "artifacts": [
+        {
+          "id": "uv-linux-x64",
+          "url": "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-unknown-linux-gnu.tar.gz",
+          "sha256": "7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595",
+          "size": 17687260,
+          "format": "tar.gz"
+        }
+      ],
+      "install": {
+        "strategy": "extract",
+        "target": "bootstrap/bin/uv",
+        "bins": [
+          "uv",
+          "uvx"
+        ]
+      },
+      "verify": {
+        "type": "command",
+        "values": [
+          "uv --version"
+        ]
+      }
+    },
+    {
+      "id": "python310-runtime",
+      "name": "CPython 3.10 managed runtime (python-build-standalone via uv)",
+      "vendor": "astral-sh/python-build-standalone",
+      "version": "3.10.22",
+      "category": "python",
+      "platforms": [
+        "linux-x64"
+      ],
+      "required": false,
+      "usedBy": [
+        "mcp:gdb",
+        "mcp:linux",
+        "mcp:ghidra"
+      ],
+      "license": "PSF-2.0 / MIT",
+      "sourceUrl": "https://github.com/astral-sh/python-build-standalone",
+      "artifacts": [
+        {
+          "id": "cpython-3.10.22-linux-x64",
+          "url": "artifacts/cpython-3.10.22-linux-x86_64-gnu.tar.gz",
+          "sha256": "728e30fe09dd7eda37fbf6084e7b7fe2ec6003743fdab3a4ba44cabc1783f16e",
+          "size": 30033939,
+          "format": "tar.gz"
+        }
+      ],
+      "install": {
+        "strategy": "extract",
+        "target": "python/runtimes"
+      },
+      "verify": {
+        "type": "file",
+        "values": [
+          "python/runtimes/cpython-3.10.22-linux-x86_64-gnu/bin/python3.10"
+        ]
+      },
+      "notes": "Runtime python-build-standalone CPython 3.10.22 empacotado a partir de instalação uv gerenciada. Preferir usar este tarball no offline; alternativa: uv python install 3.10."
+    },
+    {
+      "id": "python-mcp-venv",
+      "name": "Makai MCP Python venv (gdb/linux/ghidra)",
+      "vendor": "makai",
+      "version": "0.0.1",
+      "category": "python",
+      "platforms": [
+        "linux-x64"
+      ],
+      "required": false,
+      "dependsOn": [
+        "uv",
+        "python310-runtime"
+      ],
+      "usedBy": [
+        "mcp:gdb",
+        "mcp:linux",
+        "mcp:ghidra"
+      ],
+      "license": "mixed",
+      "sourceUrl": "local:scripts/mcp-python-setup.sh",
+      "artifacts": [],
+      "install": {
+        "strategy": "script",
+        "target": "mcps/mcp-python/venv"
+      },
+      "verify": {
+        "type": "file",
+        "values": [
+          "mcps/mcp-python/venv/bin/python"
+        ]
+      },
+      "pythonPackages": [
+        {
+          "name": "gdb-mcp",
+          "source": "local:mcps/mcp-python/gdb-src",
+          "version": "0.4.0",
+          "evidence": "packages/cli/assets/mcps/mcp-python/gdb-src/pyproject.toml"
+        },
+        {
+          "name": "linux-mcp-server",
+          "source": "pypi",
+          "version": "resolved-by-uv",
+          "evidence": "packages/cli/assets/scripts/mcp-python-setup.sh"
+        },
+        {
+          "name": "ghidra-mcp",
+          "source": "local:mcps/mcp-python/ghidra-src",
+          "version": "2.0.0",
+          "evidence": "packages/cli/assets/mcps/mcp-python/ghidra-src/pyproject.toml"
+        }
+      ]
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg static (BtbN GPL)",
+      "vendor": "BtbN/FFmpeg-Builds",
+      "version": "autobuild-2026-12-07-13-42",
+      "category": "audio",
+      "platforms": [
+        "linux-x64"
+      ],
+      "required": false,
+      "usedBy": [
+        "audio-tools",
+        "makai-storage",
+        "transcription"
+      ],
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/BtbN/FFmpeg-Builds/releases/tag/autobuild-2026-12-07-13-42",
+      "artifacts": [
+        {
+          "id": "ffmpeg-linux-x64",
+          "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-07-13-42/ffmpeg-N-129635-g8f9c584491-linux64-gpl.tar.xz",
+          "sha256": "6cdb03e6e4d88783bba5d66662d7924afa770dc19310de79889a61f90f98bc63",
+          "size": 64904608,
+          "format": "tar.xz"
+        }
+      ],
+      "install": {
+        "strategy": "extract",
+        "target": "components/ffmpeg",
+        "bins": [
+          "ffmpeg",
+          "ffplay",
+          "ffprobe"
+        ]
+      },
+      "verify": {
+        "type": "command",
+        "values": [
+          "ffmpeg -version"
+        ]
+      }
+    },
+    {
+      "id": "audio-piper-wheel",
+      "name": "Piper TTS Python wheel",
+      "vendor": "OHF-Voice/piper1-gpl",
+      "version": "1.8.0",
+      "category": "audio",
+      "platforms": [
+        "linux-x64"
+      ],
+      "required": false,
+      "usedBy": [
+        "tts",
+        "audio-tools"
+      ],
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/OHF-Voice/piper1-gpl/releases/tag/v1.8.0",
+      "artifacts": [
+        {
+          "id": "piper-wheel-linux-x64",
+          "url": "https://github.com/OHF-Voice/piper1-gpl/releases/download/v1.8.0/piper_tts-1.8.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl",
+          "sha256": "25b4d3f31ff70c8fa7151908e00aaa5650cbdf16bca8fcf21299f3941b89a7d3",
+          "size": 34131442,
+          "format": "raw"
+        }
+      ],
+      "install": {
+        "strategy": "script",
+        "target": "tts/piper-venv"
+      },
+      "verify": {
+        "type": "file",
+        "values": [
+          "tts/piper-venv/bin/piper"
+        ]
+      }
+    },
+    {
+      "id": "audio-piper-voice-pt-br",
+      "name": "Piper voice pt_BR-faber-medium",
+      "vendor": "rhasspy/piper-voices",
+      "version": "pt_BR-faber-medium",
+      "category": "model",
+      "platforms": [
+        "linux-x64"
+      ],
+      "required": false,
+      "usedBy": [
+        "tts",
+        "audio-tools"
+      ],
+      "license": "MIT (see model card)",
+      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/faber/medium",
+      "artifacts": [
+        {
+          "id": "piper-voice-pt-br-onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
+          "sha256": "75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc",
+          "size": 63221984,
+          "format": "raw"
+        },
+        {
+          "id": "piper-voice-pt-br-json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json",
+          "sha256": "6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261",
+          "size": 6257,
+          "format": "raw"
+        }
+      ],
+      "install": {
+        "strategy": "copy",
+        "target": "tts"
+      },
+      "verify": {
+        "type": "file",
+        "values": [
+          "tts/pt_BR-faber-medium.onnx",
+          "tts/pt_BR-faber-medium.onnx.json"
+        ]
+      }
+    },
+    {
+      "id": "audio-whisper-model-small",
+      "name": "whisper.cpp model ggml-small",
+      "vendor": "ggerganov/whisper.cpp",
+      "version": "ggml-small",
+      "category": "model",
+      "platforms": [
+        "linux-x64"
+      ],
+      "required": false,
+      "usedBy": [
+        "stt",
+        "audio-tools",
+        "transcription"
+      ],
+      "license": "MIT",
+      "sourceUrl": "https://huggingface.co/ggerganov/whisper.cpp/tree/main",
+      "artifacts": [
+        {
+          "id": "ggml-small",
+          "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin",
+          "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+          "size": 487601967,
+          "format": "raw"
+        }
+      ],
+      "install": {
+        "strategy": "copy",
+        "target": "stt"
+      },
+      "verify": {
+        "type": "file",
+        "values": [
+          "stt/ggml-small.bin"
+        ]
+      }
+    },
+    {
+      "id": "audio-whisper-cli",
+      "name": "whisper.cpp whisper-cli (Linux x64, built on Debian 12 glibc)",
+      "vendor": "ggml-org/whisper.cpp (built by Makai)",
+      "version": "source-main-2026-12-13-nomp",
+      "category": "audio",
+      "platforms": [
+        "linux-x64"
+      ],
+      "required": false,
+      "usedBy": [
+        "stt",
+        "audio-tools",
+        "transcription"
+      ],
+      "license": "MIT",
+      "sourceUrl": "https://github.com/ggml-org/whisper.cpp",
+      "artifacts": [],
+      "install": {
+        "strategy": "script",
+        "target": "stt",
+        "notes": "Compilado via install-audio-tools.sh (cmake/gcc) ou fornecido pelo pacote local de external-deps Ubuntu x64."
+      },
+      "verify": {
+        "type": "file",
+        "values": [
+          "stt/whisper-cli"
+        ]
+      },
+      "localArtifact": {
+        "file": "artifacts/whisper-cli",
+        "sha256": "bbbab52f3f07a7d58d8e5a1f8a93f9426b4934009e025f16a30916f10241920f",
+        "size": 3330240,
+        "builtOn": "debian:12 (glibc, no-openmp)",
+        "builtAt": "2026-12-13"
+      },
+      "notes": "Binário compilado em container Debian 12 (glibc) neste ciclo, sem OpenMP (sem dependência libgomp) para portabilidade Ubuntu/Debian limpa. SHA-256 real calculado. URL local no pacote; publicar asset antes de usar URL remota."
+    }
+  ]
+}

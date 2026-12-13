@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "kind": "makai-external-package-target",
+  "id": "external-windows-x64",
+  "os": "windows",
+  "arch": "x64",
+  "distro": "windows",
+  "compatibleDistros": [
+    "windows"
+  ],
+  "packageName": "makai-external-deps-windows-x64-0.0.1.zip",
+  "version": "0.0.1",
+  "artifact": {
+    "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/external-deps-v0.0.1-windows-x64/makai-external-deps-windows-x64-0.0.1.zip",
+    "sha256": "95bb4b7307ec2e9123dc1373894e5f239699698bfedd95a8701ac75771654ccc",
+    "size": 765838393,
+    "status": "built-not-runtime-validated"
+  },
+  "install": {
+    "command": "powershell -ExecutionPolicy Bypass -File scripts/install.ps1",
+    "verify": "powershell -ExecutionPolicy Bypass -File scripts/verify.ps1"
+  },
+  "systemDeps": {
+    "manager": "winget/choco/manual",
+    "check": "where powershell",
+    "packages": [],
+    "optionalPackages": [
+      "VLC (playback opcional)"
+    ],
+    "notes": "Windows: sem apt/pacman. Extração usa Expand-Archive nativo. uv instala CPython 3.10 gerenciado no destino (pode requerer rede no primeiro bootstrap)."
+  },
+  "includes": [
+    {
+      "id": "uv",
+      "source": "upstream-artifact",
+      "required": false
+    },
+    {
+      "id": "python-embed-310",
+      "source": "upstream-artifact",
+      "required": false
+    },
+    {
+      "id": "ffmpeg",
+      "source": "upstream-artifact",
+      "required": false
+    },
+    {
+      "id": "audio-piper",
+      "source": "upstream-artifact",
+      "required": false
+    },
+    {
+      "id": "audio-whisper",
+      "source": "upstream-artifact",
+      "required": false
+    },
+    {
+      "id": "python-mcp-runtime-windows",
+      "source": "managed-uv-runtime",
+      "required": false
+    }
+  ],
+  "notes": "Artefatos oficiais com hash verificado. Scripts PowerShell reais incluídos. Validação de execução Windows nativa pendente (ambiente de montagem Linux)."
+}

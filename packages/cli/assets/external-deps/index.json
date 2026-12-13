@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "kind": "makai-external-deps-index",
+  "name": "Makai external dependencies",
+  "repository": "https://github.com/MakaiForge/prompts-ajustes-agente-ia",
+  "releaseBase": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases",
+  "channel": "stable",
+  "version": "0.0.1",
+  "notes": "Pacotes externos por distro/OS. Ubuntu x64 validado em container Ubuntu 24.04 limpo. Demais linux-x64 montados com mesmos artefatos glibc verificados (validação nativa por distro pendente). Windows x64 montado com artefatos oficiais verificados por hash (validação nativa Windows pendente).",
+  "packages": [
+    {
+      "id": "external-ubuntu-x64",
+      "platform": "linux-x64",
+      "os": "linux",
+      "arch": "x64",
+      "distro": "ubuntu",
+      "compatibleDistros": [
+        "ubuntu",
+        "linuxmint",
+        "pop",
+        "elementary",
+        "zorin"
+      ],
+      "version": "0.0.1",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/external-deps-v0.0.1-ubuntu-x64/makai-external-deps-ubuntu-x64-0.0.1.zip",
+      "sha256": "96fa48baebdc760a9db03140dde8535ef3e170ddb87102d269bad0b925b2c2fe",
+      "size": 652282669,
+      "status": "ready-local-validated",
+      "manifest": "manifest.linux-x64.json",
+      "components": [
+        "ffmpeg",
+        "audio-piper",
+        "audio-whisper",
+        "python-mcp-runtime-linux",
+        "uv"
+      ],
+      "notes": "Validado em Ubuntu 24.04 docker (install+verify+piper smoke)."
+    },
+    {
+      "id": "external-debian-x64",
+      "platform": "linux-x64",
+      "os": "linux",
+      "arch": "x64",
+      "distro": "debian",
+      "compatibleDistros": [
+        "debian"
+      ],
+      "version": "0.0.1",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/external-deps-v0.0.1-debian-x64/makai-external-deps-debian-x64-0.0.1.zip",
+      "sha256": "c8bcb23748b0e0b9d70188fa404c341b2b06fb1176d5e31a5add1b68c1014e9c",
+      "size": 652282682,
+      "status": "built-not-runtime-validated",
+      "manifest": "manifest.linux-x64.json",
+      "components": [
+        "ffmpeg",
+        "audio-piper",
+        "audio-whisper",
+        "python-mcp-runtime-linux",
+        "uv"
+      ],
+      "notes": "Artefatos linux-x64 glibc verificados; validação nativa da distro pendente."
+    },
+    {
+      "id": "external-arch-x64",
+      "platform": "linux-x64",
+      "os": "linux",
+      "arch": "x64",
+      "distro": "arch",
+      "compatibleDistros": [
+        "arch",
+        "cachyos",
+        "garuda",
+        "endeavouros",
+        "manjaro"
+      ],
+      "version": "0.0.1",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/external-deps-v0.0.1-arch-x64/makai-external-deps-arch-x64-0.0.1.zip",
+      "sha256": "f885721815d3f48958740bc709e68a2247eb33f5105f7b097f2d2d6a85f51330",
+      "size": 652282665,
+      "status": "built-not-runtime-validated",
+      "manifest": "manifest.linux-x64.json",
+      "components": [
+        "ffmpeg",
+        "audio-piper",
+        "audio-whisper",
+        "python-mcp-runtime-linux",
+        "uv"
+      ],
+      "notes": "Artefatos linux-x64 glibc verificados; validação nativa da distro pendente."
+    },
+    {
+      "id": "external-fedora-x64",
+      "platform": "linux-x64",
+      "os": "linux",
+      "arch": "x64",
+      "distro": "fedora",
+      "compatibleDistros": [
+        "fedora",
+        "nobara",
+        "rhel"
+      ],
+      "version": "0.0.1",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/external-deps-v0.0.1-fedora-x64/makai-external-deps-fedora-x64-0.0.1.zip",
+      "sha256": "bf5246100446feadf7648115805b4d0468dbfe9ebeb6163012bd6b7a91fb79ab",
+      "size": 652282689,
+      "status": "built-not-runtime-validated",
+      "manifest": "manifest.linux-x64.json",
+      "components": [
+        "ffmpeg",
+        "audio-piper",
+        "audio-whisper",
+        "python-mcp-runtime-linux",
+        "uv"
+      ],
+      "notes": "Artefatos linux-x64 glibc verificados; validação nativa da distro pendente."
+    },
+    {
+      "id": "external-opensuse-x64",
+      "platform": "linux-x64",
+      "os": "linux",
+      "arch": "x64",
+      "distro": "opensuse",
+      "compatibleDistros": [
+        "opensuse",
+        "opensuse-leap",
+        "opensuse-tumbleweed",
+        "suse",
+        "sles"
+      ],
+      "version": "0.0.1",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/external-deps-v0.0.1-opensuse-x64/makai-external-deps-opensuse-x64-0.0.1.zip",
+      "sha256": "c76e94a8e148f42b0d8b7eba03e868253f71442b91f5793fb587c20facd26a62",
+      "size": 652282690,
+      "status": "built-not-runtime-validated",
+      "manifest": "manifest.linux-x64.json",
+      "components": [
+        "ffmpeg",
+        "audio-piper",
+        "audio-whisper",
+        "python-mcp-runtime-linux",
+        "uv"
+      ],
+      "notes": "Artefatos linux-x64 glibc verificados; validação nativa da distro pendente."
+    },
+    {
+      "id": "external-windows-x64",
+      "platform": "windows-x64",
+      "os": "windows",
+      "arch": "x64",
+      "distro": "windows",
+      "compatibleDistros": [
+        "windows"
+      ],
+      "version": "0.0.1",
+      "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/external-deps-v0.0.1-windows-x64/makai-external-deps-windows-x64-0.0.1.zip",
+      "sha256": "95bb4b7307ec2e9123dc1373894e5f239699698bfedd95a8701ac75771654ccc",
+      "size": 765838393,
+      "status": "built-not-runtime-validated",
+      "manifest": "manifest.windows-x64.json",
+      "components": [
+        "uv",
+        "python-embed-310",
+        "python-mcp-runtime-windows",
+        "ffmpeg",
+        "audio-piper",
+        "audio-whisper"
+      ],
+      "notes": "Artefatos oficiais verificados por hash/download real. Instalação/execução Windows nativa não validada neste ambiente Linux (scripts PowerShell incluídos)."
+    }
+  ]
+}

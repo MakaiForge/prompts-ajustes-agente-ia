@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "kind": "makai-release-target",
+  "id": "makai-ubuntu-x64",
+  "os": "linux",
+  "arch": "x64",
+  "distro": "ubuntu",
+  "compatibleDistros": [
+    "ubuntu",
+    "linuxmint",
+    "pop",
+    "elementary",
+    "zorin"
+  ],
+  "packageName": "makai-bootstrap-ubuntu-x64-0.0.1.zip",
+  "notes": "Bootstrap leve Makai para Ubuntu/derivados compatíveis x64 (v0.0.1). Contém apenas payload próprio (Categoria A) + manifests/scripts para descobrir/baixar/verificar/instalar deps externas (Categoria B). Não inclui payloads externos pesados.",
+  "includes": [
+    {
+      "id": "makai-cli",
+      "source": "dist/cli-linux-x64",
+      "required": true,
+      "description": "Binário/artefato CLI Makai para linux-x64"
+    },
+    {
+      "id": "makai-assets-mcps",
+      "source": "packages/cli/assets/mcps",
+      "required": true,
+      "description": "MCPs próprios (payload categoria A)"
+    },
+    {
+      "id": "makai-assets-mcp-catalog",
+      "source": "packages/cli/assets/mcp",
+      "required": true,
+      "description": "Catálogo/contratos MCP"
+    },
+    {
+      "id": "makai-assets-opencode-defaults",
+      "source": "packages/cli/assets/opencode-defaults",
+      "required": true,
+      "description": "Defaults/config templates"
+    },
+    {
+      "id": "makai-assets-agents-knowledge",
+      "source": "packages/cli/assets/{agents,knowledge,unrestricted}",
+      "required": true,
+      "description": "Agents/skills/knowledge/unrestricted prompts"
+    },
+    {
+      "id": "makai-assets-scripts",
+      "source": "packages/cli/assets/scripts",
+      "required": true,
+      "description": "Scripts de bootstrap/instalação seguros"
+    },
+    {
+      "id": "makai-manifest",
+      "source": "packages/cli/assets/manifest.json",
+      "required": true,
+      "description": "Manifesto de componentes do bootstrap"
+    },
+    {
+      "id": "makai-external-deps-index",
+      "source": "packages/cli/assets/external-deps",
+      "required": true,
+      "description": "Índice/manifestos de deps externas (sem payload externo pesado)"
+    }
+  ],
+  "systemDeps": {
+    "manager": "apt",
+    "check": "command -v apt-get",
+    "packages": [
+      "git",
+      "python3",
+      "curl",
+      "unzip",
+      "tar",
+      "ripgrep"
+    ]
+  },
+  "externalDepsProfile": "linux-x64-ubuntu",
+  "runtime": {
+    "pythonMcp": "3.10-uv-managed",
+    "node": "bundled-or-system-as-declared",
+    "bun": "not-required-at-runtime-unless-declared"
+  },
+  "permissions": {
+    "requiresSudoForSystemDeps": true,
+    "requiresAdmin": false
+  },
+  "validation": {
+    "files": [
+      "mcp/catalog.json",
+      "manifest.json"
+    ],
+    "commands": [
+      "./bin/makai --version",
+      "./bin/makai bootstrap status --json"
+    ],
+    "functional": [
+      "./bin/makai bootstrap external --action plan --json"
+    ]
+  },
+  "install": {
+    "strategy": "extract-to-data-home-or-install-dir",
+    "atomic": true,
+    "tempExtract": true
+  },
+  "version": "0.0.1",
+  "releaseTag": "bootstrap-v0.0.1-ubuntu-x64",
+  "artifact": {
+    "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/bootstrap-v0.0.1-ubuntu-x64/makai-bootstrap-ubuntu-x64-0.0.1.zip",
+    "sha256": "f5866d362ea448c3539dfef6bede238a30e42d45d4c66a3e292319bbd0493b28",
+    "size": 32428
+  },
+  "bootstrap": {
+    "kind": "makai-bootstrap-package",
+    "root": "makai-bootstrap-ubuntu-x64-0.0.1",
+    "entrypoints": {
+      "install": "scripts/bootstrap-install.sh",
+      "update": "scripts/bootstrap-update.sh",
+      "verify": "scripts/bootstrap-verify.sh"
+    },
+    "contains": [
+      "manifest.json",
+      "release.json",
+      "bootstrap/",
+      "scripts/",
+      "runtimes/",
+      "tools/",
+      "external-deps/",
+      "release/",
+      "config/",
+      "README.md"
+    ],
+    "excludes": [
+      "mcps payload bulk",
+      "thirdparty binaries",
+      "unrestricted/plugins large payload",
+      "node_modules",
+      "secrets"
+    ]
+  }
+}

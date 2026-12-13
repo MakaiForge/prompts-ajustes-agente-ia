@@ -144,6 +144,47 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         Spec.make("python", {
           description: "Prepare/verify MCP Python 3.10 runtime (uv-managed, no system Python)",
         }),
+        Spec.make("external", {
+          description: "Plan/validate/install external dependencies (Categoria B) from local manifests/index",
+          params: {
+            action: Flag.Literals("action", ["plan", "validate", "install"] as const).pipe(Flag.withDescription("Action"), Flag.withDefault("plan")),
+            dryRun: Flag.Boolean("dry-run").pipe(Flag.withDescription("Do not download/install, only show plan"), Flag.withDefault(true)),
+            force: Flag.Boolean("force").pipe(Flag.withAlias("f"), Flag.withDescription("Force reinstall selected deps"), Flag.withDefault(false)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+            ids: Flag.String("ids").pipe(Flag.withDescription("Comma-separated dependency ids"), Flag.optional),
+          },
+        }),
+        Spec.make("release", {
+          description: "Plan/select/validate/publish Makai release package by OS+distro+arch",
+          params: {
+            action: Flag.Literals("action", ["plan", "validate", "install", "publish-plan", "publish"] as const).pipe(Flag.withDescription("Action"), Flag.withDefault("plan")),
+            source: Flag.String("source").pipe(Flag.withDescription("Release index source (local path or https URL)"), Flag.optional),
+            packageFile: Flag.String("package-file").pipe(Flag.withDescription("Local release ZIP for install/verify (no network)"), Flag.optional),
+            signatureFile: Flag.String("signature-file").pipe(Flag.withDescription("Local signature file for verification"), Flag.optional),
+            publicKeyFile: Flag.String("public-key-file").pipe(Flag.withDescription("Local public key file for signature verification"), Flag.optional),
+            repo: Flag.String("repo").pipe(Flag.withDescription("GitHub repo owner/name for publish (default from release index)"), Flag.optional),
+            tag: Flag.String("tag").pipe(Flag.withDescription("Release tag for publish"), Flag.optional),
+            allowPublish: Flag.Boolean("allow-publish").pipe(Flag.withDescription("Actually publish via authenticated gh (default: blocked dry-run)"), Flag.withDefault(false)),
+            dryRun: Flag.Boolean("dry-run").pipe(Flag.withDescription("Do not extract/install, only verify/plan"), Flag.withDefault(true)),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("fingerprint", {
+          description: "List/show/compare bootstrap fingerprints (diagnóstico local, sem segredos)",
+          params: {
+            id: Flag.String("id").pipe(Flag.withDescription("Fingerprint id"), Flag.optional),
+            compare: Flag.String("compare").pipe(Flag.withDescription("Compare with another fingerprint id"), Flag.optional),
+            limit: Flag.String("limit").pipe(Flag.withDescription("Max items"), Flag.optional),
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+            summary: Flag.Boolean("summary").pipe(Flag.withDescription("Show summary only"), Flag.withDefault(false)),
+          },
+        }),
+        Spec.make("ui", {
+          description: "Show Bootstrap TUI status/dashboard (real local state)",
+          params: {
+            json: Flag.Boolean("json").pipe(Flag.withDescription("Output JSON"), Flag.withDefault(false)),
+          },
+        }),
       ],
     }),
     Spec.make("agent-lab", {

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "kind": "makai-external-package-target",
+  "id": "external-fedora-x64",
+  "os": "linux",
+  "arch": "x64",
+  "distro": "fedora",
+  "compatibleDistros": [
+    "fedora",
+    "nobara",
+    "rhel"
+  ],
+  "packageName": "makai-external-deps-fedora-x64-0.0.1.zip",
+  "version": "0.0.1",
+  "artifact": {
+    "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/external-deps-v0.0.1-fedora-x64/makai-external-deps-fedora-x64-0.0.1.zip",
+    "sha256": "bf5246100446feadf7648115805b4d0468dbfe9ebeb6163012bd6b7a91fb79ab",
+    "size": 652282689,
+    "status": "built-not-runtime-validated"
+  },
+  "install": {
+    "command": "bash scripts/install.sh",
+    "verify": "bash scripts/verify.sh"
+  },
+  "systemDeps": {
+    "manager": "dnf",
+    "check": "command -v dnf",
+    "packages": [
+      "ca-certificates",
+      "unzip",
+      "xz"
+    ],
+    "optionalPackages": [
+      "alsa-lib/libasound2 (playback áudio, opcional)"
+    ],
+    "notes": "Pacotes de sistema mínimos para extrair/instalar o pacote de deps. ffmpeg/uv/python310/piper/whisper fornecidos no pacote."
+  },
+  "includes": [
+    {
+      "id": "ffmpeg",
+      "source": "upstream-artifact",
+      "required": false
+    },
+    {
+      "id": "audio-piper",
+      "source": "upstream-artifact",
+      "required": false
+    },
+    {
+      "id": "audio-whisper",
+      "source": "upstream-artifact",
+      "required": false
+    },
+    {
+      "id": "python-mcp-runtime-linux",
+      "source": "managed-uv-runtime",
+      "required": false
+    },
+    {
+      "id": "uv",
+      "source": "upstream-artifact",
+      "required": false
+    }
+  ],
+  "notes": "Artefatos linux-x64 glibc verificados; validação nativa da distro pendente."
+}

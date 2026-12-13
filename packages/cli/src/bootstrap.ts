@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { discoverMcpServers, buildManagedMcpConfig } from "./mcp-registry"
 
 /**
  * Makai Bootstrap (resumo de funcionamento)
@@ -55,13 +56,17 @@ type State = {
 type ProgressEvent = {
   type: "start" | "component" | "done" | "error"
   at: string
-  phase?: "scan" | "install" | "verify"
+  phase?: "scan" | "install" | "verify" | "download" | "deps"
   component?: string
   status?: "pending" | "installing" | "ok" | "failed" | "skipped"
   message?: string
   current?: number
   total?: number
   percent?: number
+  bytesDone?: number
+  bytesTotal?: number
+  speedBps?: number
+  etaSec?: number | null
 }
 
 type BootstrapOpts = {
@@ -70,6 +75,10 @@ type BootstrapOpts = {
   only?: string[]
   // Routine progress (start/skip/ok/done) stays quiet unless the caller renders it or asks for it; errors always print.
   quiet?: boolean
+  // True on first opening (no bootstrap state yet). Debootstrap uses it to run the download app before prepare/configure.
+  firstBoot?: boolean
+  // Emit structured JSON events (one per line) for UI/automation.
+  json?: boolean
 }
 
 function dataHome() {
@@ -128,6 +137,9 @@ function emit(opts: BootstrapOpts | undefined, e: ProgressEvent) {
   const ev = pct !== undefined ? { ...e, percent: pct } : e
   try { writeJson(progressFile(), ev) } catch {}
   try { opts?.onProgress?.(ev) } catch {}
+  if (opts?.json) {
+    try { process.stdout.write(JSON.stringify({ ts: new Date().toISOString(), source: "bootstrap", ...ev }) + "\n") } catch {}
+  }
   const st = ev.status as ProgressEvent["status"]
   const interesting = ev.type === "error" || ev.type === "start" || ev.type === "done" || st === "failed" || (ev.phase === "install" && (st === "installing" || st === "ok")) || (ev.phase === "scan" && (st as string) === "failed")
   if (opts?.quiet && !opts.onProgress && !interesting) return
@@ -297,6 +309,34 @@ function syncMcps(root: string, version: number | string) {
   syncTree(src, dst)
   chmodScripts(dst)
   writeJson(marker, { fingerprint, at: new Date().toISOString() })
+}
+
+// Managed Python backend code for file-based conversation storage.
+// Code lives under dataHome()/lib/makai-storage (replaceable); conversation data lives under dataHome()/chats.
+function syncMakaiStorage(root: string, version: number | string) {
+  const src = path.join(root, "makai-storage")
+  if (!existsSync(src)) return
+  const dst = path.join(dataHome(), "lib", "makai-storage")
+  const marker = path.join(dataHome(), "state", "makai-storage.json")
+  const fingerprint = payloadKey(root, version)
+  if (readJson<{ fingerprint?: string }>(marker)?.fingerprint === fingerprint && existsSync(path.join(dst, "makai_storage", "server.py"))) return
+  rmSync(dst, { recursive: true, force: true })
+  syncTree(src, dst)
+  writeJson(marker, { fingerprint, at: new Date().toISOString(), src })
+}
+
+// Managed Python toolbridge package (makai.toolbridge.*) — used by Python tool backend.
+// Code lives under dataHome()/lib/makai-python (replaceable).
+function syncMakaiPython(root: string, version: number | string) {
+  const src = path.join(root, "makai-python")
+  if (!existsSync(src)) return
+  const dst = path.join(dataHome(), "lib", "makai-python")
+  const marker = path.join(dataHome(), "state", "makai-python.json")
+  const fingerprint = payloadKey(root, version)
+  if (readJson<{ fingerprint?: string }>(marker)?.fingerprint === fingerprint && existsSync(path.join(dst, "makai", "toolbridge", "server.py"))) return
+  rmSync(dst, { recursive: true, force: true })
+  syncTree(src, dst)
+  writeJson(marker, { fingerprint, at: new Date().toISOString(), src })
 }
 
 function syncTree(src: string, dst: string) {
@@ -547,6 +587,32 @@ function runThirdPartyDownloader(catalogPath: string, opts?: BootstrapOpts, root
     ? spawnSync("cmd.exe", ["/c", chosen, catalogPath, dest], { stdio: "inherit" })
     : spawnSync("bash", [chosen, catalogPath, dest], { stdio: "inherit" })
   return { ok: r.status === 0, detail: r.status === 0 ? `downloads em ${dest}` : `downloader falhou (exit ${r.status})` }
+}
+
+function runDownloadApp(manifestPath: string, catalogPath: string | undefined, opts?: BootstrapOpts, root?: string) {
+  // Debootstrap delegates "download everything that must be downloaded" to the download app.
+  // After downloads finish, Debootstrap prepares/configures components.
+  const dest = path.join(dataHome(), "downloads")
+  mkdirSync(dest, { recursive: true })
+  const isWin = process.platform === "win32"
+  const name = isWin ? "download-all.cmd" : "download-all.sh"
+  const scripts = [
+    path.join(dataHome(), "scripts", name),
+    path.join(dataHome(), "scripts", "local", name),
+    ...(root ? [path.join(root, "scripts", name)] : []),
+  ]
+  const chosen = scripts.find((p) => existsSync(p))
+  if (!chosen) {
+    // Fallback: legacy thirdparty downloader only.
+    if (catalogPath) return runThirdPartyDownloader(catalogPath, opts, root)
+    return { ok: false, detail: `download app não encontrado: ${scripts[0]}` }
+  }
+  emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: "download", status: "installing", message: `baixando tudo (${path.basename(chosen)})` })
+  const args = [chosen, manifestPath, catalogPath ?? "none", dest]
+  const r = isWin
+    ? spawnSync("cmd.exe", ["/c", ...args], { stdio: "inherit" })
+    : spawnSync("bash", args, { stdio: "inherit" })
+  return { ok: r.status === 0, detail: r.status === 0 ? `downloads em ${dest}` : `download app falhou (exit ${r.status})` }
 }
 
 async function installThirdPartyPackage(pkg: ThirdPartyPackage, state: State, opts?: BootstrapOpts, root?: string) {
@@ -1234,79 +1300,61 @@ async function installComponent(root: string, id: string, comp: ManifestComponen
   state.components[id] = { ok: true, at: new Date().toISOString(), version: state.version }
 }
 
-function writeManagedMcpConfig() {
+function writeManagedMcpConfig(assetsRoot?: string) {
   const dh = dataHome()
-  const servers: Record<string, any> = {}
-  const isWin = process.platform === "win32"
-  const DATA = "{env:MAKAICODE_DATA_DIR}"
-  const CONF = "{env:MAKAICODE_CONFIG_DIR}"
+  // prefer installed mcps in dataHome; also use assets root (bootstrap/install context)
+  const discovered = discoverMcpServers({ dataHome: dh, assetsRoot: assetsRoot ?? process.env.MAKAICODE_ASSETS_ROOT })
+  const servers = buildManagedMcpConfig(discovered.servers)
 
-  const addLocal = (id: string, cmd: string[], env: Record<string, string> = {}, extra: Record<string, any> = {}) => {
-    servers[id] = { type: "local", command: cmd, environment: env, codemode: true, protocol: "auto", pool: true, ...extra }
-  }
-
-  // Command entries are symbolic: the config loader expands {env:...} on each machine, so a managed
-  // config never pins absolute paths from the machine that generated it.
-  const scriptMcp = (id: string, script: string, env: Record<string, string> = {}) => {
-    const p1 = path.join(dh, "scripts", "local", "mcp-bin", script)
-    const p2 = path.join(dh, "mcp-bin", script)
-    const symbolic = existsSync(p1) || !existsSync(p2) ? `${DATA}/scripts/local/mcp-bin/${script}` : `${DATA}/mcp-bin/${script}`
-    if (isWin) addLocal(id, ["bash", symbolic], env)
-    else addLocal(id, ["bash", symbolic], env)
-  }
-  scriptMcp("aleph", "aleph-mcp.sh", { MAKAICODE_DATA_DIR: DATA, MAKAICODE_CONFIG_DIR: CONF, MAKAICODE_TOOLS_DIR: DATA })
-  scriptMcp("gsd", "gsd-mcp.sh", { MAKAICODE_DATA_DIR: DATA, MAKAICODE_CONFIG_DIR: CONF, MAKAICODE_TOOLS_DIR: DATA })
-  scriptMcp("gf-tools", "gf-mcp.sh", { MAKAICODE_DATA_DIR: DATA, MAKAICODE_CONFIG_DIR: CONF, MAKAICODE_TOOLS_DIR: DATA })
-
-  // conventional portable paths for other managed MCPs
-  const managedBins: Array<[string, string, Record<string, string>, string?]> = [
-    ["fork-tools", "fork-mcp", { MAKAICODE_FORK_ROOT: DATA + "/mcps/fork-tools" }],
-    ["makaicode-tools", "makaicode-mcp", { MAKAICODE_DATA_DIR: DATA }],
-    ["electron-tools", "electron-mcp", { MAKAICODE_DATA_DIR: DATA }],
-    ["system-tools", "system-mcp", { MAKAICODE_DATA_DIR: DATA }],
-    ["traducao", "traducao-mcp", { MAKAICODE_TRADUCAO_ROOT: DATA + "/mcps/traducao" }],
-    ["web-tools", "web-mcp", { MAKAICODE_DATA_DIR: DATA }],
-    ["computer", "computer-mcp", { OPENBOT_COMPUTER_DIR: DATA + "/mcps/computer/agent-computer" }],
-    ["rea", "rea-mcp", { MAKAICODE_REA_ROOT: DATA + "/mcps/rea-mcp", MAKAICODE_TOOLS_DIR: DATA }],
-    ["gdb", "gdb-mcp", { MAKAICODE_MCP_PYTHON_ROOT: DATA + "/mcps/mcp-python" }, "mcp-python"],
-    ["linux", "linux-mcp", { MAKAICODE_MCP_PYTHON_ROOT: DATA + "/mcps/mcp-python" }, "mcp-python"],
-    ["ghidra", "ghidra-mcp", { MAKAICODE_MCP_PYTHON_ROOT: DATA + "/mcps/mcp-python" }, "mcp-python"],
-    ["makai-forger-system", "forge-system-mcp", { MAKAICODE_DATA_DIR: DATA }],
-    ["makai-forger-proton", "forge-proton-mcp", { MAKAICODE_DATA_DIR: DATA }],
-    ["makai-forger-download", "forge-download-mcp", { MAKAICODE_DATA_DIR: DATA }],
-    ["forge-tools", "forge-mcp", { MAKAICODE_DATA_DIR: DATA }],
-    ["wine-tools", "wine-mcp", { MAKAICODE_DATA_DIR: DATA }],
-    ["code-quality", "code-quality-mcp", { MAKAICODE_DATA_DIR: DATA }],
-    ["web-dev", "web-dev-mcp", { MAKAICODE_DATA_DIR: DATA }],
-  ]
-  for (const [id, bin, env, dirOverride] of managedBins) {
-    if (servers[id]) continue
-    const exe = isWin ? `${bin}.exe` : bin
-    const real = path.join(dh, "mcps", dirOverride ?? id, "bin", exe)
-    const symbolic = `${DATA}/mcps/${dirOverride ?? id}/bin/${exe}`
-    const cmd = isWin ? [symbolic] : ["bash", symbolic]
-    addLocal(id, cmd, { MAKAICODE_DATA_DIR: DATA, MAKAICODE_CONFIG_DIR: CONF, ...env })
-    servers[id]._managed = { present: existsSync(real), bin: real }
-    if (!existsSync(real)) servers[id].disabled = true
-  }
-
-  // attach availability metadata; only unavailable servers stay disabled
-  for (const srv of Object.values(servers) as any[]) {
-    if (srv._managed) continue
-    if (srv.type !== "local") {
-      srv._managed = { present: true, kind: "remote" }
+  // attach availability metadata / disable missing local servers
+  for (const [id, srv] of Object.entries(servers) as any[]) {
+    const def = discovered.servers.find((s) => s.id === id)
+    if (srv.type === "remote" || srv.type === "http") {
+      srv._managed = { present: true, kind: "remote", from: def?.from }
       continue
     }
     const cmd = Array.isArray(srv.command) ? srv.command : []
-    const entry = cmd.find((c: string) => c.includes("/") || c.includes("\\"))
-    const real = entry && entry.startsWith(DATA) ? path.join(dh, entry.slice(DATA.length)) : entry
-    const present = real ? existsSync(real) : false
-    srv._managed = { present, bin: real ?? null }
-    if (!present) srv.disabled = true
+    const entry = cmd.find((c: string) => typeof c === "string" && (c.includes("/") || c.includes("\\")))
+    const real = entry && typeof entry === "string" && entry.startsWith("{env:MAKAICODE_DATA_DIR}")
+      ? path.join(dh, entry.slice("{env:MAKAICODE_DATA_DIR}".length))
+      : entry
+    const present = def?.present ?? (real ? existsSync(real) : false)
+    // Dependency satisfaction: do not mark functional when required deps are missing.
+    let depsOk = true
+    let depsReason: string | undefined
+    if (["gdb", "linux", "ghidra"].includes(id)) {
+      const venvPy = path.join(dh, "mcps", "mcp-python", "venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python")
+      if (!existsSync(venvPy)) { depsOk = false; depsReason = "python venv MCP ausente (mcp-python)" }
+    }
+    if (id === "web-dev" || id === "code-quality") {
+      const nm = path.join(dh, "mcps", id, "node_modules")
+      if (!existsSync(nm)) { depsOk = false; depsReason = `dependências node ausentes (${id}/node_modules)` }
+    }
+    srv._managed = { present, depsOk, bin: real ?? null, from: def?.from, sourceDir: def?.sourceDir, reason: depsReason }
+    if (!present || !depsOk) {
+      srv.disabled = true
+      if (!srv._managed.reason) srv._managed.reason = !present ? "arquivos ausentes" : depsReason
+    }
+  }
+
+  // include incomplete/unregistered report-only entries (not enabled) so doctor/UI can show gaps
+  for (const d of discovered.servers) {
+    if (servers[d.id]) continue
+    if (d.type === "managed-http" && d.id === "opencode2api") continue
+    servers[d.id] = {
+      type: "local",
+      command: d.command ?? ["bash", "-lc", `echo "MCP ${d.id} não registrado: ${d.reason ?? "incompleto"}" >&2; exit 127`],
+      environment: d.env ?? { MAKAICODE_DATA_DIR: "{env:MAKAICODE_DATA_DIR}", MAKAICODE_CONFIG_DIR: "{env:MAKAICODE_CONFIG_DIR}" },
+      codemode: true,
+      protocol: "auto",
+      pool: false,
+      disabled: true,
+      _managed: { present: false, reason: d.reason ?? "incomplete", from: d.from, sourceDir: d.sourceDir, incomplete: !!d.incomplete },
+    }
   }
 
   const file = path.join(dh, "mcp", "managed.json")
-  writeJson(file, { version: 2, generatedAt: new Date().toISOString(), platform: platformKey(), servers })
+  writeJson(file, { version: 3, generatedAt: new Date().toISOString(), platform: platformKey(), servers, report: discovered.report })
   mergeMcpIntoConfig(servers)
   ensureCliTheme()
 }
@@ -1347,8 +1395,30 @@ function mergeMcpIntoConfig(servers: Record<string, any>) {
     }
   }
   const mcp = current.mcp && typeof current.mcp === "object" ? current.mcp : {}
-  const currentServers = mcp.servers && typeof mcp.servers === "object" ? mcp.servers : {}
-  writeJson(file, { ...current, mcp: { ...mcp, servers: { ...currentServers, ...entries } } })
+  const currentServers = (mcp.servers && typeof mcp.servers === "object" ? mcp.servers : {}) as Record<string, any>
+  // Preserve explicit user customizations per server; refresh managed command/env defaults when missing.
+  const merged: Record<string, any> = { ...currentServers }
+  const isManagedCommand = (cmd: unknown) => {
+    const s = Array.isArray(cmd) ? cmd.join(" ") : String(cmd ?? "")
+    return s.includes("MAKAICODE_DATA_DIR") || s.includes("MAKAICODE_MCP_PYTHON_ROOT") || s.includes("/mcps/") || s.includes("scripts/local/mcp-bin") || s.includes("mcp-bin/")
+  }
+  for (const [id, next] of Object.entries(entries)) {
+    const prev = currentServers[id]
+    if (!prev || typeof prev !== "object") { merged[id] = next; continue }
+    const prevCmd = Array.isArray(prev.command) && prev.command.length ? prev.command : undefined
+    const customCmd = prevCmd && !isManagedCommand(prevCmd)
+    merged[id] = {
+      ...next,
+      ...prev,
+      // keep custom user command; refresh previously managed commands to current registry shape
+      command: customCmd ? prevCmd : (next.command ?? prevCmd),
+      environment: customCmd ? (prev.environment ?? next.environment) : { ...(next.environment ?? {}), ...(prev.environment ?? {}) },
+      // preserve explicit user enable/disable choice
+      ...(prev.enabled !== undefined ? { enabled: prev.enabled } : {}),
+      ...(prev.disabled !== undefined ? { disabled: prev.disabled } : {}),
+    }
+  }
+  writeJson(file, { ...current, mcp: { ...mcp, servers: merged } })
 }
 
 
@@ -1529,22 +1599,30 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
     emit(opts, { type: "error", at: new Date().toISOString(), phase: "scan", message: "another bootstrap is running", percent: 100 })
     return
   }
+  let fp: any
   try {
     const root = await resolveAssetsRoot()
     if (!root) return
-    const manifest = readJson<Manifest>(path.join(root, "manifest.json"))
+    const manifestPath = path.join(root, "manifest.json")
+    const manifest = readJson<Manifest>(manifestPath)
     if (!manifest) return
+    try {
+      const { createFingerprint, addFingerprintEvent, finishFingerprint } = await import("./fingerprint")
+      const { detectSystem } = await import("./external-deps")
+      const sys = detectSystem()
+      fp = { rec: createFingerprint("bootstrap", { version: { makai: undefined, bootstrap: String(manifest.version) }, system: { os: sys.os, distro: sys.distro ?? sys.distroId, distroVersion: sys.distroVersion, arch: sys.arch, packageManager: sys.packageManager }, paths: { assetsRoot: root, dataHome: dataHome(), configHome: configHome() } }), api: { addFingerprintEvent, finishFingerprint } }
+      fp.api.addFingerprintEvent(fp.rec, { phase: "start", status: "info", message: `bootstrap v${manifest.version}` })
+    } catch {}
 
-    // Third-party packages (não MCP): detecta OS/distro, carrega catálogo JSON e dispara downloader.
+    // Abertura/first boot: Debootstrap chama o app de download para baixar tudo que deve ser baixado.
+    // Depois, o próprio Debootstrap prepara/configura (scan/install/verify).
     try {
       const tp = getThirdPartyCatalog(root, manifest)
       emit(opts, { type: "component", at: new Date().toISOString(), phase: "scan", component: "thirdparty", status: "installing", message: `distro=${tp.distro.distro} (${tp.distro.key})${tp.path ? ` catalog=${path.basename(tp.path)}` : " catalog=none"}` })
-      if (tp.path) {
-        const dl = runThirdPartyDownloader(tp.path, opts, root)
-        emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: "thirdparty", status: dl.ok ? "ok" : "failed", message: dl.detail })
-      }
+      const dl = runDownloadApp(manifestPath, tp.path, opts, root)
+      emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: "download", status: dl.ok ? "ok" : "failed", message: dl.detail })
     } catch (e) {
-      emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: "thirdparty", status: "failed", message: String(e instanceof Error ? e.message : e) })
+      emit(opts, { type: "component", at: new Date().toISOString(), phase: "install", component: "download", status: "failed", message: String(e instanceof Error ? e.message : e) })
     }
 
     // Catálogo remoto opcional (dependências/packs extras, NÃO MCPs). Só usa se MAKAICODE_PACKS_MANIFEST_URL estiver definido.
@@ -1652,8 +1730,10 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
     // install embedded MCP payloads (assets/mcps/<id>/...), skipping an unchanged payload
     try {
       syncMcps(root, manifest.version)
+      syncMakaiStorage(root, manifest.version)
+      syncMakaiPython(root, manifest.version)
     } catch {}
-    try { writeManagedMcpConfig() } catch {}
+    try { writeManagedMcpConfig(root) } catch {}
     try { prepareMcpPythonRuntime(opts, root) } catch {}
     try {
       const { resolveMcpPythonRuntime } = await import("./services/mcp-python-runtime")
@@ -1661,9 +1741,40 @@ export async function bootstrapMakai(opts?: BootstrapOpts): Promise<BootstrapRes
       state.components["mcp-python-runtime"] = { ok: py.ok, at: py.checkedAt, detail: py.detail, version: manifest.version, skipped: !py.ok }
       if (!py.ok) emit(opts, { type: "component", at: py.checkedAt, phase: "verify", component: "mcp-python-runtime", status: "pending", message: py.detail })
     } catch {}
+    // External deps (Categoria B): plan/validate only — no download/install here.
+    try {
+      const { planExternalDeps, validateExternalDeps } = await import("./external-deps")
+      const plan = planExternalDeps({ assetsRoot: root, dataHome: dataHome() })
+      const pending = plan.actions.filter((a) => a.action !== "skip")
+      emit(opts, { type: "component", at: new Date().toISOString(), phase: "scan", component: "external-deps", status: pending.length ? "pending" : "ok", message: pending.length ? `${pending.length} dependência(s) externa(s) pendente(s)/para validar` : "dependências externas validadas (manifesto local)" })
+      // Persist validation snapshot (no download). File checks only during boot; full command checks via `bootstrap external --action validate`.
+      try { await validateExternalDeps({ assetsRoot: root, dataHome: dataHome(), skipCommands: true }) } catch {}
+      state.components["external-deps"] = { ok: pending.length === 0, at: new Date().toISOString(), detail: pending.length ? `pending:${pending.map((p) => p.dep.id).join(",")}` : "ok", version: manifest.version, skipped: pending.length > 0 }
+    } catch (e) {
+      state.components["external-deps"] = { ok: false, at: new Date().toISOString(), detail: e instanceof Error ? e.message : String(e), version: manifest.version, skipped: true }
+    }
+
+    // Release/distribution package selection (local index only; no network/download).
+    try {
+      const { planRelease } = await import("./release")
+      const rel = await planRelease({ assetsRoot: root })
+      const detail = rel.selected ? `${rel.selected.id}@${rel.selected.version}${rel.updateAvailable ? " update-available" : ""}` : (rel.errors[0] ?? "no-match")
+      emit(opts, { type: "component", at: new Date().toISOString(), phase: "scan", component: "release-package", status: rel.ok ? "ok" : "failed", message: detail })
+      state.components["release-package"] = { ok: rel.ok, at: new Date().toISOString(), detail, version: manifest.version, skipped: !rel.ok }
+    } catch (e) {
+      state.components["release-package"] = { ok: false, at: new Date().toISOString(), detail: e instanceof Error ? e.message : String(e), version: manifest.version, skipped: true }
+    }
     state.updatedAt = new Date().toISOString()
     try { writeJson(sf, state) } catch {}
     emit(opts, { type: errors.length ? "error" : "done", at: new Date().toISOString(), phase: "verify", message: errors.length ? `${errors.length} component(s) failed` : (repaired ? `bootstrap pronto (${repaired} reparado(s))` : "bootstrap verificado"), total: totalScan, percent: 100 })
+    try {
+      if (fp?.rec && fp?.api) {
+        fp.rec.components = { found: Object.entries(state.components).filter(([,v]: any) => v?.ok).map(([k]) => k), missing: Object.entries(state.components).filter(([,v]: any) => !v?.ok).map(([k]) => k) }
+        fp.rec.operations = ["scan","verify", ...(repaired ? ["repair"] : [])]
+        fp.api.addFingerprintEvent(fp.rec, { phase: "verify", status: errors.length ? "failed" : "ok", message: errors.length ? `${errors.length} component(s) failed` : "bootstrap verificado" })
+        fp.api.finishFingerprint(fp.rec, errors.length === 0, errors.length ? "failed" : "ok")
+      }
+    } catch {}
     return { ok: errors.length === 0, state, errors, scanned: totalScan, repaired }
   } finally {
     release()

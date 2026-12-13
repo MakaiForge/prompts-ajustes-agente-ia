@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "kind": "makai-release-target",
+  "id": "makai-windows-x64",
+  "os": "windows",
+  "arch": "x64",
+  "distro": "windows",
+  "compatibleDistros": [
+    "windows"
+  ],
+  "packageName": "makai-bootstrap-windows-x64-0.0.1.zip",
+  "notes": "Bootstrap leve Makai para Windows x64 (v0.0.1). Categoria A apenas; deps externas via manifests (Categoria B). Requer validação em ambiente Windows real para instalação/UAC/venv.",
+  "includes": [
+    {
+      "id": "makai-cli",
+      "source": "dist/cli-windows-x64",
+      "required": true,
+      "description": "Binário/artefato CLI Makai para windows-x64"
+    },
+    {
+      "id": "makai-assets-mcps",
+      "source": "packages/cli/assets/mcps",
+      "required": true,
+      "description": "MCPs próprios (payload categoria A)"
+    },
+    {
+      "id": "makai-assets-mcp-catalog",
+      "source": "packages/cli/assets/mcp",
+      "required": true,
+      "description": "Catálogo/contratos MCP"
+    },
+    {
+      "id": "makai-assets-opencode-defaults",
+      "source": "packages/cli/assets/opencode-defaults",
+      "required": true,
+      "description": "Defaults/config templates"
+    },
+    {
+      "id": "makai-assets-agents-knowledge",
+      "source": "packages/cli/assets/{agents,knowledge,unrestricted}",
+      "required": true,
+      "description": "Agents/skills/knowledge/unrestricted prompts"
+    },
+    {
+      "id": "makai-assets-scripts",
+      "source": "packages/cli/assets/scripts",
+      "required": true,
+      "description": "Scripts de bootstrap/instalação seguros"
+    },
+    {
+      "id": "makai-manifest",
+      "source": "packages/cli/assets/manifest.json",
+      "required": true,
+      "description": "Manifesto de componentes do bootstrap"
+    },
+    {
+      "id": "makai-external-deps-index",
+      "source": "packages/cli/assets/external-deps",
+      "required": true,
+      "description": "Índice/manifestos de deps externas (sem payload externo pesado)"
+    }
+  ],
+  "systemDeps": {
+    "manager": "winget/choco",
+    "check": "where winget || where choco",
+    "packages": []
+  },
+  "externalDepsProfile": "windows-x64",
+  "runtime": {
+    "pythonMcp": "3.10-embed+venv-managed",
+    "node": "bundled-or-system-as-declared",
+    "bun": "not-required-at-runtime-unless-declared"
+  },
+  "permissions": {
+    "requiresSudoForSystemDeps": false,
+    "requiresAdmin": true
+  },
+  "validation": {
+    "files": [
+      "mcp/catalog.json",
+      "manifest.json"
+    ],
+    "commands": [
+      ".\\\\bin\\\\makai.exe --version",
+      ".\\\\bin\\\\makai.exe bootstrap status --json"
+    ],
+    "functional": [
+      ".\\\\bin\\\\makai.exe bootstrap external --action plan --json"
+    ]
+  },
+  "install": {
+    "strategy": "extract-to-data-home-or-install-dir",
+    "atomic": true,
+    "tempExtract": true
+  },
+  "version": "0.0.1",
+  "releaseTag": "bootstrap-v0.0.1-windows-x64",
+  "artifact": {
+    "url": "https://github.com/MakaiForge/prompts-ajustes-agente-ia/releases/download/bootstrap-v0.0.1-windows-x64/makai-bootstrap-windows-x64-0.0.1.zip",
+    "sha256": "3aedebf5c34e84c8b4c38e5e18f5ea8396f5416f4f3569e122a7c6bcbd3af03c",
+    "size": 30182
+  },
+  "bootstrap": {
+    "kind": "makai-bootstrap-package",
+    "root": "makai-bootstrap-windows-x64-0.0.1",
+    "entrypoints": {
+      "install": "scripts/bootstrap-install.ps1",
+      "update": "scripts/bootstrap-update.ps1",
+      "verify": "scripts/bootstrap-verify.ps1"
+    },
+    "contains": [
+      "manifest.json",
+      "release.json",
+      "bootstrap/",
+      "scripts/",
+      "runtimes/",
+      "tools/",
+      "external-deps/",
+      "release/",
+      "config/",
+      "README.md"
+    ],
+    "excludes": [
+      "mcps payload bulk",
+      "thirdparty binaries",
+      "unrestricted/plugins large payload",
+      "node_modules",
+      "secrets"
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "kind": "makai-external-deps-manifest",
+  "platform": "windows-x64",
+  "version": "0.0.1",
+  "notes": "Somente dependências externas. Não inclui código/payload próprio do Makai/MCPs. Hashes/URLs verificados por download real (ambiente de montagem Linux); execução Windows nativa pendente de validação em máquina Windows real.",
+  "dependencies": [
+    {
+      "id": "uv",
+      "name": "uv (Astral)",
+      "vendor": "Astral",
+      "version": "0.13.14",
+      "category": "python",
+      "platforms": ["windows-x64"],
+      "required": false,
+      "usedBy": ["python-mcp-runtime-windows", "bootstrap"],
+      "artifacts": [{"id":"uv-win-x64","url":"https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-pc-windows-msvc.zip","sha256":"6590eab7ee7abf178b34ac8213e3b9ecff61c79c04a4f84cc381481cd0269113","size":16057989,"format":"zip"}],
+      "install": { "strategy": "extract", "target": "bootstrap/bin", "bins": ["uv.exe"] },
+      "verify": { "type": "command", "values": ["uv --version"] }
+    },
+    {
+      "id": "python-embed-310",
+      "name": "Python 3.10.11 embeddable (referência/fallback)",
+      "vendor": "Python Software Foundation",
+      "version": "3.10.11",
+      "category": "python",
+      "platforms": ["windows-x64"],
+      "required": false,
+      "usedBy": ["python-mcp-runtime-windows"],
+      "artifacts": [{"id":"python-embed-win-x64","url":"https://www.python.org/ftp/python/3.10.11/python-3.10.11-embed-amd64.zip","sha256":"608619f8619075629c9c69f361352a0da6ed7e62f83a0e19c63e0ea32eb7629d","size":8629277,"format":"zip"}],
+      "install": { "strategy": "extract", "target": "python/embed-3.10.11" },
+      "verify": { "type": "file", "values": ["python/embed-3.10.11/python.exe"] },
+      "notes": "Embeddable oficial. O runtime MCP preferencial é CPython 3.10 gerenciado por uv (python-build-standalone) instalado no destino; embeddable mantido como artefato real/fallback."
+    },
+    {
+      "id": "python-mcp-runtime-windows",
+      "name": "Makai MCP Python runtime (Windows, venv no destino)",
+      "vendor": "Astral uv + python-build-standalone (CPython)",
+      "version": "3.10",
+      "category": "python",
+      "platforms": ["windows-x64"],
+      "required": false,
+      "usedBy": ["mcp:gdb", "mcp:linux", "mcp:ghidra"],
+      "artifacts": [],
+      "install": { "strategy": "uv", "target": "mcps/mcp-python/venv" },
+      "verify": { "type": "command", "values": ["python -c \"import sys; assert sys.version_info[:2]==(3,10)\""] },
+      "notes": "Venv criado no destino via uv+CPython 3.10 gerenciado (não empacotar venv portátil). O pacote externo fornece uv+python-embed; uv instala CPython 3.10 no primeiro bootstrap (requer rede) ou usa runtime já presente. Pacotes MCP próprios (gdb-src/ghidra-src/linux-mcp-server) são instalados pelo bootstrap do app (Categoria A), não neste artefato."
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg static (BtbN GPL)",
+      "vendor": "BtbN/FFmpeg-Builds",
+      "version": "autobuild-2026-12-07-13-42",
+      "category": "audio",
+      "platforms": ["windows-x64"],
+      "required": false,
+      "usedBy": ["audio-tools", "makai-storage", "transcription"],
+      "artifacts": [{"id":"ffmpeg-win-x64","url":"https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-07-13-42/ffmpeg-N-129635-g8f9c584491-win64-gpl.zip","sha256":"c6fe68c4734a325adb3cf4c11aa464751712b5afbbb6eab40fe8f29b5c57bdef","size":206059336,"format":"zip"}],
+      "install": { "strategy": "extract", "target": "components/ffmpeg", "bins": ["ffmpeg.exe", "ffplay.exe", "ffprobe.exe"] },
+      "verify": { "type": "command", "values": ["ffmpeg -version"] }
+    },
+    {
+      "id": "vlc",
+      "name": "VLC media player (instalador oficial, opcional)",
+      "vendor": "VideoLAN",
+      "version": "3.0.21",
+      "category": "audio",
+      "platforms": ["windows-x64"],
+      "required": false,
+      "usedBy": ["media-playback"],
+      "artifacts": [{"id":"vlc-win64","url":"https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe","sha256":"9742689a50e96ddc04d80ceff046b28da2beefd617be18166f8c5e715ec60c59","size":45021304,"format":"raw"}],
+      "install": { "strategy": "system-package", "target": "system" },
+      "verify": { "type": "command", "values": ["vlc --version"] },
+      "notes": "Instalador oficial (não embutido no ZIP de deps). Hash verificado anteriormente no manifesto fonte; instalação manual/UAC quando necessário."
+    },
+    {
+      "id": "audio-piper",
+      "name": "Piper TTS (Windows) + voz pt_BR",
+      "vendor": "rhasspy/piper + OHF-Voice voices",
+      "version": "2023.11.14-2",
+      "category": "audio",
+      "platforms": ["windows-x64"],
+      "required": false,
+      "usedBy": ["tts", "audio-tools"],
+      "artifacts": [
+        {"id":"piper-win-x64","url":"https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip","sha256":"f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea","size":22477236,"format":"zip"},
+        {"id":"piper-voice-pt-br-onnx","url":"https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx","sha256":"75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc","size":63221984,"format":"raw"},
+        {"id":"piper-voice-pt-br-json","url":"https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json","sha256":"6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261","size":6257,"format":"raw"}
+      ],
+      "install": { "strategy": "extract", "target": "components/audio/tts" },
+      "verify": { "type": "file", "values": ["components/audio/tts/pt_BR-faber-medium.onnx"] }
+    },
+    {
+      "id": "audio-whisper",
+      "name": "whisper.cpp (Windows) + ggml-small",
+      "vendor": "ggml-org/whisper.cpp + ggerganov model",
+      "version": "v1.9.2",
+      "category": "audio",
+      "platforms": ["windows-x64"],
+      "required": false,
+      "usedBy": ["stt", "audio-tools", "transcription"],
+      "artifacts": [
+        {"id":"whisper-bin-win-x64","url":"https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whisper-bin-x64.zip","sha256":"49dcc16de826f20bd53d44f947a1ae49dfa81f86cad67a64d80820cb192d674a","size":8194445,"format":"zip"},
+        {"id":"ggml-small","url":"https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin","sha256":"1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b","size":487601967,"format":"raw"}
+      ],
+      "install": { "strategy": "extract", "target": "components/audio/stt" },
+      "verify": { "type": "file", "values": ["components/audio/stt/ggml-small.bin"] }
+    }
+  ]
+}
